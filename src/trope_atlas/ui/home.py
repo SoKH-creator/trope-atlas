@@ -4,6 +4,10 @@ import streamlit as st
 
 from trope_atlas.analysis import DatasetSummary, analyze_association, summarize_dataset
 from trope_atlas.data import DataLoadError, Dataset, load_aloha_zip, load_csv, load_csvs
+from trope_atlas.ui.analysis_filters import (
+    render_analysis_filters,
+    reset_analysis_filters,
+)
 from trope_atlas.ui.explorer import render_explorer, reset_explorer
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -40,6 +44,7 @@ def render_home() -> None:
         st.session_state.pop("data_load_error", None)
         st.session_state.pop("trope_a", None)
         st.session_state.pop("trope_b", None)
+        reset_analysis_filters()
         reset_explorer()
         st.session_state["data_source"] = source
     if reload_requested:
@@ -95,9 +100,15 @@ def _render_dashboard(summary: DatasetSummary) -> None:
 
 def _render_association(dataset: Dataset) -> None:
     st.header("트로프 연관성")
+    filters = render_analysis_filters(dataset)
+    scope = filters.scope(dataset)
+    count = len(dataset.characters) if scope is None else len(scope)
+    st.caption(f"현재 분석 범위 캐릭터 수 {count:,}명")
     if not dataset.characters:
         st.info("분석할 캐릭터가 없습니다.")
         return
+    if count == 0:
+        st.info("현재 분석 범위에 해당하는 캐릭터가 없습니다.")
     tropes = sorted(dataset.trope_to_characters)
     if len(tropes) < 2:
         st.info("분석하려면 서로 다른 트로프가 두 개 이상 필요합니다.")
@@ -111,8 +122,14 @@ def _render_association(dataset: Dataset) -> None:
         st.info("서로 다른 두 트로프를 선택하세요.")
         return
 
-    result = analyze_association(dataset, trope_a, trope_b)
-    st.caption("Support와 기대 횟수의 기준은 로딩된 전체 캐릭터입니다.")
+    result = analyze_association(dataset, trope_a, trope_b, scope=scope)
+    if not filters.meets_minimum(result.cooccurrence_count):
+        st.info(
+            f"이 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
+        )
+    st.caption(
+        "Support와 기대 횟수는 현재 분석 범위의 캐릭터 수를 기준으로 계산합니다."
+    )
     metrics = (
         ("분석 범위 캐릭터 수", f"{result.character_count:,}"),
         ("트로프 A 빈도", f"{result.count_a:,}"),

@@ -3,6 +3,7 @@ from zipfile import ZipFile
 
 from streamlit.testing.v1 import AppTest
 
+from trope_atlas.data import load_csvs
 from trope_atlas.ui import home
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -129,6 +130,64 @@ def test_home_handles_empty_dataset(tmp_path, monkeypatch) -> None:
     assert dashboard_metrics(app) == dict.fromkeys(DASHBOARD_LABELS, "0")
     assert not app.get("vega_lite_chart")
     assert "분석할 캐릭터가 없습니다" in app.info[0].value
+
+
+def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
+    animated = tmp_path / "char_features_animated.csv"
+    live = tmp_path / "char_features_live.csv"
+    header = "feature,char_id,work,char_name\n"
+    animated.write_text(header + "A,1,Shared,Alex\nB,1,Shared,Alex\n", encoding="utf-8")
+    live.write_text(header + "A,2,Shared,Alex\nB,3,Live Only,Alex\n", encoding="utf-8")
+    dataset = load_csvs([animated, live])
+    monkeypatch.setattr(home, "_load_dataset", lambda source: dataset)
+
+    app = AppTest.from_file(str(APP_PATH)).run()
+    app.button[0].click().run()
+    app.selectbox(key="trope_a").set_value("A")
+    app.selectbox(key="trope_b").set_value("B")
+    app.multiselect(key="analysis_works").set_value(["Shared", "Live Only"]).run()
+    assert association_metrics(app)["분석 범위 캐릭터 수"] == "3"
+    app.radio(key="analysis_medium").set_value("animated").run()
+    assert not app.exception
+    assert app.multiselect(key="analysis_works").value == ["Shared"]
+    assert dashboard_metrics(app)["전체 캐릭터 ID"] == "3"
+    assert association_metrics(app)["분석 범위 캐릭터 수"] == "1"
+    assert association_metrics(app)["Support"] == "100.00%"
+    metrics = association_metrics(app)
+
+    app.number_input(key="analysis_min_cooccurrence").set_value(2).run()
+    assert association_metrics(app) == metrics
+    assert any("2건 미만" in entry.value for entry in app.info)
+    app.text_input(key="explorer_query").set_value("Alex").run()
+    assert set(app.dataframe[-1].value["ID"]) == {"1", "2", "3"}
+
+    app.radio(key="analysis_medium").set_value("live").run()
+    assert app.multiselect(key="analysis_works").value == ["Shared"]
+    assert association_metrics(app)["동시 등장 수"] == "0"
+    assert association_metrics(app)["Lift"] == "정의되지 않음"
+
+    next(
+        button for button in app.button if button.label == "분석 필터 초기화"
+    ).click().run()
+    assert app.radio(key="analysis_medium").value is None
+    assert app.multiselect(key="analysis_works").value == []
+    assert app.number_input(key="analysis_min_cooccurrence").value == 1
+    assert association_metrics(app)["분석 범위 캐릭터 수"] == "3"
+    assert app.selectbox(key="trope_a").value == "A"
+
+    app.radio(key="analysis_medium").set_value("live").run()
+    app.multiselect(key="analysis_works").set_value(["Live Only"]).run()
+    app.number_input(key="analysis_min_cooccurrence").set_value(3).run()
+    monkeypatch.setattr(home, "_load_dataset", lambda source: load_csvs([animated]))
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.radio(key="analysis_medium").value is None
+    assert app.multiselect(key="analysis_works").value == []
+    assert app.multiselect(key="analysis_works").options == ["Shared"]
+    assert app.number_input(key="analysis_min_cooccurrence").value == 1
+    assert app.selectbox(key="trope_a").value is None
+    app.radio(key="analysis_medium").set_value("live").run()
+    assert "현재 분석 범위에 해당하는 캐릭터가 없습니다." in [i.value for i in app.info]
 
 
 def test_home_checks_local_data(tmp_path, monkeypatch) -> None:
