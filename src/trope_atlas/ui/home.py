@@ -30,6 +30,12 @@ _ROOT = Path(__file__).resolve().parents[3]
 def _load_dataset(source: str) -> Dataset:
     if source == "합성 예제":
         return load_csv(_ROOT / "examples" / "characters.csv")
+    if source == "매체 비교 합성 예제":
+        examples = _ROOT / "examples"
+        return load_csvs(
+            (examples / "demo_animated.csv", examples / "demo_live.csv"),
+            media=("animated", "live"),
+        )
     raw = _ROOT / "data" / "raw"
     archive = raw / "raw_data.zip"
     if archive.exists():
@@ -48,7 +54,7 @@ def render_home() -> None:
     st.set_page_config(page_title="Trope Atlas")
     st.title("Trope Atlas")
     st.write("캐릭터와 트로프의 관계를 탐색하는 로컬 분석 도구입니다.")
-    source = st.radio("데이터 원본", ("합성 예제", "로컬 ALOHA"))
+    source = st.radio("데이터 원본", ("합성 예제", "매체 비교 합성 예제", "로컬 ALOHA"))
     if source == "로컬 ALOHA":
         st.caption("data/raw/에 raw_data.zip 또는 ALOHA 캐릭터 CSV를 두세요.")
     reload_requested = st.button("데이터 확인")

@@ -57,7 +57,7 @@ def render_comparison(
                 {"범위": label, "매체": medium, "작품": title, "근거 캐릭터 수": count}
             )
     st.caption(
-        "작품 단위는 (매체, 작품명)입니다. 최다 작품 비중은 가장 많은 근거 캐릭터가 속한 작품의 수치 / n(A,B)입니다. 비율은 0–1이며 빈 지표는 분모가 0이라 정의되지 않습니다."
+        "작품 단위는 (매체, 작품명)입니다. 최다 작품 비중은 가장 많은 근거 캐릭터가 속한 작품의 수치 / n(A,B)입니다. Support·Confidence·최다 작품 비중은 0–1입니다. Lift는 1을 넘을 수 있습니다. 빈 지표는 분모가 0이라 정의되지 않습니다."
     )
     st.dataframe(rows, hide_index=True)
     if details:
