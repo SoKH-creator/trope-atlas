@@ -35,7 +35,7 @@ Python 3.12, Pandas, NumPy, SciPy, NetworkX, Plotly, Streamlit, Pytest, Ruff, Gi
 
 데이터 이용 및 재배포 라이선스는 확인 중입니다. 원본, 추출 CSV, 전체 매핑, 전체 집계 결과는 로컬에만 보관합니다. `examples/`에는 직접 작성한 합성 CSV가 있습니다. CI는 ALOHA 데이터를 사용하지 않습니다.
 
-시작 화면에서 **합성 예제** 또는 **로컬 ALOHA**를 고르고 **데이터 확인**을 누릅니다. 로컬 파일 배치와 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
+시작 화면에서 **합성 예제** 또는 **로컬 ALOHA**를 고르고 **데이터 확인**을 누릅니다. 서로 다른 두 트로프를 선택하면 로딩된 전체 캐릭터를 기준으로 빈도와 연관성 지표를 확인할 수 있습니다. 로컬 파일 배치와 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
 
 ## v0.1.0 예정 범위
 

@@ -29,3 +29,17 @@ ids = data.matching_characters(["Example trope"], scope=scope)
 - `report`는 원본 행·중복 제거 행·고유 매핑과 캐릭터·작품 표기·트로프 수를 제공합니다. `report.sources`에는 입력별 경로, 매체, 행 수, 중복 수가 기록됩니다. 같은 매핑이 여러 CSV에 나오면 최초 등장 이후의 행을 해당 입력의 중복으로 셉니다.
 - `scope(media=None, works=None)`은 매체 내 합집합과 작품 내 합집합을 각각 구해 교차합니다. `None`은 해당 조건을 생략하며, 빈 선택은 결과를 비웁니다. 인덱스에 없는 선택값은 해당 캐릭터가 없는 것으로 처리합니다.
 - `matching_characters(tropes, scope=None)`은 지정된 트로프를 모두 가진 ID의 집합을 반환합니다. 존재하지 않는 트로프가 하나라도 있거나 범위가 비어 있으면 결과는 빈 집합입니다. 트로프 조건이 비어 있으면 지정 범위에 속하는 전체 캐릭터가 결과입니다. 범위에 `None`을 주면 전체 데이터셋을 대상으로 조회합니다.
+
+## 트로프 연관성
+
+```python
+from trope_atlas.analysis import analyze_association
+
+scope = example.scope(works=["Clockwork Harbor"])
+result = analyze_association(example, "Secret Identity", "Reluctant Hero", scope=scope)
+```
+
+- `AssociationResult`에는 트로프 이름, 범위 캐릭터 수, 개별 빈도, 동시 등장 수, 독립을 가정한 기대 횟수, Support, Lift 및 양방향 Confidence가 들어 있습니다.
+- `scope=None`은 전체 데이터셋을 사용합니다. 명시적인 범위는 `Dataset.scope()`가 반환하는 것과 같은 캐릭터 ID의 `frozenset`입니다. 두 트로프를 모두 갖지 않은 캐릭터도 범위의 분모에 포함됩니다.
+- 빈 범위에서는 건수가 모두 0이고 기대 횟수와 비율은 모두 `None`입니다. 범위가 비어 있지 않아도 Lift 또는 각 Confidence의 분모가 0이면 해당 지표는 `None`입니다.
+- 두 트로프의 이름은 원본 표기와 정확히 일치해야 합니다. 동일한 트로프, 데이터셋에 없는 트로프 및 알 수 없는 범위 ID에는 `ValueError`가 발생합니다. 빈 데이터셋에서도 존재하지 않는 트로프에 같은 정책을 적용합니다.
