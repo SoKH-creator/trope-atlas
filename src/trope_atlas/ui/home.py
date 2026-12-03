@@ -4,6 +4,7 @@ import streamlit as st
 
 from trope_atlas.analysis import DatasetSummary, analyze_association, summarize_dataset
 from trope_atlas.data import DataLoadError, Dataset, load_aloha_zip, load_csv, load_csvs
+from trope_atlas.ui.explorer import render_explorer, reset_explorer
 
 _ROOT = Path(__file__).resolve().parents[3]
 
@@ -39,6 +40,7 @@ def render_home() -> None:
         st.session_state.pop("data_load_error", None)
         st.session_state.pop("trope_a", None)
         st.session_state.pop("trope_b", None)
+        reset_explorer()
         st.session_state["data_source"] = source
     if reload_requested:
         try:
@@ -58,6 +60,7 @@ def render_home() -> None:
 
     _render_dashboard(st.session_state["dataset_summary"])
     _render_association(dataset)
+    render_explorer(dataset)
 
 
 def _render_dashboard(summary: DatasetSummary) -> None:
