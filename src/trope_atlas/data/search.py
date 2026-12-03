@@ -119,6 +119,45 @@ def get_character_detail(
     return CharacterDetail(character, _window(tropes, offset, limit))
 
 
+def get_evidence_characters(
+    dataset: Dataset,
+    tropes: Iterable[str],
+    *,
+    scope: frozenset[str] | None = None,
+    offset: int = 0,
+    limit: int = PAGE_SIZE,
+) -> Page[Character]:
+    """Page through characters with every selected exact trope name.
+
+    Duplicate names and selection order have no effect. An empty selection,
+    unknown trope or scope ID, negative offset, or nonpositive limit raises
+    ValueError. None uses the full dataset; an empty scope matches nobody.
+    The total counts unique IDs before pagination, including beyond the last page.
+    """
+    names = tuple(dict.fromkeys(tropes))
+    if not names:
+        raise ValueError("Choose at least one trope.")
+    for name in names:
+        if name not in dataset.trope_to_characters:
+            raise ValueError(f"Unknown trope: {name!r}")
+    if scope is not None:
+        for char_id in scope:
+            if char_id not in dataset.characters:
+                raise ValueError(f"Unknown character ID in scope: {char_id!r}")
+
+    ids = dataset.matching_characters(names, scope=scope)
+    return _page_characters(dataset, ids, offset, limit)
+
+
+def _page_characters(
+    dataset: Dataset, ids: Iterable[str], offset: int, limit: int
+) -> Page[Character]:
+    characters = sorted(
+        (dataset.characters[char_id] for char_id in ids), key=_character_key
+    )
+    return _window(characters, offset, limit)
+
+
 def get_group_detail(
     dataset: Dataset,
     kind: GroupKind,
@@ -134,7 +173,4 @@ def get_group_detail(
     ids = index.get(name)
     if ids is None:
         return None
-    characters = sorted(
-        (dataset.characters[char_id] for char_id in ids), key=_character_key
-    )
-    return GroupDetail(name, _window(characters, offset, limit))
+    return GroupDetail(name, _page_characters(dataset, ids, offset, limit))

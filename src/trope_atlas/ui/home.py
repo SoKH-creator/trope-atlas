@@ -8,7 +8,12 @@ from trope_atlas.ui.analysis_filters import (
     render_analysis_filters,
     reset_analysis_filters,
 )
-from trope_atlas.ui.explorer import render_explorer, reset_explorer
+from trope_atlas.ui.explorer import (
+    render_evidence,
+    render_explorer,
+    reset_evidence,
+    reset_explorer,
+)
 
 _ROOT = Path(__file__).resolve().parents[3]
 
@@ -45,6 +50,7 @@ def render_home() -> None:
         st.session_state.pop("trope_a", None)
         st.session_state.pop("trope_b", None)
         reset_analysis_filters()
+        reset_evidence()
         reset_explorer()
         st.session_state["data_source"] = source
     if reload_requested:
@@ -117,8 +123,10 @@ def _render_association(dataset: Dataset) -> None:
     trope_a = st.selectbox("트로프 A", tropes, index=None, key="trope_a")
     trope_b = st.selectbox("트로프 B", tropes, index=None, key="trope_b")
     if trope_a is None or trope_b is None:
+        reset_evidence()
         return
     if trope_a == trope_b:
+        reset_evidence()
         st.info("서로 다른 두 트로프를 선택하세요.")
         return
 
@@ -157,6 +165,7 @@ def _render_association(dataset: Dataset) -> None:
         "1보다 크면 기대보다 자주, 1보다 작으면 기대보다 드물게 동시 등장합니다. "
         "Lift만으로 인과관계나 통계적 유의성을 판단할 수 없습니다."
     )
+    render_evidence(dataset, (trope_a, trope_b), tropes, filters, scope)
 
 
 def _format_metric(value: float | None, *, percentage: bool = False) -> str:
