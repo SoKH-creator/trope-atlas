@@ -13,6 +13,7 @@ from trope_atlas.ui.analysis_filters import (
     render_analysis_filters,
     reset_analysis_filters,
 )
+from trope_atlas.ui.comparison import render_comparison
 from trope_atlas.ui.discovery import render_discovery, reset_discovery
 from trope_atlas.ui.explorer import (
     render_evidence,
@@ -181,6 +182,7 @@ def _render_association(
         "1보다 크면 기대보다 자주, 1보다 작으면 기대보다 드물게 동시 등장합니다. "
         "Lift만으로 인과관계나 통계적 유의성을 판단할 수 없습니다."
     )
+    render_comparison(dataset, trope_a, trope_b, filters, scope)
     selected = render_expansion(dataset, (trope_a, trope_b), tropes, filters, scope)
     render_evidence(dataset, selected, filters, scope)
 
