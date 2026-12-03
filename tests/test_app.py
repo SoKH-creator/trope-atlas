@@ -301,3 +301,72 @@ def test_explorer_paginates_results_and_details(tmp_path, monkeypatch) -> None:
     app.selectbox(key="explorer_selection").set_value("Common").run()
     assert app.number_input(key="explorer_detail_page").value == 1
     assert not app.exception
+
+
+def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
+    animated = tmp_path / "char_features_animated.csv"
+    header = "feature,char_id,work,char_name\n"
+    animated.write_text(
+        header
+        + "".join(
+            f"{trope},{i:03},Shared,Alex\n"
+            for i in reversed(range(105))
+            for trope in "AB"
+        )
+        + "C,104,Shared,Alex\nD,104,Shared,Alex\n",
+        encoding="utf-8",
+    )
+    live = tmp_path / "char_features_live.csv"
+    live.write_text(header + "A,live,Other,Alex\nB,live,Other,Alex\n", encoding="utf-8")
+    monkeypatch.setattr(
+        home, "_load_dataset", lambda source: load_csvs([animated, live])
+    )
+
+    app = AppTest.from_file(str(APP_PATH)).run()
+    app.button[0].click().run()
+    app.selectbox(key="trope_a").set_value("A")
+    app.selectbox(key="trope_b").set_value("B").run()
+    assert association_metrics(app)["동시 등장 수"] == "106"
+    app.checkbox(key="evidence_open").check().run()
+    assert "근거 캐릭터 전체 일치 106명" in [c.value for c in app.caption]
+    assert app.dataframe[-1].value["ID"].tolist() == ["live"] + [
+        f"{i:03}" for i in range(99)
+    ]
+    app.selectbox(key="evidence_selection").set_value("000").run()
+    app.number_input(key="evidence_page").set_value(2).run()
+    assert app.selectbox(key="evidence_selection").value is None
+    assert app.dataframe[-1].value["ID"].tolist() == [f"{i:03}" for i in range(99, 105)]
+    app.selectbox(key="evidence_selection").set_value("104").run()
+    assert app.dataframe[-1].value["트로프"].tolist() == list("ABCD")
+
+    app.multiselect(key="evidence_extra").set_value(["C"]).run()
+    assert association_metrics(app)["동시 등장 수"] == "106"
+    assert app.selectbox(key="evidence_selection").value is None
+    assert app.dataframe[-1].value["ID"].tolist() == ["104"]
+    app.selectbox(key="evidence_selection").set_value("104").run()
+    app.number_input(key="analysis_min_cooccurrence").set_value(2).run()
+    assert app.selectbox(key="evidence_selection").value == "104"
+    assert any("근거 조합은 최소" in info.value for info in app.info)
+    app.radio(key="analysis_medium").set_value("live").run()
+    assert "근거 캐릭터 전체 일치 0명" in [c.value for c in app.caption]
+    app.radio(key="analysis_medium").set_value("animated").run()
+    assert app.selectbox(key="evidence_selection").value is None
+
+    app.multiselect(key="evidence_extra").set_value([]).run()
+    assert app.number_input(key="evidence_page").value == 1
+    app.selectbox(key="evidence_selection").set_value("000").run()
+    app.selectbox(key="trope_b").set_value("C").run()
+    assert app.selectbox(key="evidence_selection").value is None
+    assert app.dataframe[-1].value["ID"].tolist() == ["104"]
+
+    app.selectbox(key="evidence_selection").set_value("104").run()
+    app.button[0].click().run()
+    assert app.selectbox(key="trope_a").value is None
+    app.selectbox(key="trope_a").set_value("A")
+    app.selectbox(key="trope_b").set_value("B").run()
+    assert not app.checkbox(key="evidence_open").value
+    app.checkbox(key="evidence_open").check().run()
+    assert app.multiselect(key="evidence_extra").value == []
+    assert app.number_input(key="evidence_page").value == 1
+    assert app.selectbox(key="evidence_selection").value is None
+    assert not app.exception

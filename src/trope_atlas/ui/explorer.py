@@ -1,9 +1,11 @@
 import streamlit as st
 
+from trope_atlas.analysis import AnalysisFilters
 from trope_atlas.data import Character, Dataset
 from trope_atlas.data.search import (
     PAGE_SIZE,
     get_character_detail,
+    get_evidence_characters,
     get_group_detail,
     search_characters,
     search_groups,
@@ -14,6 +16,12 @@ _QUERY = "explorer_query"
 _RESULT_PAGE = "explorer_result_page"
 _SELECTION = "explorer_selection"
 _DETAIL_PAGE = "explorer_detail_page"
+_EVIDENCE_OPEN = "evidence_open"
+_EVIDENCE_EXTRA = "evidence_extra"
+_EVIDENCE_CONTEXT = "evidence_context"
+_EVIDENCE_PAGE = "evidence_page"
+_EVIDENCE_SELECTION = "evidence_selection"
+_EVIDENCE_DETAIL_PAGE = "evidence_detail_page"
 
 
 def _clear(*keys: str) -> None:
@@ -23,6 +31,17 @@ def _clear(*keys: str) -> None:
 
 def reset_explorer() -> None:
     _clear(_KIND, _QUERY, _RESULT_PAGE, _SELECTION, _DETAIL_PAGE)
+
+
+def reset_evidence() -> None:
+    _clear(
+        _EVIDENCE_OPEN,
+        _EVIDENCE_EXTRA,
+        _EVIDENCE_CONTEXT,
+        _EVIDENCE_PAGE,
+        _EVIDENCE_SELECTION,
+        _EVIDENCE_DETAIL_PAGE,
+    )
 
 
 def _offset(key: str) -> int:
@@ -49,6 +68,100 @@ def _character_row(character: Character) -> dict[str, str]:
         "매체": character.medium,
         "ID": character.char_id,
     }
+
+
+def _character_label(character: Character) -> str:
+    return f"{character.char_name} · {character.work} [{character.char_id}]"
+
+
+def _render_character_detail(
+    dataset: Dataset, char_id: str, page_key: str, page_label: str
+) -> None:
+    detail = get_character_detail(dataset, char_id, offset=_offset(page_key))
+    if detail is None:
+        return
+    st.dataframe([_character_row(detail.character)], hide_index=True)
+    st.caption(
+        f"{_character_label(detail.character)} · 보유 트로프 {detail.tropes.total:,}개"
+    )
+    _page_input(page_label, detail.tropes.total, page_key)
+    if detail.tropes.items:
+        st.dataframe(
+            [{"트로프": name} for name in detail.tropes.items], hide_index=True
+        )
+
+
+def render_evidence(
+    dataset: Dataset,
+    pair: tuple[str, str],
+    tropes: list[str],
+    filters: AnalysisFilters,
+    scope: frozenset[str] | None,
+) -> None:
+    st.subheader("근거 캐릭터")
+    if not st.checkbox("근거 캐릭터 보기", key=_EVIDENCE_OPEN):
+        _clear(
+            _EVIDENCE_CONTEXT,
+            _EVIDENCE_PAGE,
+            _EVIDENCE_SELECTION,
+            _EVIDENCE_DETAIL_PAGE,
+        )
+        return
+
+    extras = [trope for trope in tropes if trope not in pair]
+    previous = st.session_state.get(_EVIDENCE_EXTRA, [])
+    retained = [trope for trope in previous if trope not in pair]
+    if retained != previous:
+        st.session_state[_EVIDENCE_EXTRA] = retained
+    additional = st.multiselect(
+        "근거 조회에 추가할 트로프", extras, key=_EVIDENCE_EXTRA, disabled=not extras
+    )
+    selected = (*pair, *additional)
+    context = (frozenset(selected), filters.medium, frozenset(filters.works))
+    if st.session_state.get(_EVIDENCE_CONTEXT) != context:
+        _clear(_EVIDENCE_PAGE, _EVIDENCE_SELECTION, _EVIDENCE_DETAIL_PAGE)
+        st.session_state[_EVIDENCE_CONTEXT] = context
+
+    st.caption(
+        "위 통계는 A·B 기준입니다. 근거 목록은 A·B와 추가 트로프를 모두 만족해야 합니다."
+    )
+    page = get_evidence_characters(
+        dataset, selected, scope=scope, offset=_offset(_EVIDENCE_PAGE)
+    )
+    st.caption(f"근거 캐릭터 전체 일치 {page.total:,}명")
+    if additional and not filters.meets_minimum(page.total):
+        st.info(
+            f"근거 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
+        )
+    if not page.total:
+        st.info("조건을 모두 만족하는 캐릭터가 없습니다.")
+        return
+    _page_input(
+        "근거 캐릭터 페이지",
+        page.total,
+        _EVIDENCE_PAGE,
+        _EVIDENCE_SELECTION,
+        _EVIDENCE_DETAIL_PAGE,
+    )
+    st.dataframe(
+        [_character_row(character) for character in page.items], hide_index=True
+    )
+    choices = {
+        character.char_id: _character_label(character) for character in page.items
+    }
+    char_id = st.selectbox(
+        "근거 캐릭터 상세 보기",
+        choices,
+        index=None,
+        format_func=choices.__getitem__,
+        key=_EVIDENCE_SELECTION,
+        on_change=_clear,
+        args=(_EVIDENCE_DETAIL_PAGE,),
+    )
+    if char_id is not None:
+        _render_character_detail(
+            dataset, char_id, _EVIDENCE_DETAIL_PAGE, "보유 트로프 페이지"
+        )
 
 
 def render_explorer(dataset: Dataset) -> None:
@@ -82,7 +195,7 @@ def render_explorer(dataset: Dataset) -> None:
         total = characters.total
         rows = [_character_row(character) for character in characters.items]
         choices = {
-            character.char_id: f"{character.char_name} · {character.work} [{character.char_id}]"
+            character.char_id: _character_label(character)
             for character in characters.items
         }
     else:
@@ -112,25 +225,18 @@ def render_explorer(dataset: Dataset) -> None:
     if selected is None:
         return
 
-    offset = _offset(_DETAIL_PAGE)
     if label == "캐릭터":
-        detail = get_character_detail(dataset, selected, offset=offset)
-        if detail is None:
-            return
-        st.dataframe([_character_row(detail.character)], hide_index=True)
-        relation_label = "보유 트로프"
-        related = detail.tropes
-        related_rows = [{"트로프": name} for name in detail.tropes.items]
-    else:
-        group_detail = get_group_detail(dataset, kind, selected, offset=offset)
-        if group_detail is None:
-            return
-        relation_label = "관련 캐릭터"
-        related = group_detail.characters
-        related_rows = [
-            _character_row(character) for character in group_detail.characters.items
-        ]
-    st.caption(f"{choices[selected]} · {relation_label} {related.total:,}개")
+        _render_character_detail(dataset, selected, _DETAIL_PAGE, "상세 목록 페이지")
+        return
+
+    group_detail = get_group_detail(
+        dataset, kind, selected, offset=_offset(_DETAIL_PAGE)
+    )
+    if group_detail is None:
+        return
+    related = group_detail.characters
+    related_rows = [_character_row(character) for character in related.items]
+    st.caption(f"{choices[selected]} · 관련 캐릭터 {related.total:,}개")
     _page_input("상세 목록 페이지", related.total, _DETAIL_PAGE)
     if related_rows:
         st.dataframe(related_rows, hide_index=True)
