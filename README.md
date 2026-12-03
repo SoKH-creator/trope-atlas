@@ -6,7 +6,7 @@
 - 소프트웨어 개발 시작일 — 2026-12-03
 - 과제 제출 기한 — 2026-12-06 23:59 (한국 시간)
 
-현재 Streamlit 시작 화면과 테스트 환경을 구축하는 단계입니다. 시작 화면은 데이터 파일 없이 열립니다.
+시작 화면은 데이터 파일 없이 열립니다. 합성 예제와 로컬 ALOHA 데이터의 로딩 결과를 확인할 수 있습니다.
 
 ## 설치 및 실행
 
@@ -34,6 +34,8 @@ Python 3.12, Pandas, NumPy, SciPy, NetworkX, Plotly, Streamlit, Pytest, Ruff, Gi
 분석에 사용할 데이터는 ALOHA 연구진의 `raw_data.zip`입니다. 대상 파일은 `char_features_animated.csv`와 `char_features_live.csv`이며, 열은 `feature`, `char_id`, `work`, `char_name`입니다. [연구진 공식 저장소](https://github.com/newpro/aloha-chatbot) · [연구진 배포 페이지](https://cs.uwaterloo.ca/~jhoey/research/aloha/)
 
 데이터 이용 및 재배포 라이선스는 확인 중입니다. 원본, 추출 CSV, 전체 매핑, 전체 집계 결과는 로컬에만 보관합니다. `examples/`에는 직접 작성한 합성 CSV가 있습니다. CI는 ALOHA 데이터를 사용하지 않습니다.
+
+시작 화면에서 **합성 예제** 또는 **로컬 ALOHA**를 고르고 **데이터 확인**을 누릅니다. 로컬 파일 배치와 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
 
 ## v0.1.0 예정 범위
 
