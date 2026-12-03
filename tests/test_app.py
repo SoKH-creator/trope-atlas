@@ -82,6 +82,8 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     app.button(key="discovery_run").click().run()
     assert app.dataframe[-1].value["Count"].tolist() == [2, 1, 1]
     assert calls[0]["min_support"] == 0.2
+    assert len(app.get("plotly_chart")) == 1
+    assert app.number_input(key="discovery_graph_limit").value == 3
     app.selectbox(key="discovery_pair").set_value(0).run()
     next(b for b in app.button if b.label == "연관성 분석에 적용").click().run()
     assert app.selectbox(key="trope_a").value == "A"
@@ -91,23 +93,34 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     app.multiselect(key="evidence_extra").set_value(["C"]).run()
     app.checkbox(key="evidence_open").check().run()
     assert any("근거 캐릭터 전체 일치 1명" in c.value for c in app.caption)
-    app.selectbox(key="discovery_pair").set_value(1).run()
-    next(b for b in app.button if b.label == "연관성 분석에 적용").click().run()
+    app.selectbox(key="discovery_graph_pair").set_value(2).run()
+    app.number_input(key="discovery_graph_limit").set_value(2).run()
+    assert app.selectbox(key="discovery_graph_pair").value is None
+    assert len(app.selectbox(key="discovery_graph_pair").options) == 2
+    app.radio(key="discovery_graph_metric").set_value("Lift").run()
+    app.selectbox(key="discovery_graph_pair").set_value(1).run()
+    app.button(key="discovery_graph_pair_apply").click().run()
     assert app.selectbox(key="trope_b").value == "C"
+    assert association_metrics(app)["동시 등장 수"] == "1"
     assert app.multiselect(key="evidence_extra").value == []
     assert not app.checkbox(key="evidence_open").value
+    app.checkbox(key="evidence_open").check().run()
+    assert "근거 캐릭터 전체 일치 1명" in {c.value for c in app.caption}
     assert len(calls) == 1
 
     app.multiselect(key="analysis_works").set_value(["X"]).run()
     assert not any(s.key == "discovery_pair" for s in app.selectbox)
+    assert not app.get("plotly_chart")
     app.button(key="discovery_run").click().run()
     assert any("조건에 해당하는 트로프 조합이 없습니다" in i.value for i in app.info)
     app.radio(key="analysis_medium").set_value("animated").run()
     assert any("버튼을 눌러 계산" in c.value for c in app.caption)
     app.button(key="discovery_run").click().run()
     assert app.selectbox(key="discovery_pair").options
+    assert app.selectbox(key="discovery_graph_pair").value is None
     app.button[0].click().run()
     assert not any(s.key == "discovery_pair" for s in app.selectbox)
+    assert not app.get("plotly_chart")
     app.button(key="discovery_run").click().run()
     app.radio[0].set_value("로컬 ALOHA").run()
     assert not app.selectbox

@@ -1,0 +1,138 @@
+from collections.abc import Iterable
+from html import escape
+from math import log1p
+from typing import Literal
+
+import networkx as nx
+import plotly.graph_objects as go
+
+from trope_atlas.analysis.frequent_pairs import FrequentPair, FrequentPairsResult
+
+DEFAULT_RELATION_LIMIT = 20
+MAX_RELATION_LIMIT = 50
+type EdgeMetric = Literal["Count", "Lift"]
+
+_LIFT_STYLES = {
+    -1: ("Lift < 1", "#0072B2"),
+    0: ("Lift = 1", "#777777"),
+    1: ("Lift > 1", "#D55E00"),
+}
+
+
+def build_network(
+    result: FrequentPairsResult, limit: int = DEFAULT_RELATION_LIMIT
+) -> tuple[nx.Graph, tuple[FrequentPair, ...]]:
+    """Build the graph and return its relationships in their original rank order."""
+    graph = nx.Graph()
+    shown = []
+    for pair in result.pairs[: max(0, min(limit, MAX_RELATION_LIMIT))]:
+        a, b = pair.trope_a, pair.trope_b
+        if a == b or graph.has_edge(a, b):
+            continue
+        graph.add_node(a, frequency=pair.count_a)
+        graph.add_node(b, frequency=pair.count_b)
+        graph.add_edge(a, b, pair=pair)
+        shown.append(pair)
+    return graph, tuple(shown)
+
+
+def _scale(values: Iterable[float], lower: float, upper: float) -> list[float]:
+    """Compress large values and use the midpoint for equal values."""
+    transformed = [log1p(value) for value in values]
+    if not transformed:
+        return []
+    low, high = min(transformed), max(transformed)
+    if low == high:
+        return [(lower + upper) / 2] * len(transformed)
+    return [
+        lower + (upper - lower) * (value - low) / (high - low) for value in transformed
+    ]
+
+
+def network_figure(graph: nx.Graph, metric: EdgeMetric = "Count") -> go.Figure:
+    positions = nx.spring_layout(graph, seed=7, weight=None, iterations=75)
+    edges = list(graph.edges(data="pair"))
+    widths = _scale(
+        (
+            pair.cooccurrence_count if metric == "Count" else pair.lift
+            for _, _, pair in edges
+        ),
+        1,
+        6,
+    )
+    traces = []
+    hover_x, hover_y, hover_text = [], [], []
+    for (a, b, pair), width in zip(edges, widths, strict=True):
+        category = (pair.lift > 1) - (pair.lift < 1)
+        _, color = _LIFT_STYLES[category]
+        ax, ay = positions[a]
+        bx, by = positions[b]
+        traces.append(
+            go.Scatter(
+                x=[ax, bx],
+                y=[ay, by],
+                mode="lines",
+                line=dict(color=color, width=width),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+        hover_x.append((ax + bx) / 2)
+        hover_y.append((ay + by) / 2)
+        hover_text.append(
+            f"{escape(pair.trope_a)} + {escape(pair.trope_b)}<br>"
+            f"Count {pair.cooccurrence_count:,}<br>"
+            f"Support {pair.support:.2%}<br>Lift {pair.lift:.6g}"
+        )
+    if edges:
+        traces.append(
+            go.Scatter(
+                x=hover_x,
+                y=hover_y,
+                mode="markers",
+                marker=dict(size=12, color="rgba(0,0,0,0)"),
+                text=hover_text,
+                hovertemplate="%{text}<extra></extra>",
+                showlegend=False,
+            )
+        )
+        for label, color in _LIFT_STYLES.values():
+            traces.append(
+                go.Scatter(
+                    x=[None],
+                    y=[None],
+                    mode="lines",
+                    name=label,
+                    line=dict(color=color, width=3),
+                    hoverinfo="skip",
+                )
+            )
+        frequencies = [graph.nodes[node]["frequency"] for node in graph]
+        traces.append(
+            go.Scatter(
+                x=[positions[node][0] for node in graph],
+                y=[positions[node][1] for node in graph],
+                mode="markers",
+                name="트로프",
+                text=[escape(node) for node in graph],
+                customdata=frequencies,
+                marker=dict(
+                    size=_scale(frequencies, 12, 36),
+                    color="#009E73",
+                    line=dict(color="white", width=1),
+                ),
+                hovertemplate="%{text}<br>등장 캐릭터 %{customdata:,}명<extra></extra>",
+                showlegend=False,
+            )
+        )
+    figure = go.Figure(traces)
+    figure.update_layout(
+        height=520,
+        dragmode="pan",
+        hovermode="closest",
+        legend=dict(orientation="h", y=1.05, itemclick=False, itemdoubleclick=False),
+        margin=dict(l=12, r=12, t=30, b=12),
+        xaxis=dict(visible=False),
+        yaxis=dict(visible=False, scaleanchor="x"),
+    )
+    return figure

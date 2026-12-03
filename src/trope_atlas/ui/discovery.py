@@ -4,12 +4,21 @@ from trope_atlas.analysis import AnalysisFilters, FrequentPair, FrequentPairSort
 from trope_atlas.analysis.frequent_pairs import analyze_frequent_pairs
 from trope_atlas.data import Dataset
 from trope_atlas.ui.explorer import reset_evidence
+from trope_atlas.visualization.network import (
+    DEFAULT_RELATION_LIMIT,
+    MAX_RELATION_LIMIT,
+    build_network,
+    network_figure,
+)
 
 _RESULT = "discovery_result"
 _PAIR = "discovery_pair"
 _SUPPORT = "discovery_support"
 _SORT = "discovery_sort"
 _LIMIT = "discovery_limit"
+_GRAPH_LIMIT = "discovery_graph_limit"
+_GRAPH_METRIC = "discovery_graph_metric"
+_GRAPH_PAIR = "discovery_graph_pair"
 _SORT_LABELS: dict[FrequentPairSort, str] = {
     "count": "Count",
     "support": "Support",
@@ -18,12 +27,18 @@ _SORT_LABELS: dict[FrequentPairSort, str] = {
 
 
 def reset_discovery() -> None:
-    for key in (_RESULT, _PAIR, _SUPPORT, _SORT, _LIMIT):
+    _clear_result()
+    for key in (_SUPPORT, _SORT, _LIMIT, _GRAPH_METRIC):
         st.session_state.pop(key, None)
 
 
-def _apply_pair(pairs: tuple[FrequentPair, ...]) -> None:
-    index = st.session_state.get(_PAIR)
+def _clear_result() -> None:
+    for key in (_RESULT, _PAIR, _GRAPH_PAIR, _GRAPH_LIMIT):
+        st.session_state.pop(key, None)
+
+
+def _apply_pair(pairs: tuple[FrequentPair, ...], key: str) -> None:
+    index = st.session_state.get(key)
     if index is not None:
         pair = pairs[index]
         st.session_state["trope_a"] = pair.trope_a
@@ -42,7 +57,7 @@ def render_discovery(
         "Lift만으로 인과관계나 통계적 유의성을 판단할 수 없습니다."
     )
     if not count:
-        st.session_state.pop(_RESULT, None)
+        _clear_result()
         st.info("빈 범위에서는 조합을 탐색할 수 없습니다.")
         return
 
@@ -64,12 +79,11 @@ def render_discovery(
     )
     cached = st.session_state.get(_RESULT)
     if cached is not None and cached[0] != context:
-        st.session_state.pop(_RESULT)
-        st.session_state.pop(_PAIR, None)
+        _clear_result()
         cached = None
 
     if st.button("빈발 조합 탐색", key="discovery_run"):
-        st.session_state.pop(_PAIR, None)
+        _clear_result()
         with st.spinner("빈발 트로프 조합을 계산하는 중…"):
             result = analyze_frequent_pairs(
                 dataset,
@@ -105,17 +119,52 @@ def render_discovery(
             "Lift": st.column_config.NumberColumn(format="%.3f"),
         },
     )
-    choices = [f"{pair.trope_a} + {pair.trope_b}" for pair in result.pairs]
+    _render_pair_picker(result.pairs, "연관성을 분석할 조합", _PAIR)
+
+    st.subheader("트로프 관계 그래프")
+    maximum = min(MAX_RELATION_LIMIT, len(result.pairs))
+    columns = st.columns(2)
+    graph_limit = columns[0].number_input(
+        "표시할 관계 수",
+        1,
+        maximum,
+        min(DEFAULT_RELATION_LIMIT, maximum),
+        step=1,
+        key=_GRAPH_LIMIT,
+        disabled=maximum == 1,
+        on_change=st.session_state.pop,
+        args=(_GRAPH_PAIR, None),
+    )
+    metric = columns[1].radio("연결선 굵기", ("Count", "Lift"), key=_GRAPH_METRIC)
+    st.caption(
+        "노드 크기는 트로프가 등장한 캐릭터 수를 나타냅니다. "
+        "Count는 두 트로프가 함께 등장한 캐릭터 수, Lift는 독립 가정 대비 동시 등장 비율입니다. "
+        "선 중앙에서 Count, Support, Lift를 확인할 수 있습니다. "
+        "Support는 분석 범위에서 두 트로프가 함께 등장한 캐릭터의 비율입니다."
+    )
+    graph, shown = build_network(result, graph_limit)
+    st.plotly_chart(
+        network_figure(graph, metric),
+        key="discovery_graph",
+        config={"scrollZoom": True, "displaylogo": False},
+    )
+    _render_pair_picker(shown, "그래프에서 분석할 관계", _GRAPH_PAIR)
+
+
+def _render_pair_picker(pairs: tuple[FrequentPair, ...], label: str, key: str) -> None:
     selection = st.selectbox(
-        "연관성을 분석할 조합",
-        range(len(choices)),
+        label,
+        range(len(pairs)),
         index=None,
-        format_func=lambda index: f"{index + 1}. {choices[index]}",
-        key=_PAIR,
+        format_func=lambda index: (
+            f"{index + 1}. {pairs[index].trope_a} + {pairs[index].trope_b}"
+        ),
+        key=key,
     )
     st.button(
         "연관성 분석에 적용",
+        key=f"{key}_apply",
         disabled=selection is None,
         on_click=_apply_pair,
-        args=(result.pairs,),
+        args=(pairs, key),
     )
