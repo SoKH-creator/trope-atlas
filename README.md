@@ -35,7 +35,7 @@ Python 3.12, Pandas, NumPy, SciPy, NetworkX, Plotly, Streamlit, Pytest, Ruff, Gi
 
 데이터 이용 및 재배포 라이선스는 확인 중입니다. 원본, 추출 CSV, 전체 매핑, 전체 집계 결과는 로컬에만 보관합니다. `examples/`에는 직접 작성한 합성 CSV가 있습니다. CI는 ALOHA 데이터를 사용하지 않습니다.
 
-시작 화면에서 **합성 예제** 또는 **로컬 ALOHA**를 고르고 **데이터 확인**을 누릅니다. 서로 다른 두 트로프를 선택하면 로딩된 전체 캐릭터를 기준으로 빈도와 연관성 지표를 확인할 수 있습니다. 로컬 파일 배치와 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
+시작 화면에서 **합성 예제** 또는 **로컬 ALOHA**를 고르고 **데이터 확인**을 누릅니다. 서로 다른 두 트로프를 선택하면 현재 분석 범위를 기준으로 빈도와 연관성 지표를 확인할 수 있습니다. 로컬 파일 배치와 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
 
 ## v0.1.0 예정 범위
 
@@ -48,3 +48,30 @@ Python 3.12, Pandas, NumPy, SciPy, NetworkX, Plotly, Streamlit, Pytest, Ruff, Gi
 ## 라이선스
 
 이 프로젝트에서 작성한 소프트웨어에 [MIT 라이선스](LICENSE)를 적용합니다. ALOHA 데이터는 해당 라이선스의 적용 범위 밖입니다.
+
+## 분석 필터 API
+
+F04의 연관성 화면은 매체와 작품을 바꿀 때마다 분석 범위를 다시 계산합니다.
+전체 매체에는 Unknown 캐릭터도 포함되며, Unknown 캐릭터가 있으면 해당 매체를
+별도로 선택할 수 있습니다. 선택한 작품은 OR, 매체와 작품 사이에는 AND를 적용합니다.
+작품을 선택하지 않으면 해당 매체의 모든 작품이 분석 대상입니다.
+작품명은 F01의 정확한 작품 키를 사용하며, 표기가 같은 작품은 하나의 선택 항목으로
+표시합니다. 캐릭터는 고유 ID로 집계합니다.
+
+```python
+from trope_atlas.analysis import AnalysisFilters, analyze_association, available_works
+
+works = available_works(dataset, "animated")
+filters = AnalysisFilters(medium="animated", works=works[:2], min_cooccurrence=2)
+scope = filters.scope(dataset)
+result = analyze_association(dataset, trope_a, trope_b, scope=scope)
+qualifies = filters.meets_minimum(result.cooccurrence_count)
+```
+
+- F05와 F06은 동일한 `scope`에서 통계를 계산한 뒤, 결과 목록에
+  `meets_minimum(count)`를 적용할 수 있습니다. F04는 기준 미충족 안내와 지표를 함께 표시합니다.
+- F08은 `dataset.matching_characters(tropes, scope=scope)`로 집계의 근거 ID를 조회할 수 있습니다.
+- F10은 비교군마다 `AnalysisFilters`를 만들고 각 범위에서 지표를 계산할 수 있습니다.
+  `None`은 전체 범위, 빈 `frozenset`은 캐릭터가 없는 범위입니다.
+- Streamlit 화면은 `trope_atlas.ui.analysis_filters.render_analysis_filters(dataset)`를
+  한 번 호출해 공통 필터를 사용하고, 데이터 교체 시 `reset_analysis_filters()`를 호출합니다.
