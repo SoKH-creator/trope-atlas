@@ -370,3 +370,49 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     assert app.number_input(key="evidence_page").value == 1
     assert app.selectbox(key="evidence_selection").value is None
     assert not app.exception
+
+
+def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
+    source = tmp_path / "char_features_animated.csv"
+    source.write_text(
+        "feature,char_id,work,char_name\n"
+        + "".join(f"{trope},1,One,Alex\n" for trope in ["A", "B", "C", "D"])
+        + "A,2,Two,Bea\nB,2,Two,Bea\n"
+        + "".join(f"Extra {i:02},2,Two,Bea\n" for i in range(51)),
+        encoding="utf-8",
+    )
+    dataset = load_csvs([source])
+    monkeypatch.setattr(home, "_load_dataset", lambda source: dataset)
+    app = AppTest.from_file(str(APP_PATH)).run()
+    app.button[0].click().run()
+    app.selectbox(key="trope_a").set_value("A")
+    app.selectbox(key="trope_b").set_value("B").run()
+    assert len(app.dataframe[-1].value) == 50
+    assert app.selectbox(key="expansion_sort").value == "lift"
+    app.selectbox(key="expansion_sort").set_value("confidence").run()
+    app.selectbox(key="expansion_candidate").set_value("C").run()
+    next(button for button in app.button if button.label == "후보 추가").click().run()
+    assert app.multiselect(key="evidence_extra").value == ["C"]
+    assert app.dataframe[-1].value["트로프"].tolist() == ["D"]
+
+    app.checkbox(key="evidence_open").check().run()
+    captions = {caption.value for caption in app.caption}
+    assert {"확장 조합 일치 캐릭터 1명", "근거 캐릭터 전체 일치 1명"} <= captions
+    app.checkbox(key="evidence_open").uncheck().run()
+    app.multiselect(key="analysis_works").set_value(["Two"]).run()
+    assert app.multiselect(key="evidence_extra").value == ["C"]
+    assert "확장 조합 일치 캐릭터 0명" in {c.value for c in app.caption}
+    app.multiselect(key="evidence_extra").set_value([]).run()
+    assert "확장 조합 일치 캐릭터 1명" in {c.value for c in app.caption}
+
+    app.multiselect(key="analysis_works").set_value([]).run()
+    app.multiselect(key="evidence_extra").set_value(["D"]).run()
+    app.selectbox(key="trope_b").set_value("C").run()
+    assert app.multiselect(key="evidence_extra").value == []
+    assert app.selectbox(key="expansion_sort").value == "lift"
+    app.multiselect(key="evidence_extra").set_value(["D"]).run()
+    app.button[0].click().run()
+    app.selectbox(key="trope_a").set_value("A")
+    app.selectbox(key="trope_b").set_value("B").run()
+    assert app.multiselect(key="evidence_extra").value == []
+    assert not app.exception

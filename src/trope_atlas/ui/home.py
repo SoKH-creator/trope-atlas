@@ -10,8 +10,10 @@ from trope_atlas.ui.analysis_filters import (
 )
 from trope_atlas.ui.explorer import (
     render_evidence,
+    render_expansion,
     render_explorer,
     reset_evidence,
+    reset_expansion,
     reset_explorer,
 )
 
@@ -120,8 +122,12 @@ def _render_association(dataset: Dataset) -> None:
         st.info("분석하려면 서로 다른 트로프가 두 개 이상 필요합니다.")
         return
 
-    trope_a = st.selectbox("트로프 A", tropes, index=None, key="trope_a")
-    trope_b = st.selectbox("트로프 B", tropes, index=None, key="trope_b")
+    trope_a = st.selectbox(
+        "트로프 A", tropes, index=None, key="trope_a", on_change=reset_expansion
+    )
+    trope_b = st.selectbox(
+        "트로프 B", tropes, index=None, key="trope_b", on_change=reset_expansion
+    )
     if trope_a is None or trope_b is None:
         reset_evidence()
         return
@@ -136,7 +142,7 @@ def _render_association(dataset: Dataset) -> None:
             f"이 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
         )
     st.caption(
-        "Support와 기대 횟수는 현재 분석 범위의 캐릭터 수를 기준으로 계산합니다."
+        "A·B 통계 · Support와 기대 횟수는 현재 분석 범위의 캐릭터 수를 기준으로 계산합니다."
     )
     metrics = (
         ("분석 범위 캐릭터 수", f"{result.character_count:,}"),
@@ -165,7 +171,8 @@ def _render_association(dataset: Dataset) -> None:
         "1보다 크면 기대보다 자주, 1보다 작으면 기대보다 드물게 동시 등장합니다. "
         "Lift만으로 인과관계나 통계적 유의성을 판단할 수 없습니다."
     )
-    render_evidence(dataset, (trope_a, trope_b), tropes, filters, scope)
+    selected = render_expansion(dataset, (trope_a, trope_b), tropes, filters, scope)
+    render_evidence(dataset, selected, filters, scope)
 
 
 def _format_metric(value: float | None, *, percentage: bool = False) -> str:
