@@ -4,7 +4,7 @@ from zipfile import ZipFile
 from streamlit.testing.v1 import AppTest
 
 from trope_atlas.data import load_csvs
-from trope_atlas.ui import home
+from trope_atlas.ui import discovery, home
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 DASHBOARD_LABELS = {"전체 캐릭터 ID", "고유 작품", "고유 트로프", "고유 매핑"}
@@ -50,6 +50,72 @@ def test_home_loads_example() -> None:
         }
     ]
     assert len(app.get("vega_lite_chart")) == 1
+
+
+def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -> None:
+    animated = tmp_path / "char_features_animated.csv"
+    live = tmp_path / "char_features_live.csv"
+    header = "feature,char_id,work,char_name\n"
+    animated.write_text(
+        header + "A,1,W,One\nB,1,W,One\nC,1,W,One\nA,2,W,Two\nB,2,W,Two\n",
+        encoding="utf-8",
+    )
+    live.write_text(header + "A,3,X,Three\n", encoding="utf-8")
+    monkeypatch.setattr(
+        home, "_load_dataset", lambda source: load_csvs([animated, live])
+    )
+    analyze = discovery.analyze_frequent_pairs
+    calls = []
+
+    def track(dataset, **kwargs):
+        calls.append(kwargs)
+        return analyze(dataset, **kwargs)
+
+    monkeypatch.setattr(discovery, "analyze_frequent_pairs", track)
+    app = AppTest.from_file(str(APP_PATH)).run()
+    app.button[0].click().run()
+    assert app.selectbox(key="trope_a").value is None
+    assert app.selectbox(key="trope_b").value is None
+    assert not calls
+
+    app.number_input(key="discovery_support").set_value(20.0).run()
+    app.button(key="discovery_run").click().run()
+    assert app.dataframe[-1].value["Count"].tolist() == [2, 1, 1]
+    assert calls[0]["min_support"] == 0.2
+    app.selectbox(key="discovery_pair").set_value(0).run()
+    next(b for b in app.button if b.label == "연관성 분석에 적용").click().run()
+    assert app.selectbox(key="trope_a").value == "A"
+    assert app.selectbox(key="trope_b").value == "B"
+    assert association_metrics(app)["동시 등장 수"] == "2"
+    assert app.multiselect(key="evidence_extra").options == ["C"]
+    app.multiselect(key="evidence_extra").set_value(["C"]).run()
+    app.checkbox(key="evidence_open").check().run()
+    assert any("근거 캐릭터 전체 일치 1명" in c.value for c in app.caption)
+    app.selectbox(key="discovery_pair").set_value(1).run()
+    next(b for b in app.button if b.label == "연관성 분석에 적용").click().run()
+    assert app.selectbox(key="trope_b").value == "C"
+    assert app.multiselect(key="evidence_extra").value == []
+    assert not app.checkbox(key="evidence_open").value
+    assert len(calls) == 1
+
+    app.multiselect(key="analysis_works").set_value(["X"]).run()
+    assert not any(s.key == "discovery_pair" for s in app.selectbox)
+    app.button(key="discovery_run").click().run()
+    assert any("조건에 해당하는 트로프 조합이 없습니다" in i.value for i in app.info)
+    app.radio(key="analysis_medium").set_value("animated").run()
+    assert any("버튼을 눌러 계산" in c.value for c in app.caption)
+    app.button(key="discovery_run").click().run()
+    assert app.selectbox(key="discovery_pair").options
+    app.button[0].click().run()
+    assert not any(s.key == "discovery_pair" for s in app.selectbox)
+    app.button(key="discovery_run").click().run()
+    app.radio[0].set_value("로컬 ALOHA").run()
+    assert not app.selectbox
+    app.radio[0].set_value("합성 예제").run()
+    app.button[0].click().run()
+    assert not any(s.key == "discovery_pair" for s in app.selectbox)
+    assert len(calls) == 4
+    assert not app.exception
 
 
 def test_home_analyzes_pair_across_reruns(monkeypatch) -> None:

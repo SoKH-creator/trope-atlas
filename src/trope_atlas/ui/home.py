@@ -2,12 +2,18 @@ from pathlib import Path
 
 import streamlit as st
 
-from trope_atlas.analysis import DatasetSummary, analyze_association, summarize_dataset
+from trope_atlas.analysis import (
+    AnalysisFilters,
+    DatasetSummary,
+    analyze_association,
+    summarize_dataset,
+)
 from trope_atlas.data import DataLoadError, Dataset, load_aloha_zip, load_csv, load_csvs
 from trope_atlas.ui.analysis_filters import (
     render_analysis_filters,
     reset_analysis_filters,
 )
+from trope_atlas.ui.discovery import render_discovery, reset_discovery
 from trope_atlas.ui.explorer import (
     render_evidence,
     render_expansion,
@@ -52,6 +58,7 @@ def render_home() -> None:
         st.session_state.pop("trope_a", None)
         st.session_state.pop("trope_b", None)
         reset_analysis_filters()
+        reset_discovery()
         reset_evidence()
         reset_explorer()
         st.session_state["data_source"] = source
@@ -72,7 +79,10 @@ def render_home() -> None:
         return
 
     _render_dashboard(st.session_state["dataset_summary"])
-    _render_association(dataset)
+    filters = render_analysis_filters(dataset)
+    scope = filters.scope(dataset)
+    _render_association(dataset, filters, scope)
+    render_discovery(dataset, filters, scope)
     render_explorer(dataset)
 
 
@@ -106,10 +116,10 @@ def _render_dashboard(summary: DatasetSummary) -> None:
             st.bar_chart(rows, x="매체", y="캐릭터")
 
 
-def _render_association(dataset: Dataset) -> None:
+def _render_association(
+    dataset: Dataset, filters: AnalysisFilters, scope: frozenset[str] | None
+) -> None:
     st.header("트로프 연관성")
-    filters = render_analysis_filters(dataset)
-    scope = filters.scope(dataset)
     count = len(dataset.characters) if scope is None else len(scope)
     st.caption(f"현재 분석 범위 캐릭터 수 {count:,}명")
     if not dataset.characters:
