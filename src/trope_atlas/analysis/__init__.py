@@ -13,6 +13,12 @@ from trope_atlas.analysis.expansion import (
     analyze_expansion,
 )
 from trope_atlas.analysis.filters import AnalysisFilters, available_works
+from trope_atlas.analysis.frequent_pairs import (
+    FrequentPair,
+    FrequentPairSort,
+    FrequentPairsResult,
+    analyze_frequent_pairs,
+)
 
 __all__ = [
     "AnalysisFilters",
@@ -21,9 +27,13 @@ __all__ = [
     "ExpansionCandidate",
     "ExpansionResult",
     "ExpansionSort",
+    "FrequentPair",
+    "FrequentPairSort",
+    "FrequentPairsResult",
     "MediumSummary",
     "analyze_association",
     "analyze_expansion",
+    "analyze_frequent_pairs",
     "available_works",
     "summarize_dataset",
 ]
