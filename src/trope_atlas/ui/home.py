@@ -2,7 +2,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from trope_atlas.analysis import analyze_association
+from trope_atlas.analysis import DatasetSummary, analyze_association, summarize_dataset
 from trope_atlas.data import DataLoadError, Dataset, load_aloha_zip, load_csv, load_csvs
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -35,26 +35,59 @@ def render_home() -> None:
     reload_requested = st.button("데이터 확인")
     if reload_requested or st.session_state.get("data_source") != source:
         st.session_state.pop("dataset", None)
+        st.session_state.pop("dataset_summary", None)
+        st.session_state.pop("data_load_error", None)
         st.session_state.pop("trope_a", None)
         st.session_state.pop("trope_b", None)
         st.session_state["data_source"] = source
     if reload_requested:
         try:
-            st.session_state["dataset"] = _load_dataset(source)
+            dataset = _load_dataset(source)
         except (DataLoadError, OSError) as error:
-            st.error(f"데이터 로딩 실패 — {error}")
-            return
+            st.session_state["data_load_error"] = f"데이터 로딩 실패 — {error}"
+        else:
+            st.session_state["dataset_summary"] = summarize_dataset(dataset)
+            st.session_state["dataset"] = dataset
+    if error_message := st.session_state.get("data_load_error"):
+        st.error(error_message)
+        return
     dataset = st.session_state.get("dataset")
     if dataset is None:
+        st.info("데이터 원본을 고르고 데이터 확인을 누르세요.")
         return
 
-    report = dataset.report
-    st.success(
-        f"캐릭터 {report.character_count:,}개 · 작품 {report.work_count:,}개 · "
-        f"트로프 {report.trope_count:,}개 · 고유 매핑 {report.mapping_count:,}개"
-    )
-    st.caption(f"원본 행 {report.raw_rows:,}개 · 중복 제거 {report.duplicate_rows:,}개")
+    _render_dashboard(st.session_state["dataset_summary"])
     _render_association(dataset)
+
+
+def _render_dashboard(summary: DatasetSummary) -> None:
+    st.header("데이터셋 대시보드")
+    report = summary.report
+    metrics = (
+        ("전체 캐릭터 ID", report.character_count),
+        ("고유 작품", report.work_count),
+        ("고유 트로프", report.trope_count),
+        ("고유 매핑", report.mapping_count),
+    )
+    for column, (label, count) in zip(st.columns(len(metrics)), metrics, strict=True):
+        column.metric(label, f"{count:,}")
+    st.caption(f"원본 행 {report.raw_rows:,}개 · 중복 제거 {report.duplicate_rows:,}개")
+    if summary.by_medium:
+        rows = [
+            {
+                "매체": row.medium,
+                "원본 행": row.raw_rows,
+                "캐릭터": row.character_count,
+                "작품": row.work_count,
+                "트로프": row.trope_count,
+                "고유 매핑": row.mapping_count,
+            }
+            for row in summary.by_medium
+        ]
+        st.dataframe(rows, hide_index=True)
+        if report.character_count:
+            st.subheader("매체별 캐릭터 분포")
+            st.bar_chart(rows, x="매체", y="캐릭터")
 
 
 def _render_association(dataset: Dataset) -> None:
