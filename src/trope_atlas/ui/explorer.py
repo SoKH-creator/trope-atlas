@@ -1,6 +1,6 @@
 import streamlit as st
 
-from trope_atlas.analysis import AnalysisFilters
+from trope_atlas.analysis import AnalysisFilters, ExpansionSort, analyze_expansion
 from trope_atlas.data import Character, Dataset
 from trope_atlas.data.search import (
     PAGE_SIZE,
@@ -22,6 +22,14 @@ _EVIDENCE_CONTEXT = "evidence_context"
 _EVIDENCE_PAGE = "evidence_page"
 _EVIDENCE_SELECTION = "evidence_selection"
 _EVIDENCE_DETAIL_PAGE = "evidence_detail_page"
+_EXPANSION_SORT = "expansion_sort"
+_EXPANSION_CANDIDATE = "expansion_candidate"
+_EXPANSION_LIMIT = 50
+_SORT_LABELS: dict[ExpansionSort, str] = {
+    "lift": "Lift",
+    "count": "동시 등장 수",
+    "confidence": "Confidence",
+}
 
 
 def _clear(*keys: str) -> None:
@@ -34,14 +42,18 @@ def reset_explorer() -> None:
 
 
 def reset_evidence() -> None:
+    reset_expansion()
     _clear(
         _EVIDENCE_OPEN,
-        _EVIDENCE_EXTRA,
         _EVIDENCE_CONTEXT,
         _EVIDENCE_PAGE,
         _EVIDENCE_SELECTION,
         _EVIDENCE_DETAIL_PAGE,
     )
+
+
+def reset_expansion() -> None:
+    _clear(_EVIDENCE_EXTRA, _EXPANSION_SORT, _EXPANSION_CANDIDATE)
 
 
 def _offset(key: str) -> int:
@@ -91,10 +103,80 @@ def _render_character_detail(
         )
 
 
-def render_evidence(
+def _add_candidate() -> None:
+    candidate = st.session_state.pop(_EXPANSION_CANDIDATE, None)
+    additional = st.session_state.get(_EVIDENCE_EXTRA, [])
+    if candidate is not None and candidate not in additional:
+        st.session_state[_EVIDENCE_EXTRA] = [*additional, candidate]
+
+
+def render_expansion(
     dataset: Dataset,
     pair: tuple[str, str],
     tropes: list[str],
+    filters: AnalysisFilters,
+    scope: frozenset[str] | None,
+) -> tuple[str, ...]:
+    st.subheader("연관 트로프 확장 탐색")
+    additional = st.multiselect(
+        "조합에 추가할 트로프",
+        [trope for trope in tropes if trope not in pair],
+        key=_EVIDENCE_EXTRA,
+        disabled=len(tropes) == len(pair),
+    )
+    selected = (*pair, *additional)
+    sort_by = st.selectbox(
+        "후보 정렬",
+        list(_SORT_LABELS),
+        format_func=_SORT_LABELS.__getitem__,
+        key=_EXPANSION_SORT,
+    )
+    result = analyze_expansion(
+        dataset,
+        selected,
+        scope=scope,
+        min_cooccurrence=filters.min_cooccurrence,
+        sort_by=sort_by,
+    )
+    st.text("현재 조합  " + " + ".join(selected))
+    st.caption(f"확장 조합 일치 캐릭터 {result.matching_count:,}명")
+    if not result.candidates:
+        st.info("현재 조합과 필터에 해당하는 추가 후보가 없습니다.")
+        return selected
+
+    top = result.candidates[:_EXPANSION_LIMIT]
+    st.caption(f"후보 {len(result.candidates):,}개 중 {len(top):,}개 표시")
+    st.dataframe(
+        [
+            {
+                "트로프": candidate.trope,
+                "Count": candidate.count,
+                "Support": candidate.support,
+                "Confidence": candidate.confidence,
+                "Lift": candidate.lift,
+            }
+            for candidate in top
+        ],
+        hide_index=True,
+        column_config={
+            "Support": st.column_config.NumberColumn(format="percent"),
+            "Confidence": st.column_config.NumberColumn(format="percent"),
+            "Lift": st.column_config.NumberColumn(format="%.3f"),
+        },
+    )
+    candidate = st.selectbox(
+        "추가할 후보",
+        [item.trope for item in top],
+        index=None,
+        key=_EXPANSION_CANDIDATE,
+    )
+    st.button("후보 추가", disabled=candidate is None, on_click=_add_candidate)
+    return selected
+
+
+def render_evidence(
+    dataset: Dataset,
+    selected: tuple[str, ...],
     filters: AnalysisFilters,
     scope: frozenset[str] | None,
 ) -> None:
@@ -108,28 +190,17 @@ def render_evidence(
         )
         return
 
-    extras = [trope for trope in tropes if trope not in pair]
-    previous = st.session_state.get(_EVIDENCE_EXTRA, [])
-    retained = [trope for trope in previous if trope not in pair]
-    if retained != previous:
-        st.session_state[_EVIDENCE_EXTRA] = retained
-    additional = st.multiselect(
-        "근거 조회에 추가할 트로프", extras, key=_EVIDENCE_EXTRA, disabled=not extras
-    )
-    selected = (*pair, *additional)
     context = (frozenset(selected), filters.medium, frozenset(filters.works))
     if st.session_state.get(_EVIDENCE_CONTEXT) != context:
         _clear(_EVIDENCE_PAGE, _EVIDENCE_SELECTION, _EVIDENCE_DETAIL_PAGE)
         st.session_state[_EVIDENCE_CONTEXT] = context
 
-    st.caption(
-        "위 통계는 A·B 기준입니다. 근거 목록은 A·B와 추가 트로프를 모두 만족해야 합니다."
-    )
+    st.caption("근거 목록에는 현재 확장 조합을 모두 만족하는 캐릭터가 표시됩니다.")
     page = get_evidence_characters(
         dataset, selected, scope=scope, offset=_offset(_EVIDENCE_PAGE)
     )
     st.caption(f"근거 캐릭터 전체 일치 {page.total:,}명")
-    if additional and not filters.meets_minimum(page.total):
+    if len(selected) > 2 and not filters.meets_minimum(page.total):
         st.info(
             f"근거 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
         )
