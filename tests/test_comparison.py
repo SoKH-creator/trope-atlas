@@ -2,14 +2,15 @@ from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
-from synthetic_inputs import load_csvs
+from synthetic_inputs import register_synthetic
 
 from trope_atlas.analysis.comparison import summarize_scope, work_scope
+from trope_atlas.data import load_csvs
 from trope_atlas.ui import home
 
 
 @pytest.fixture
-def dataset(tmp_path):
+def dataset(tmp_path, monkeypatch):
     header = "feature,char_id,work,char_name\n"
     animated = tmp_path / "char_features_animated.csv"
     live = tmp_path / "char_features_live.csv"
@@ -20,6 +21,8 @@ def dataset(tmp_path):
     live.write_text(
         header + "A,4,W,Dan\nB,5,Y,Eve\nA,6,Z,Fay\nB,6,Z,Fay\n", encoding="utf-8"
     )
+    register_synthetic(monkeypatch, animated)
+    register_synthetic(monkeypatch, live)
     return load_csvs([animated, live])
 
 

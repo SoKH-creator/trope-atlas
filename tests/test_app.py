@@ -2,8 +2,9 @@ from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
-from synthetic_inputs import load_csvs, register_synthetic
+from synthetic_inputs import register_synthetic
 
+from trope_atlas.data import load_csvs
 from trope_atlas.ui import discovery, home
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -61,6 +62,8 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
         encoding="utf-8",
     )
     live.write_text(header + "A,3,X,Three\n", encoding="utf-8")
+    register_synthetic(monkeypatch, animated)
+    register_synthetic(monkeypatch, live)
     monkeypatch.setattr(
         home, "_load_dataset", lambda source: load_csvs([animated, live])
     )
@@ -220,6 +223,8 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     header = "feature,char_id,work,char_name\n"
     animated.write_text(header + "A,1,Shared,Alex\nB,1,Shared,Alex\n", encoding="utf-8")
     live.write_text(header + "A,2,Shared,Alex\nB,3,Live Only,Alex\n", encoding="utf-8")
+    register_synthetic(monkeypatch, animated)
+    register_synthetic(monkeypatch, live)
     dataset = load_csvs([animated, live])
     monkeypatch.setattr(home, "_load_dataset", lambda source: dataset)
 
@@ -266,6 +271,7 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     app.radio(key="analysis_medium").set_value("live").run()
     app.multiselect(key="analysis_works").set_value([live_only]).run()
     app.number_input(key="analysis_min_cooccurrence").set_value(3).run()
+    register_synthetic(monkeypatch, animated)
     monkeypatch.setattr(home, "_load_dataset", lambda source: load_csvs([animated]))
     app.button[0].click().run()
     assert not app.exception
@@ -395,6 +401,8 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     )
     live = tmp_path / "char_features_live.csv"
     live.write_text(header + "A,live,Other,Alex\nB,live,Other,Alex\n", encoding="utf-8")
+    register_synthetic(monkeypatch, animated)
+    register_synthetic(monkeypatch, live)
     monkeypatch.setattr(
         home, "_load_dataset", lambda source: load_csvs([animated, live])
     )
@@ -458,6 +466,7 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
         + "".join(f"Extra {i:02},2,Two,Bea\n" for i in range(51)),
         encoding="utf-8",
     )
+    register_synthetic(monkeypatch, source)
     dataset = load_csvs([source])
     monkeypatch.setattr(home, "_load_dataset", lambda source: dataset)
     app = AppTest.from_file(str(APP_PATH)).run()

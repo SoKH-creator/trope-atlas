@@ -9,6 +9,7 @@ from trope_atlas.analysis import (
 from trope_atlas.data import (
     DataLoadError,
     Dataset,
+    SQLiteStore,
     load_csv,
     load_csvs,
     resolve_data_dir,
@@ -33,11 +34,14 @@ from trope_atlas.ui.explorer import (
 _ROOT = REPO_ROOT
 _DATASET = "d1_synthetic_dataset"
 _SUMMARY = "d1_synthetic_summary"
+_STORE_SOURCE = "로컬 SQLite"
 _SYNTHETIC_SOURCES = ("합성 예제", "매체 비교 합성 예제")
 _BLOCKED = "SOURCE_PERMISSION_BLOCKED: 권한이 확인된 합성 예제를 선택하세요."
 
 
 def _load_dataset(source: str) -> Dataset:
+    if source == _STORE_SOURCE:
+        return SQLiteStore().load()
     if source == "합성 예제":
         return load_csv(_ROOT / "examples" / "characters.csv")
     if source == "매체 비교 합성 예제":
@@ -53,12 +57,12 @@ def render_home() -> None:
     st.set_page_config(page_title="Trope Atlas")
     st.title("Trope Atlas")
     st.write("캐릭터와 트로프의 관계를 탐색하는 로컬 분석 도구입니다.")
-    source = st.radio("데이터 원본", (*_SYNTHETIC_SOURCES, "로컬 ALOHA"))
+    source = st.radio("데이터 원본", (*_SYNTHETIC_SOURCES, _STORE_SOURCE, "로컬 ALOHA"))
     try:
         st.caption(f"데이터 루트 · {resolve_data_dir()}")
     except (RuntimeError, ValueError):
         st.warning("TROPE_ATLAS_DATA_DIR에 절대 로컬 경로를 지정하세요.")
-    allowed = source in _SYNTHETIC_SOURCES
+    allowed = source in (*_SYNTHETIC_SOURCES, _STORE_SOURCE)
     if not allowed:
         st.info(_BLOCKED)
     reload_requested = st.button("데이터 확인", disabled=not allowed)
@@ -68,6 +72,7 @@ def render_home() -> None:
     if reload_requested or source_changed or not allowed:
         st.session_state.pop(_DATASET, None)
         st.session_state.pop(_SUMMARY, None)
+        st.session_state.pop("_d1_session_receipt", None)
         st.session_state.pop("data_load_error", None)
         st.session_state.pop("trope_a", None)
         st.session_state.pop("trope_b", None)
@@ -84,11 +89,16 @@ def render_home() -> None:
     if reload_requested:
         try:
             dataset = _load_dataset(source)
-        except (DataLoadError, OSError) as error:
+            dataset.require_current_permission()
+        except (OSError, ValueError, RuntimeError) as error:
             st.session_state["data_load_error"] = f"데이터 로딩 실패 — {error}"
         else:
             st.session_state[_SUMMARY] = summarize_dataset(dataset)
             st.session_state[_DATASET] = dataset
+            st.session_state["_d1_session_receipt"] = (
+                dataset,
+                st.session_state[_SUMMARY],
+            )
     if error_message := st.session_state.get("data_load_error"):
         st.error(error_message)
         return
@@ -97,7 +107,23 @@ def render_home() -> None:
         st.info("데이터 원본을 고르고 데이터 확인을 누르세요.")
         return
 
-    _render_dashboard(st.session_state[_SUMMARY])
+    receipt = st.session_state.get("_d1_session_receipt")
+    try:
+        if receipt is None or receipt[0] is not dataset:
+            raise DataLoadError(_BLOCKED)
+        dataset.require_current_permission()
+        if source == _STORE_SOURCE and not reload_requested:
+            if SQLiteStore().load() != dataset:
+                raise DataLoadError(
+                    "활성 스냅샷이 변경되었습니다. 데이터 확인을 다시 누르세요."
+                )
+    except (OSError, ValueError, RuntimeError) as error:
+        st.session_state.pop(_DATASET, None)
+        st.session_state.pop(_SUMMARY, None)
+        st.session_state.pop("_d1_session_receipt", None)
+        st.error(f"데이터 로딩 실패 — {error}")
+        return
+    _render_dashboard(receipt[1])
     filters = render_analysis_filters(dataset)
     scope = filters.scope(dataset)
     valid_works = (
@@ -117,8 +143,8 @@ def _render_dashboard(summary: DatasetSummary) -> None:
     report = summary.report
     metrics = (
         ("전체 캐릭터 ID", report.character_count),
-        ("고유 작품", report.work_count),
-        ("고유 트로프", report.trope_count),
+        ("고유 작품", summary.work_count),
+        ("고유 트로프", summary.trope_count),
         ("고유 매핑", report.mapping_count),
     )
     for column, (label, count) in zip(st.columns(len(metrics)), metrics, strict=True):

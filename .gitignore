@@ -3,6 +3,10 @@
 /data/*
 !/data/README.md
 /cache/
+/raw/
+/store/
+/experiments/
+.store-key
 /results/
 /outputs/
 **/char_features_*.csv

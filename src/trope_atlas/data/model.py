@@ -5,6 +5,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from .identity import LEGACY_SOURCE_ID, stable_id
+from .permissions import Grant, require_current
 
 type Medium = Literal["animated", "live", "unknown"]
 
@@ -81,6 +82,10 @@ class Dataset:
     work_to_characters: Mapping[str, frozenset[str]]
     medium_to_characters: Mapping[Medium, frozenset[str]]
     report: LoadReport
+    _grants: tuple[Grant, ...] = field(
+        default=(), kw_only=True, repr=False, compare=False
+    )
+    canonical: bool = field(default=False, kw_only=True)
     work_key_to_characters: Mapping[WorkKey, frozenset[str]] = field(init=False)
     work_titles: Mapping[WorkKey, str] = field(init=False)
     _internal_ids: Mapping[str, str] = field(init=False, repr=False)
@@ -137,6 +142,9 @@ class Dataset:
             "trope_id_to_characters",
             MappingProxyType({key: frozenset(ids) for key, ids in by_trope_id.items()}),
         )
+
+    def require_current_permission(self) -> None:
+        require_current(self._grants)
 
     def resolve_work(self, title: str, *, medium: Medium | None = None) -> WorkKey:
         keys = [
