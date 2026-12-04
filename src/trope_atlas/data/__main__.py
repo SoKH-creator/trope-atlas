@@ -6,6 +6,8 @@ from dataclasses import asdict
 from trope_atlas.analysis.cache import ResultCache
 from trope_atlas.analysis.store_results import StoreAnalysis
 
+from .demo import DEMO_FILES, DEMO_MEDIA
+from .local_confirmation import register_csv, revoke_csv
 from .store import SQLiteStore
 
 
@@ -24,11 +26,30 @@ def main() -> int:
     commands.add_parser(
         "clear-cache", help="Clear authenticated app-owned analysis entries"
     )
+    register = commands.add_parser("register", help="Confirm local use of a user CSV")
+    register.add_argument("path")
+    register.add_argument("--source", required=True, help="Stable user:slug namespace")
+    register.add_argument("--confirm-local-use", action="store_true")
+    revoke = commands.add_parser("revoke", help="Withdraw a local confirmation")
+    revoke.add_argument("source")
+    commands.add_parser("ingest-demo", help="Import the packaged fictional demo")
     args = parser.parse_args()
     try:
         store = SQLiteStore(args.data_dir)
         if args.command == "ingest":
             result = {"ingest_ids": store.ingest_csvs(args.paths, media=args.media)}
+        elif args.command == "ingest-demo":
+            result = {"ingest_ids": store.ingest_csvs(DEMO_FILES, media=DEMO_MEDIA)}
+        elif args.command == "register":
+            result = register_csv(
+                args.path,
+                args.source,
+                confirmed=args.confirm_local_use,
+                data_dir=args.data_dir,
+            ).manifest()
+        elif args.command == "revoke":
+            revoke_csv(args.source, data_dir=args.data_dir)
+            result = {"confirmation_revoked": args.source}
         elif args.command == "clear-cache":
             ResultCache(store).clear()
             result = {"cache_cleared": True}

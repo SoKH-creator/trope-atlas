@@ -25,9 +25,37 @@ uv run --no-sync ruff format --check .
 uv run --no-sync pytest
 ```
 
-## 합성 데이터로 따라 하기
+## 기본 시연
 
-**매체 비교 합성 예제 → 데이터 확인**을 누르세요. 직접 작성한 캐릭터 6명(애니메이션 3명, 실사 3명)이 로드됩니다. 같은 이름의 작품 `Glass Harbor`가 두 매체에 한 번씩 등장합니다. 기본 **합성 예제**는 파일 형식을 보여 주는 매체 미상 캐릭터 2명의 별도 예시입니다.
+**소금유리 연대기 시연 → 데이터 확인**을 누르세요. 설치에 포함된 시연 자료에는
+가상 캐릭터 1,200명, 작품 120개, 트로프 100개, 매핑 12,000개가 있습니다.
+애니메이션과 실사는 각 600명입니다. 가상 공개 연도가 있는 각 시대에는 220명씩,
+연도 미확인 작품에는 100명이 속합니다. 작품 연도는 작품 단위의 가상 설정입니다.
+
+- Explorer에서 `Irulen`을 찾아 동명 캐릭터를 작품·매체·ID로 구분합니다.
+- `Silver Wake`와 `Ochre Flag`를 비교하면 동시 등장 120건, 기대 횟수 120건, Lift 1이 나옵니다.
+- `Justice Compass`와 `Own Verdict`를 비교하고 `Authority Doubt`를 확장 조합에 추가합니다.
+  근거 작품을 상단의 **시연 작품의 가상 제목과 공개 연도**에서 찾을 수 있습니다.
+- `Cinder Key`로 희귀 사례를, `Harbor Pact`로 작품 편중 사례를 확인합니다.
+
+데이터는 `python scripts/generate_demo.py`로 재현할 수 있습니다. 생성기 v1, seed
+120051입니다. `demo_seed/manifest.json`에 해시와 출처를 기록했습니다. 독자 생성한
+시연 데이터에는 CC0-1.0을 적용합니다. 가상 한국어/영어 명칭과 가상 연도는
+`fictional_metadata()`에서 읽을 수 있습니다. 작품은 `(medium, title_en)`,
+캐릭터는 `char_id`, 트로프는 `name_en`을 같은 출처의 원문 키와 연결합니다.
+작품 연도 미확인은 JSON의 `null`로 보존됩니다. 모든 분포와 연관성은 시연을
+위해 설계한 가상 예시입니다.
+
+SQLite에서도 확인하려면 전용 새 데이터 디렉터리에 시연 CSV를 가져오세요.
+
+```sh
+uv run --no-sync python -m trope_atlas.data --data-dir "<absolute-demo-dir>" ingest-demo
+uv run --no-sync python -m trope_atlas.data --data-dir "<absolute-demo-dir>" summary
+```
+
+## 소규모 합성 예제로 따라 하기
+
+**매체 비교 합성 예제 → 데이터 확인**을 누르세요. 직접 작성한 캐릭터 6명(애니메이션 3명, 실사 3명)이 로드됩니다. 같은 이름의 작품 `Glass Harbor`가 두 매체에 한 번씩 등장합니다. **합성 예제**는 파일 형식을 보여 주는 매체 미상 캐릭터 2명의 별도 예시입니다.
 
 1. **Explorer**에서 캐릭터 검색어로 `Mira`를 입력하고 결과를 선택하세요. 상세 표에 이 캐릭터의 트로프 세 개가 표시됩니다.
 2. **트로프 연관성**에서 A에 `Secret Identity`, B에 `Signal Keeper`를 선택하세요. 전체 6명 중 A와 B가 각각 3명, 둘 다 가진 캐릭터가 2명입니다. Support는 2/6, 독립 가정의 기대 횟수는 1.5, Lift는 2/1.5 ≈ 1.33입니다.
@@ -59,11 +87,31 @@ Python 3.12, Pandas, NumPy, SciPy, NetworkX, Plotly, Streamlit, Pytest, Ruff, Gi
 
 ## 데이터셋
 
-분석에 사용할 데이터는 ALOHA 연구진의 `raw_data.zip`입니다. 대상 파일은 `char_features_animated.csv`와 `char_features_live.csv`이며, 열은 `feature`, `char_id`, `work`, `char_name`입니다. [연구진 공식 저장소](https://github.com/newpro/aloha-chatbot) · [연구진 배포 페이지](https://cs.uwaterloo.ca/~jhoey/research/aloha/)
+외부 연구 자료인 ALOHA는 연구진 배포 페이지에서 별도로 안내하는 `raw_data.zip` 자료입니다. 대상 파일은 `char_features_animated.csv`와 `char_features_live.csv`이며, 열은 `feature`, `char_id`, `work`, `char_name`입니다. [연구진 공식 저장소](https://github.com/newpro/aloha-chatbot) · [연구진 배포 페이지](https://cs.uwaterloo.ca/~jhoey/research/aloha/)
 
 데이터 이용 및 재배포 라이선스는 확인 중입니다. 원본, 추출 CSV, 전체 매핑, 전체 집계 결과는 로컬에만 보관합니다. `examples/`에는 직접 작성한 합성 CSV가 있습니다. CI는 ALOHA 데이터를 사용하지 않습니다.
 
-현재 등록된 합성 예제만 로드할 수 있습니다. **로컬 ALOHA**의 데이터 확인 버튼은 권한 확인 전까지 비활성화됩니다. 서로 다른 두 트로프를 선택하면 현재 분석 범위의 빈도와 연관성 지표를 확인할 수 있습니다. 경로 설정과 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
+외부 ALOHA/Gala 전용 입력과 실제 외부 메타데이터 적용은 보류 상태입니다.
+일반 CSV는 **로컬 SQLite → 내 CSV 등록 또는 철회**에서 절대 경로와
+`user:my-source`처럼 고정된 출처 식별자를 입력해 가져옵니다.
+로컬 이용을 명시적으로 확인하면 파일을 읽고 해시를 등록합니다.
+권리 상태는 미확인으로 유지되며 로컬 읽기·변환·분석만 확인됩니다.
+번역·공개·상업적 이용 허가는 별도로 확인해야 합니다.
+
+```sh
+uv run --no-sync python -m trope_atlas.data register "<absolute-csv-path>" --source user:my-source --confirm-local-use
+uv run --no-sync python -m trope_atlas.data ingest "<absolute-csv-path>" --media animated
+uv run --no-sync python -m trope_atlas.data summary
+uv run --no-sync python -m trope_atlas.data revoke user:my-source
+```
+
+같은 경로의 내용이 바뀌면 동일한 출처 식별자로 다시 등록하고 가져오세요.
+철회하거나 내용이 바뀌면 기존 스냅샷과 캐시의 결과 표시가 중단됩니다.
+로컬 등록 DB `local-confirmations.sqlite3`에는 경로, 확인 시각, 정책 버전,
+해시가 저장됩니다. 스냅샷은 파일명과 경로 해시를 포함하는 확인 기록에
+결속되므로 등록 DB와 원본을 함께 관리하세요. 이전 정책의 승인·합성 스토어는
+기존 승인 manifest와 seal로 읽으며 캐시 지문만 정책 버전 2에 맞춰 바뀝니다.
+HMAC는 데이터 무결성을 검사하며 권리 상태는 출처와 등록 정책으로 판정합니다.
 
 ### 로컬 SQLite 저장소
 

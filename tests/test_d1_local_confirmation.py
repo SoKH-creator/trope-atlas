@@ -1,0 +1,109 @@
+import json
+import os
+import subprocess
+import sys
+from hashlib import sha256
+
+import pytest
+
+from trope_atlas.analysis.store_results import StoreAnalysis
+from trope_atlas.data import DataLoadError, SQLiteStore, load_csv, permissions
+from trope_atlas.data.local_confirmation import register_csv, revoke_csv
+
+CSV = "feature,char_id,work,char_name\nSignal,1,Paper Quay,Iru\n"
+
+
+def test_local_confirmation_lifecycle(tmp_path, monkeypatch):
+    path = tmp_path / "my.csv"
+    data = tmp_path / "data"
+    monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(data))
+    with pytest.raises(DataLoadError, match="confirm local"):
+        register_csv(path, "user:mine", confirmed=False)
+    path.write_bytes(CSV.encode())
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        load_csv(path)
+    with pytest.raises(DataLoadError, match="namespace"):
+        register_csv(path, "synthetic:mine", confirmed=True)
+    grant = register_csv(path, "user:mine", confirmed=True)
+    assert (
+        grant.manifest()["confirmation"]["sha256"]
+        == sha256(path.read_bytes()).hexdigest()
+    )
+    assert grant.status == "unknown"
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        permissions._authorize(path, ("redistribute",))
+    dataset = load_csv(path)
+    store = SQLiteStore(data)
+    store.ingest_csvs([path])
+    analysis = StoreAnalysis.load(store)
+    expected = analysis.summary()
+    env = {**os.environ, "PYTHONUTF8": "1"}
+    result = subprocess.check_output(
+        [sys.executable, "-m", "trope_atlas.data", "--data-dir", str(data), "summary"],
+        env=env,
+        text=True,
+        encoding="utf-8",
+    )
+    assert json.loads(result)["characters"] == expected.report.character_count == 1
+    before = store.fingerprint()
+    with monkeypatch.context() as patch:
+        patch.setattr(permissions, "POLICY_VERSION", "next")
+        with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+            store.fingerprint()
+    path.write_bytes(CSV.replace("Signal", "Counter Signal").encode())
+    with pytest.raises(DataLoadError, match="HASH_MISMATCH"):
+        analysis.validate()
+    grant = register_csv(path, "user:mine", confirmed=True)
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        store.fingerprint()
+    store.ingest_csvs([path])
+    assert store.fingerprint() != before
+    revoke_csv(grant.source_id)
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        dataset.require_current_permission()
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        store.fingerprint()
+    assert path.exists() and store.path.exists()
+
+
+def test_known_policy_cannot_be_overridden(tmp_path, monkeypatch):
+    path = tmp_path / "restricted.csv"
+    copy = tmp_path / "copy.csv"
+    copy.write_bytes(CSV.encode())
+    grant = permissions.Grant(
+        path,
+        "reviewed:fixture",
+        frozenset({sha256(copy.read_bytes()).hexdigest()}),
+        "prohibited",
+        "fixture restriction",
+        (),
+    )
+    monkeypatch.setitem(permissions._REVIEWED_GRANTS, path, grant)
+    for candidate in (path, copy, tmp_path / "ALoHA" / "renamed.csv"):
+        with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+            register_csv(
+                candidate, "user:mine", confirmed=True, data_dir=tmp_path / "data"
+            )
+
+
+def test_app_register_and_revoke(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from streamlit.testing.v1 import AppTest
+
+    path = tmp_path / "own.csv"
+    path.write_bytes(CSV.encode())
+    monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path / "app-data"))
+    app_path = Path(__file__).resolve().parents[1] / "app.py"
+    app = AppTest.from_file(str(app_path)).run()
+    app.radio[0].set_value("로컬 SQLite").run()
+    app.text_input[0].set_value(str(path))
+    app.text_input[1].set_value("user:own")
+    app.checkbox[0].check()
+    app.button[1].click().run()
+    assert not app.exception and not app.error
+    assert any(metric.value == "1" for metric in app.metric)
+    app.button[2].click().run()
+    assert not app.exception
+    assert not app.metric
+    assert "SOURCE_PERMISSION_BLOCKED" in app.error[0].value

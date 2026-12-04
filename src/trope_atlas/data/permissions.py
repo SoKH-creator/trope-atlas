@@ -1,11 +1,12 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+from .demo import DEMO_EVIDENCE, DEMO_FILES, DEMO_HASHES, DEMO_SOURCE
 from .identity import LEGACY_SOURCE_ID
 from .paths import REPO_ROOT
 
 SCHEMA_VERSION = "1"
-POLICY_VERSION = "1"
+POLICY_VERSION = "2"
 LOCAL_ANALYSIS = ("read_local", "transform", "derive")
 CSV_FIELDS = ("feature", "char_id", "work", "char_name")
 
@@ -47,6 +48,13 @@ _SYNTHETIC_INPUTS = {
     ),
 }
 
+_SYNTHETIC_INPUTS.update(
+    {
+        path: (DEMO_SOURCE, frozenset({digest}))
+        for path, digest in zip(DEMO_FILES, DEMO_HASHES, strict=True)
+    }
+)
+
 
 @dataclass(frozen=True, slots=True)
 class Grant:
@@ -61,8 +69,10 @@ class Grant:
     fields: tuple[str, ...] = CSV_FIELDS
     condition: str = "approved file digest"
 
+    confirmation_registry: Path | None = None
+
     def manifest(self) -> dict:
-        return {
+        manifest = {
             "status": self.status,
             "evidence": self.evidence,
             "file": self.path.name,
@@ -70,15 +80,38 @@ class Grant:
             "scope": dict(self.operations),
             "fields": sorted(self.fields),
             "conditions": self.condition,
-            "policy_version": POLICY_VERSION,
+            # Existing approvals keep their original sealed declaration.
+            "policy_version": "1",
         }
 
+        if self.confirmation_registry is not None:
+            from hashlib import sha256
 
-# Only application-owned, reviewed policy can authorize a file.
+            manifest["policy_version"] = POLICY_VERSION
+            manifest["confirmation"] = {
+                "confirmed_at": self.revision,
+                "source": self.source_id,
+                "sha256": next(iter(self.hashes)),
+                "path_sha256": sha256(str(self.path).encode()).hexdigest(),
+            }
+        return manifest
+
+
+# Reviewed grants remain authoritative over local confirmations.
 _REVIEWED_GRANTS: dict[Path, Grant] = {}
 
 
-def _authorize(path: Path, operations: tuple[str, ...]) -> Grant:
+def _known_digest(digest: str) -> bool:
+    return any(digest in grant.hashes for grant in _REVIEWED_GRANTS.values()) or any(
+        digest in hashes for _, hashes in _SYNTHETIC_INPUTS.values()
+    )
+
+
+def _authorize(
+    path: Path, operations: tuple[str, ...], *, registry: Path | None = None
+) -> Grant:
+    from .local_confirmation import _lookup, _registry_path
+
     path = path.absolute()
     grant = _REVIEWED_GRANTS.get(path)
     if grant is None and (fixture := _SYNTHETIC_INPUTS.get(path)) is not None:
@@ -87,7 +120,16 @@ def _authorize(path: Path, operations: tuple[str, ...]) -> Grant:
         ops += tuple(
             (op, "unknown") for op in ("translate", "redistribute", "commercial")
         )
-        grant = Grant(path, source, hashes, "synthetic", "examples/README.md", ops)
+        evidence = DEMO_EVIDENCE if source == DEMO_SOURCE else "examples/README.md"
+        grant = Grant(path, source, hashes, "synthetic", evidence, ops)
+    if grant is None and path.suffix.lower() == ".csv":
+        user = _lookup(registry or _registry_path(), path)
+        if (
+            user is not None
+            and not _known_digest(next(iter(user.hashes)))
+            and set(operations).issubset(LOCAL_ANALYSIS)
+        ):
+            return user
     if (
         grant is None
         or grant.path != path
@@ -105,12 +147,22 @@ def _authorize(path: Path, operations: tuple[str, ...]) -> Grant:
     return grant
 
 
-def _registered_paths() -> set[Path]:
-    return _REVIEWED_GRANTS.keys() | _SYNTHETIC_INPUTS.keys()
+def _registered_paths(registry: Path) -> set[Path]:
+    from .local_confirmation import _paths
+
+    return _REVIEWED_GRANTS.keys() | _SYNTHETIC_INPUTS.keys() | _paths(registry)
 
 
 def require_current(grants: tuple[Grant, ...]) -> None:
-    if not grants or any(
-        _authorize(grant.path, LOCAL_ANALYSIS) != grant for grant in grants
-    ):
-        raise DataLoadError("SOURCE_PERMISSION_BLOCKED: reload an approved source.")
+    from .loading import DEFAULT_MAX_CSV_BYTES, _csv_bytes
+
+    if not grants:
+        raise DataLoadError("SOURCE_PERMISSION_BLOCKED: reload a permitted source.")
+    for grant in grants:
+        if (
+            _authorize(grant.path, LOCAL_ANALYSIS, registry=grant.confirmation_registry)
+            != grant
+        ):
+            raise DataLoadError("SOURCE_PERMISSION_BLOCKED: reload a permitted source.")
+        if grant.confirmation_registry is not None:
+            _csv_bytes(grant, DEFAULT_MAX_CSV_BYTES)

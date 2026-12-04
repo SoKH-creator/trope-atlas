@@ -1,0 +1,8369 @@
+{
+  "provenance": "synthetic fictional values",
+  "works": [
+    {
+      "medium": "animated",
+      "title_en": "Tidal Saltglass Chronicle",
+      "title_ko": "조수 소금유리 연대기",
+      "fictional_release_year": 1980
+    },
+    {
+      "medium": "animated",
+      "title_en": "Starless Saltglass Chronicle",
+      "title_ko": "별 없는 소금유리 연대기",
+      "fictional_release_year": 1981
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hushed Saltglass Chronicle",
+      "title_ko": "고요한 소금유리 연대기",
+      "fictional_release_year": 1982
+    },
+    {
+      "medium": "animated",
+      "title_en": "Returning Saltglass Chronicle",
+      "title_ko": "돌아오는 소금유리 연대기",
+      "fictional_release_year": 1983
+    },
+    {
+      "medium": "animated",
+      "title_en": "Glassbound Saltglass Chronicle",
+      "title_ko": "유리에 묶인 소금유리 연대기",
+      "fictional_release_year": 1984
+    },
+    {
+      "medium": "animated",
+      "title_en": "Woven Saltglass Chronicle",
+      "title_ko": "짜인 소금유리 연대기",
+      "fictional_release_year": 1985
+    },
+    {
+      "medium": "animated",
+      "title_en": "Drifting Saltglass Chronicle",
+      "title_ko": "표류하는 소금유리 연대기",
+      "fictional_release_year": 1986
+    },
+    {
+      "medium": "animated",
+      "title_en": "Dawnlit Saltglass Chronicle",
+      "title_ko": "새벽빛 소금유리 연대기",
+      "fictional_release_year": 1987
+    },
+    {
+      "medium": "animated",
+      "title_en": "Brackish Saltglass Chronicle",
+      "title_ko": "기수의 소금유리 연대기",
+      "fictional_release_year": 1988
+    },
+    {
+      "medium": "animated",
+      "title_en": "Lantern Saltglass Chronicle",
+      "title_ko": "등불 소금유리 연대기",
+      "fictional_release_year": 1989
+    },
+    {
+      "medium": "animated",
+      "title_en": "Windward Saltglass Chronicle",
+      "title_ko": "바람받이 소금유리 연대기",
+      "fictional_release_year": 1980
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hidden Saltglass Chronicle",
+      "title_ko": "숨은 소금유리 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "animated",
+      "title_en": "Tidal Reedlight Chronicle",
+      "title_ko": "조수 갈대빛 연대기",
+      "fictional_release_year": 1990
+    },
+    {
+      "medium": "animated",
+      "title_en": "Starless Reedlight Chronicle",
+      "title_ko": "별 없는 갈대빛 연대기",
+      "fictional_release_year": 1991
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hushed Reedlight Chronicle",
+      "title_ko": "고요한 갈대빛 연대기",
+      "fictional_release_year": 1992
+    },
+    {
+      "medium": "animated",
+      "title_en": "Returning Reedlight Chronicle",
+      "title_ko": "돌아오는 갈대빛 연대기",
+      "fictional_release_year": 1993
+    },
+    {
+      "medium": "animated",
+      "title_en": "Glassbound Reedlight Chronicle",
+      "title_ko": "유리에 묶인 갈대빛 연대기",
+      "fictional_release_year": 1994
+    },
+    {
+      "medium": "animated",
+      "title_en": "Woven Reedlight Chronicle",
+      "title_ko": "짜인 갈대빛 연대기",
+      "fictional_release_year": 1995
+    },
+    {
+      "medium": "animated",
+      "title_en": "Drifting Reedlight Chronicle",
+      "title_ko": "표류하는 갈대빛 연대기",
+      "fictional_release_year": 1996
+    },
+    {
+      "medium": "animated",
+      "title_en": "Dawnlit Reedlight Chronicle",
+      "title_ko": "새벽빛 갈대빛 연대기",
+      "fictional_release_year": 1997
+    },
+    {
+      "medium": "animated",
+      "title_en": "Brackish Reedlight Chronicle",
+      "title_ko": "기수의 갈대빛 연대기",
+      "fictional_release_year": 1998
+    },
+    {
+      "medium": "animated",
+      "title_en": "Lantern Reedlight Chronicle",
+      "title_ko": "등불 갈대빛 연대기",
+      "fictional_release_year": 1999
+    },
+    {
+      "medium": "animated",
+      "title_en": "Windward Reedlight Chronicle",
+      "title_ko": "바람받이 갈대빛 연대기",
+      "fictional_release_year": 1990
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hidden Reedlight Chronicle",
+      "title_ko": "숨은 갈대빛 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "animated",
+      "title_en": "Tidal Fogloom Chronicle",
+      "title_ko": "조수 안개틀 연대기",
+      "fictional_release_year": 2000
+    },
+    {
+      "medium": "animated",
+      "title_en": "Starless Fogloom Chronicle",
+      "title_ko": "별 없는 안개틀 연대기",
+      "fictional_release_year": 2001
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hushed Fogloom Chronicle",
+      "title_ko": "고요한 안개틀 연대기",
+      "fictional_release_year": 2002
+    },
+    {
+      "medium": "animated",
+      "title_en": "Returning Fogloom Chronicle",
+      "title_ko": "돌아오는 안개틀 연대기",
+      "fictional_release_year": 2003
+    },
+    {
+      "medium": "animated",
+      "title_en": "Glassbound Fogloom Chronicle",
+      "title_ko": "유리에 묶인 안개틀 연대기",
+      "fictional_release_year": 2004
+    },
+    {
+      "medium": "animated",
+      "title_en": "Woven Fogloom Chronicle",
+      "title_ko": "짜인 안개틀 연대기",
+      "fictional_release_year": 2005
+    },
+    {
+      "medium": "animated",
+      "title_en": "Drifting Fogloom Chronicle",
+      "title_ko": "표류하는 안개틀 연대기",
+      "fictional_release_year": 2006
+    },
+    {
+      "medium": "animated",
+      "title_en": "Dawnlit Fogloom Chronicle",
+      "title_ko": "새벽빛 안개틀 연대기",
+      "fictional_release_year": 2007
+    },
+    {
+      "medium": "animated",
+      "title_en": "Brackish Fogloom Chronicle",
+      "title_ko": "기수의 안개틀 연대기",
+      "fictional_release_year": 2008
+    },
+    {
+      "medium": "animated",
+      "title_en": "Lantern Fogloom Chronicle",
+      "title_ko": "등불 안개틀 연대기",
+      "fictional_release_year": 2009
+    },
+    {
+      "medium": "animated",
+      "title_en": "Windward Fogloom Chronicle",
+      "title_ko": "바람받이 안개틀 연대기",
+      "fictional_release_year": 2000
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hidden Fogloom Chronicle",
+      "title_ko": "숨은 안개틀 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "animated",
+      "title_en": "Tidal Copper Shoal Chronicle",
+      "title_ko": "조수 구리 여울 연대기",
+      "fictional_release_year": 2010
+    },
+    {
+      "medium": "animated",
+      "title_en": "Starless Copper Shoal Chronicle",
+      "title_ko": "별 없는 구리 여울 연대기",
+      "fictional_release_year": 2011
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hushed Copper Shoal Chronicle",
+      "title_ko": "고요한 구리 여울 연대기",
+      "fictional_release_year": 2012
+    },
+    {
+      "medium": "animated",
+      "title_en": "Returning Copper Shoal Chronicle",
+      "title_ko": "돌아오는 구리 여울 연대기",
+      "fictional_release_year": 2013
+    },
+    {
+      "medium": "animated",
+      "title_en": "Glassbound Copper Shoal Chronicle",
+      "title_ko": "유리에 묶인 구리 여울 연대기",
+      "fictional_release_year": 2014
+    },
+    {
+      "medium": "animated",
+      "title_en": "Woven Copper Shoal Chronicle",
+      "title_ko": "짜인 구리 여울 연대기",
+      "fictional_release_year": 2015
+    },
+    {
+      "medium": "animated",
+      "title_en": "Drifting Copper Shoal Chronicle",
+      "title_ko": "표류하는 구리 여울 연대기",
+      "fictional_release_year": 2016
+    },
+    {
+      "medium": "animated",
+      "title_en": "Dawnlit Copper Shoal Chronicle",
+      "title_ko": "새벽빛 구리 여울 연대기",
+      "fictional_release_year": 2017
+    },
+    {
+      "medium": "animated",
+      "title_en": "Brackish Copper Shoal Chronicle",
+      "title_ko": "기수의 구리 여울 연대기",
+      "fictional_release_year": 2018
+    },
+    {
+      "medium": "animated",
+      "title_en": "Lantern Copper Shoal Chronicle",
+      "title_ko": "등불 구리 여울 연대기",
+      "fictional_release_year": 2019
+    },
+    {
+      "medium": "animated",
+      "title_en": "Windward Copper Shoal Chronicle",
+      "title_ko": "바람받이 구리 여울 연대기",
+      "fictional_release_year": 2010
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hidden Copper Shoal Chronicle",
+      "title_ko": "숨은 구리 여울 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "animated",
+      "title_en": "Tidal Dusk Acre Chronicle",
+      "title_ko": "조수 해질녘 들판 연대기",
+      "fictional_release_year": 2020
+    },
+    {
+      "medium": "animated",
+      "title_en": "Starless Dusk Acre Chronicle",
+      "title_ko": "별 없는 해질녘 들판 연대기",
+      "fictional_release_year": 2021
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hushed Dusk Acre Chronicle",
+      "title_ko": "고요한 해질녘 들판 연대기",
+      "fictional_release_year": 2022
+    },
+    {
+      "medium": "animated",
+      "title_en": "Returning Dusk Acre Chronicle",
+      "title_ko": "돌아오는 해질녘 들판 연대기",
+      "fictional_release_year": 2023
+    },
+    {
+      "medium": "animated",
+      "title_en": "Glassbound Dusk Acre Chronicle",
+      "title_ko": "유리에 묶인 해질녘 들판 연대기",
+      "fictional_release_year": 2024
+    },
+    {
+      "medium": "animated",
+      "title_en": "Woven Dusk Acre Chronicle",
+      "title_ko": "짜인 해질녘 들판 연대기",
+      "fictional_release_year": 2025
+    },
+    {
+      "medium": "animated",
+      "title_en": "Drifting Dusk Acre Chronicle",
+      "title_ko": "표류하는 해질녘 들판 연대기",
+      "fictional_release_year": 2026
+    },
+    {
+      "medium": "animated",
+      "title_en": "Dawnlit Dusk Acre Chronicle",
+      "title_ko": "새벽빛 해질녘 들판 연대기",
+      "fictional_release_year": 2020
+    },
+    {
+      "medium": "animated",
+      "title_en": "Brackish Dusk Acre Chronicle",
+      "title_ko": "기수의 해질녘 들판 연대기",
+      "fictional_release_year": 2021
+    },
+    {
+      "medium": "animated",
+      "title_en": "Lantern Dusk Acre Chronicle",
+      "title_ko": "등불 해질녘 들판 연대기",
+      "fictional_release_year": 2022
+    },
+    {
+      "medium": "animated",
+      "title_en": "Windward Dusk Acre Chronicle",
+      "title_ko": "바람받이 해질녘 들판 연대기",
+      "fictional_release_year": 2023
+    },
+    {
+      "medium": "animated",
+      "title_en": "Hidden Dusk Acre Chronicle",
+      "title_ko": "숨은 해질녘 들판 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "live",
+      "title_en": "Tidal Saltglass Chronicle",
+      "title_ko": "조수 소금유리 연대기",
+      "fictional_release_year": 1980
+    },
+    {
+      "medium": "live",
+      "title_en": "Starless Saltglass Chronicle",
+      "title_ko": "별 없는 소금유리 연대기",
+      "fictional_release_year": 1981
+    },
+    {
+      "medium": "live",
+      "title_en": "Hushed Saltglass Chronicle",
+      "title_ko": "고요한 소금유리 연대기",
+      "fictional_release_year": 1982
+    },
+    {
+      "medium": "live",
+      "title_en": "Returning Saltglass Chronicle",
+      "title_ko": "돌아오는 소금유리 연대기",
+      "fictional_release_year": 1983
+    },
+    {
+      "medium": "live",
+      "title_en": "Glassbound Saltglass Chronicle",
+      "title_ko": "유리에 묶인 소금유리 연대기",
+      "fictional_release_year": 1984
+    },
+    {
+      "medium": "live",
+      "title_en": "Woven Saltglass Chronicle",
+      "title_ko": "짜인 소금유리 연대기",
+      "fictional_release_year": 1985
+    },
+    {
+      "medium": "live",
+      "title_en": "Drifting Saltglass Chronicle",
+      "title_ko": "표류하는 소금유리 연대기",
+      "fictional_release_year": 1986
+    },
+    {
+      "medium": "live",
+      "title_en": "Dawnlit Saltglass Chronicle",
+      "title_ko": "새벽빛 소금유리 연대기",
+      "fictional_release_year": 1987
+    },
+    {
+      "medium": "live",
+      "title_en": "Brackish Saltglass Chronicle",
+      "title_ko": "기수의 소금유리 연대기",
+      "fictional_release_year": 1988
+    },
+    {
+      "medium": "live",
+      "title_en": "Lantern Saltglass Chronicle",
+      "title_ko": "등불 소금유리 연대기",
+      "fictional_release_year": 1989
+    },
+    {
+      "medium": "live",
+      "title_en": "Windward Saltglass Chronicle",
+      "title_ko": "바람받이 소금유리 연대기",
+      "fictional_release_year": 1980
+    },
+    {
+      "medium": "live",
+      "title_en": "Hidden Saltglass Chronicle",
+      "title_ko": "숨은 소금유리 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "live",
+      "title_en": "Tidal Reedlight Chronicle",
+      "title_ko": "조수 갈대빛 연대기",
+      "fictional_release_year": 1990
+    },
+    {
+      "medium": "live",
+      "title_en": "Starless Reedlight Chronicle",
+      "title_ko": "별 없는 갈대빛 연대기",
+      "fictional_release_year": 1991
+    },
+    {
+      "medium": "live",
+      "title_en": "Hushed Reedlight Chronicle",
+      "title_ko": "고요한 갈대빛 연대기",
+      "fictional_release_year": 1992
+    },
+    {
+      "medium": "live",
+      "title_en": "Returning Reedlight Chronicle",
+      "title_ko": "돌아오는 갈대빛 연대기",
+      "fictional_release_year": 1993
+    },
+    {
+      "medium": "live",
+      "title_en": "Glassbound Reedlight Chronicle",
+      "title_ko": "유리에 묶인 갈대빛 연대기",
+      "fictional_release_year": 1994
+    },
+    {
+      "medium": "live",
+      "title_en": "Woven Reedlight Chronicle",
+      "title_ko": "짜인 갈대빛 연대기",
+      "fictional_release_year": 1995
+    },
+    {
+      "medium": "live",
+      "title_en": "Drifting Reedlight Chronicle",
+      "title_ko": "표류하는 갈대빛 연대기",
+      "fictional_release_year": 1996
+    },
+    {
+      "medium": "live",
+      "title_en": "Dawnlit Reedlight Chronicle",
+      "title_ko": "새벽빛 갈대빛 연대기",
+      "fictional_release_year": 1997
+    },
+    {
+      "medium": "live",
+      "title_en": "Brackish Reedlight Chronicle",
+      "title_ko": "기수의 갈대빛 연대기",
+      "fictional_release_year": 1998
+    },
+    {
+      "medium": "live",
+      "title_en": "Lantern Reedlight Chronicle",
+      "title_ko": "등불 갈대빛 연대기",
+      "fictional_release_year": 1999
+    },
+    {
+      "medium": "live",
+      "title_en": "Windward Reedlight Chronicle",
+      "title_ko": "바람받이 갈대빛 연대기",
+      "fictional_release_year": 1990
+    },
+    {
+      "medium": "live",
+      "title_en": "Hidden Reedlight Chronicle",
+      "title_ko": "숨은 갈대빛 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "live",
+      "title_en": "Tidal Fogloom Chronicle",
+      "title_ko": "조수 안개틀 연대기",
+      "fictional_release_year": 2000
+    },
+    {
+      "medium": "live",
+      "title_en": "Starless Fogloom Chronicle",
+      "title_ko": "별 없는 안개틀 연대기",
+      "fictional_release_year": 2001
+    },
+    {
+      "medium": "live",
+      "title_en": "Hushed Fogloom Chronicle",
+      "title_ko": "고요한 안개틀 연대기",
+      "fictional_release_year": 2002
+    },
+    {
+      "medium": "live",
+      "title_en": "Returning Fogloom Chronicle",
+      "title_ko": "돌아오는 안개틀 연대기",
+      "fictional_release_year": 2003
+    },
+    {
+      "medium": "live",
+      "title_en": "Glassbound Fogloom Chronicle",
+      "title_ko": "유리에 묶인 안개틀 연대기",
+      "fictional_release_year": 2004
+    },
+    {
+      "medium": "live",
+      "title_en": "Woven Fogloom Chronicle",
+      "title_ko": "짜인 안개틀 연대기",
+      "fictional_release_year": 2005
+    },
+    {
+      "medium": "live",
+      "title_en": "Drifting Fogloom Chronicle",
+      "title_ko": "표류하는 안개틀 연대기",
+      "fictional_release_year": 2006
+    },
+    {
+      "medium": "live",
+      "title_en": "Dawnlit Fogloom Chronicle",
+      "title_ko": "새벽빛 안개틀 연대기",
+      "fictional_release_year": 2007
+    },
+    {
+      "medium": "live",
+      "title_en": "Brackish Fogloom Chronicle",
+      "title_ko": "기수의 안개틀 연대기",
+      "fictional_release_year": 2008
+    },
+    {
+      "medium": "live",
+      "title_en": "Lantern Fogloom Chronicle",
+      "title_ko": "등불 안개틀 연대기",
+      "fictional_release_year": 2009
+    },
+    {
+      "medium": "live",
+      "title_en": "Windward Fogloom Chronicle",
+      "title_ko": "바람받이 안개틀 연대기",
+      "fictional_release_year": 2000
+    },
+    {
+      "medium": "live",
+      "title_en": "Hidden Fogloom Chronicle",
+      "title_ko": "숨은 안개틀 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "live",
+      "title_en": "Tidal Copper Shoal Chronicle",
+      "title_ko": "조수 구리 여울 연대기",
+      "fictional_release_year": 2010
+    },
+    {
+      "medium": "live",
+      "title_en": "Starless Copper Shoal Chronicle",
+      "title_ko": "별 없는 구리 여울 연대기",
+      "fictional_release_year": 2011
+    },
+    {
+      "medium": "live",
+      "title_en": "Hushed Copper Shoal Chronicle",
+      "title_ko": "고요한 구리 여울 연대기",
+      "fictional_release_year": 2012
+    },
+    {
+      "medium": "live",
+      "title_en": "Returning Copper Shoal Chronicle",
+      "title_ko": "돌아오는 구리 여울 연대기",
+      "fictional_release_year": 2013
+    },
+    {
+      "medium": "live",
+      "title_en": "Glassbound Copper Shoal Chronicle",
+      "title_ko": "유리에 묶인 구리 여울 연대기",
+      "fictional_release_year": 2014
+    },
+    {
+      "medium": "live",
+      "title_en": "Woven Copper Shoal Chronicle",
+      "title_ko": "짜인 구리 여울 연대기",
+      "fictional_release_year": 2015
+    },
+    {
+      "medium": "live",
+      "title_en": "Drifting Copper Shoal Chronicle",
+      "title_ko": "표류하는 구리 여울 연대기",
+      "fictional_release_year": 2016
+    },
+    {
+      "medium": "live",
+      "title_en": "Dawnlit Copper Shoal Chronicle",
+      "title_ko": "새벽빛 구리 여울 연대기",
+      "fictional_release_year": 2017
+    },
+    {
+      "medium": "live",
+      "title_en": "Brackish Copper Shoal Chronicle",
+      "title_ko": "기수의 구리 여울 연대기",
+      "fictional_release_year": 2018
+    },
+    {
+      "medium": "live",
+      "title_en": "Lantern Copper Shoal Chronicle",
+      "title_ko": "등불 구리 여울 연대기",
+      "fictional_release_year": 2019
+    },
+    {
+      "medium": "live",
+      "title_en": "Windward Copper Shoal Chronicle",
+      "title_ko": "바람받이 구리 여울 연대기",
+      "fictional_release_year": 2010
+    },
+    {
+      "medium": "live",
+      "title_en": "Hidden Copper Shoal Chronicle",
+      "title_ko": "숨은 구리 여울 연대기",
+      "fictional_release_year": null
+    },
+    {
+      "medium": "live",
+      "title_en": "Tidal Dusk Acre Chronicle",
+      "title_ko": "조수 해질녘 들판 연대기",
+      "fictional_release_year": 2020
+    },
+    {
+      "medium": "live",
+      "title_en": "Starless Dusk Acre Chronicle",
+      "title_ko": "별 없는 해질녘 들판 연대기",
+      "fictional_release_year": 2021
+    },
+    {
+      "medium": "live",
+      "title_en": "Hushed Dusk Acre Chronicle",
+      "title_ko": "고요한 해질녘 들판 연대기",
+      "fictional_release_year": 2022
+    },
+    {
+      "medium": "live",
+      "title_en": "Returning Dusk Acre Chronicle",
+      "title_ko": "돌아오는 해질녘 들판 연대기",
+      "fictional_release_year": 2023
+    },
+    {
+      "medium": "live",
+      "title_en": "Glassbound Dusk Acre Chronicle",
+      "title_ko": "유리에 묶인 해질녘 들판 연대기",
+      "fictional_release_year": 2024
+    },
+    {
+      "medium": "live",
+      "title_en": "Woven Dusk Acre Chronicle",
+      "title_ko": "짜인 해질녘 들판 연대기",
+      "fictional_release_year": 2025
+    },
+    {
+      "medium": "live",
+      "title_en": "Drifting Dusk Acre Chronicle",
+      "title_ko": "표류하는 해질녘 들판 연대기",
+      "fictional_release_year": 2026
+    },
+    {
+      "medium": "live",
+      "title_en": "Dawnlit Dusk Acre Chronicle",
+      "title_ko": "새벽빛 해질녘 들판 연대기",
+      "fictional_release_year": 2020
+    },
+    {
+      "medium": "live",
+      "title_en": "Brackish Dusk Acre Chronicle",
+      "title_ko": "기수의 해질녘 들판 연대기",
+      "fictional_release_year": 2021
+    },
+    {
+      "medium": "live",
+      "title_en": "Lantern Dusk Acre Chronicle",
+      "title_ko": "등불 해질녘 들판 연대기",
+      "fictional_release_year": 2022
+    },
+    {
+      "medium": "live",
+      "title_en": "Windward Dusk Acre Chronicle",
+      "title_ko": "바람받이 해질녘 들판 연대기",
+      "fictional_release_year": 2023
+    },
+    {
+      "medium": "live",
+      "title_en": "Hidden Dusk Acre Chronicle",
+      "title_ko": "숨은 해질녘 들판 연대기",
+      "fictional_release_year": null
+    }
+  ],
+  "characters": [
+    {
+      "char_id": "animated-0-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-01",
+      "name_ko": "조수 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-02",
+      "name_ko": "조수 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-03",
+      "name_ko": "조수 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-04",
+      "name_ko": "조수 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-05",
+      "name_ko": "조수 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-06",
+      "name_ko": "조수 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-07",
+      "name_ko": "조수 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-08",
+      "name_ko": "조수 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-00-09",
+      "name_ko": "조수 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-01",
+      "name_ko": "별 없는 소금유리의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "animated-0-01-02",
+      "name_ko": "별 없는 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-03",
+      "name_ko": "별 없는 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-04",
+      "name_ko": "별 없는 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-05",
+      "name_ko": "별 없는 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-06",
+      "name_ko": "별 없는 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-07",
+      "name_ko": "별 없는 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-08",
+      "name_ko": "별 없는 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-01-09",
+      "name_ko": "별 없는 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-01",
+      "name_ko": "고요한 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-02",
+      "name_ko": "고요한 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-03",
+      "name_ko": "고요한 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-04",
+      "name_ko": "고요한 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-05",
+      "name_ko": "고요한 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-06",
+      "name_ko": "고요한 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-07",
+      "name_ko": "고요한 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-08",
+      "name_ko": "고요한 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-02-09",
+      "name_ko": "고요한 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-01",
+      "name_ko": "돌아오는 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-02",
+      "name_ko": "돌아오는 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-03",
+      "name_ko": "돌아오는 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-04",
+      "name_ko": "돌아오는 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-05",
+      "name_ko": "돌아오는 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-06",
+      "name_ko": "돌아오는 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-07",
+      "name_ko": "돌아오는 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-08",
+      "name_ko": "돌아오는 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-03-09",
+      "name_ko": "돌아오는 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-01",
+      "name_ko": "유리에 묶인 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-02",
+      "name_ko": "유리에 묶인 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-03",
+      "name_ko": "유리에 묶인 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-04",
+      "name_ko": "유리에 묶인 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-05",
+      "name_ko": "유리에 묶인 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-06",
+      "name_ko": "유리에 묶인 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-07",
+      "name_ko": "유리에 묶인 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-08",
+      "name_ko": "유리에 묶인 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-04-09",
+      "name_ko": "유리에 묶인 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-01",
+      "name_ko": "짜인 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-02",
+      "name_ko": "짜인 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-03",
+      "name_ko": "짜인 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-04",
+      "name_ko": "짜인 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-05",
+      "name_ko": "짜인 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-06",
+      "name_ko": "짜인 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-07",
+      "name_ko": "짜인 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-08",
+      "name_ko": "짜인 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-05-09",
+      "name_ko": "짜인 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-01",
+      "name_ko": "표류하는 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-02",
+      "name_ko": "표류하는 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-03",
+      "name_ko": "표류하는 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-04",
+      "name_ko": "표류하는 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-05",
+      "name_ko": "표류하는 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-06",
+      "name_ko": "표류하는 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-07",
+      "name_ko": "표류하는 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-08",
+      "name_ko": "표류하는 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-06-09",
+      "name_ko": "표류하는 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-01",
+      "name_ko": "새벽빛 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-02",
+      "name_ko": "새벽빛 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-03",
+      "name_ko": "새벽빛 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-04",
+      "name_ko": "새벽빛 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-05",
+      "name_ko": "새벽빛 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-06",
+      "name_ko": "새벽빛 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-07",
+      "name_ko": "새벽빛 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-08",
+      "name_ko": "새벽빛 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-07-09",
+      "name_ko": "새벽빛 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-01",
+      "name_ko": "기수의 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-02",
+      "name_ko": "기수의 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-03",
+      "name_ko": "기수의 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-04",
+      "name_ko": "기수의 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-05",
+      "name_ko": "기수의 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-06",
+      "name_ko": "기수의 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-07",
+      "name_ko": "기수의 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-08",
+      "name_ko": "기수의 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-08-09",
+      "name_ko": "기수의 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-01",
+      "name_ko": "등불 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-02",
+      "name_ko": "등불 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-03",
+      "name_ko": "등불 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-04",
+      "name_ko": "등불 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-05",
+      "name_ko": "등불 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-06",
+      "name_ko": "등불 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-07",
+      "name_ko": "등불 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-08",
+      "name_ko": "등불 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-09-09",
+      "name_ko": "등불 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-01",
+      "name_ko": "바람받이 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-02",
+      "name_ko": "바람받이 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-03",
+      "name_ko": "바람받이 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-04",
+      "name_ko": "바람받이 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-05",
+      "name_ko": "바람받이 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-06",
+      "name_ko": "바람받이 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-07",
+      "name_ko": "바람받이 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-08",
+      "name_ko": "바람받이 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-10-09",
+      "name_ko": "바람받이 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-01",
+      "name_ko": "숨은 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-02",
+      "name_ko": "숨은 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-03",
+      "name_ko": "숨은 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-04",
+      "name_ko": "숨은 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-05",
+      "name_ko": "숨은 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-06",
+      "name_ko": "숨은 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-07",
+      "name_ko": "숨은 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-08",
+      "name_ko": "숨은 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-0-11-09",
+      "name_ko": "숨은 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-01",
+      "name_ko": "조수 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-02",
+      "name_ko": "조수 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-03",
+      "name_ko": "조수 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-04",
+      "name_ko": "조수 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-05",
+      "name_ko": "조수 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-06",
+      "name_ko": "조수 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-07",
+      "name_ko": "조수 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-08",
+      "name_ko": "조수 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-00-09",
+      "name_ko": "조수 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-01",
+      "name_ko": "별 없는 갈대빛의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "animated-1-01-02",
+      "name_ko": "별 없는 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-03",
+      "name_ko": "별 없는 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-04",
+      "name_ko": "별 없는 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-05",
+      "name_ko": "별 없는 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-06",
+      "name_ko": "별 없는 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-07",
+      "name_ko": "별 없는 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-08",
+      "name_ko": "별 없는 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-01-09",
+      "name_ko": "별 없는 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-01",
+      "name_ko": "고요한 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-02",
+      "name_ko": "고요한 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-03",
+      "name_ko": "고요한 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-04",
+      "name_ko": "고요한 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-05",
+      "name_ko": "고요한 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-06",
+      "name_ko": "고요한 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-07",
+      "name_ko": "고요한 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-08",
+      "name_ko": "고요한 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-02-09",
+      "name_ko": "고요한 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-01",
+      "name_ko": "돌아오는 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-02",
+      "name_ko": "돌아오는 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-03",
+      "name_ko": "돌아오는 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-04",
+      "name_ko": "돌아오는 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-05",
+      "name_ko": "돌아오는 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-06",
+      "name_ko": "돌아오는 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-07",
+      "name_ko": "돌아오는 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-08",
+      "name_ko": "돌아오는 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-03-09",
+      "name_ko": "돌아오는 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-01",
+      "name_ko": "유리에 묶인 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-02",
+      "name_ko": "유리에 묶인 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-03",
+      "name_ko": "유리에 묶인 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-04",
+      "name_ko": "유리에 묶인 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-05",
+      "name_ko": "유리에 묶인 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-06",
+      "name_ko": "유리에 묶인 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-07",
+      "name_ko": "유리에 묶인 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-08",
+      "name_ko": "유리에 묶인 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-04-09",
+      "name_ko": "유리에 묶인 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-01",
+      "name_ko": "짜인 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-02",
+      "name_ko": "짜인 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-03",
+      "name_ko": "짜인 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-04",
+      "name_ko": "짜인 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-05",
+      "name_ko": "짜인 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-06",
+      "name_ko": "짜인 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-07",
+      "name_ko": "짜인 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-08",
+      "name_ko": "짜인 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-05-09",
+      "name_ko": "짜인 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-01",
+      "name_ko": "표류하는 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-02",
+      "name_ko": "표류하는 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-03",
+      "name_ko": "표류하는 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-04",
+      "name_ko": "표류하는 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-05",
+      "name_ko": "표류하는 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-06",
+      "name_ko": "표류하는 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-07",
+      "name_ko": "표류하는 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-08",
+      "name_ko": "표류하는 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-06-09",
+      "name_ko": "표류하는 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-01",
+      "name_ko": "새벽빛 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-02",
+      "name_ko": "새벽빛 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-03",
+      "name_ko": "새벽빛 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-04",
+      "name_ko": "새벽빛 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-05",
+      "name_ko": "새벽빛 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-06",
+      "name_ko": "새벽빛 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-07",
+      "name_ko": "새벽빛 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-08",
+      "name_ko": "새벽빛 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-07-09",
+      "name_ko": "새벽빛 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-01",
+      "name_ko": "기수의 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-02",
+      "name_ko": "기수의 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-03",
+      "name_ko": "기수의 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-04",
+      "name_ko": "기수의 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-05",
+      "name_ko": "기수의 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-06",
+      "name_ko": "기수의 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-07",
+      "name_ko": "기수의 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-08",
+      "name_ko": "기수의 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-08-09",
+      "name_ko": "기수의 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-01",
+      "name_ko": "등불 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-02",
+      "name_ko": "등불 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-03",
+      "name_ko": "등불 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-04",
+      "name_ko": "등불 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-05",
+      "name_ko": "등불 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-06",
+      "name_ko": "등불 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-07",
+      "name_ko": "등불 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-08",
+      "name_ko": "등불 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-09-09",
+      "name_ko": "등불 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-01",
+      "name_ko": "바람받이 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-02",
+      "name_ko": "바람받이 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-03",
+      "name_ko": "바람받이 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-04",
+      "name_ko": "바람받이 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-05",
+      "name_ko": "바람받이 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-06",
+      "name_ko": "바람받이 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-07",
+      "name_ko": "바람받이 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-08",
+      "name_ko": "바람받이 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-10-09",
+      "name_ko": "바람받이 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-01",
+      "name_ko": "숨은 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-02",
+      "name_ko": "숨은 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-03",
+      "name_ko": "숨은 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-04",
+      "name_ko": "숨은 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-05",
+      "name_ko": "숨은 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-06",
+      "name_ko": "숨은 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-07",
+      "name_ko": "숨은 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-08",
+      "name_ko": "숨은 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-1-11-09",
+      "name_ko": "숨은 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-01",
+      "name_ko": "조수 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-02",
+      "name_ko": "조수 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-03",
+      "name_ko": "조수 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-04",
+      "name_ko": "조수 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-05",
+      "name_ko": "조수 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-06",
+      "name_ko": "조수 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-07",
+      "name_ko": "조수 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-08",
+      "name_ko": "조수 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-00-09",
+      "name_ko": "조수 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-01",
+      "name_ko": "별 없는 안개틀의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "animated-2-01-02",
+      "name_ko": "별 없는 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-03",
+      "name_ko": "별 없는 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-04",
+      "name_ko": "별 없는 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-05",
+      "name_ko": "별 없는 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-06",
+      "name_ko": "별 없는 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-07",
+      "name_ko": "별 없는 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-08",
+      "name_ko": "별 없는 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-01-09",
+      "name_ko": "별 없는 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-01",
+      "name_ko": "고요한 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-02",
+      "name_ko": "고요한 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-03",
+      "name_ko": "고요한 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-04",
+      "name_ko": "고요한 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-05",
+      "name_ko": "고요한 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-06",
+      "name_ko": "고요한 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-07",
+      "name_ko": "고요한 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-08",
+      "name_ko": "고요한 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-02-09",
+      "name_ko": "고요한 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-01",
+      "name_ko": "돌아오는 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-02",
+      "name_ko": "돌아오는 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-03",
+      "name_ko": "돌아오는 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-04",
+      "name_ko": "돌아오는 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-05",
+      "name_ko": "돌아오는 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-06",
+      "name_ko": "돌아오는 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-07",
+      "name_ko": "돌아오는 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-08",
+      "name_ko": "돌아오는 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-03-09",
+      "name_ko": "돌아오는 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-01",
+      "name_ko": "유리에 묶인 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-02",
+      "name_ko": "유리에 묶인 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-03",
+      "name_ko": "유리에 묶인 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-04",
+      "name_ko": "유리에 묶인 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-05",
+      "name_ko": "유리에 묶인 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-06",
+      "name_ko": "유리에 묶인 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-07",
+      "name_ko": "유리에 묶인 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-08",
+      "name_ko": "유리에 묶인 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-04-09",
+      "name_ko": "유리에 묶인 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-01",
+      "name_ko": "짜인 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-02",
+      "name_ko": "짜인 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-03",
+      "name_ko": "짜인 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-04",
+      "name_ko": "짜인 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-05",
+      "name_ko": "짜인 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-06",
+      "name_ko": "짜인 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-07",
+      "name_ko": "짜인 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-08",
+      "name_ko": "짜인 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-05-09",
+      "name_ko": "짜인 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-01",
+      "name_ko": "표류하는 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-02",
+      "name_ko": "표류하는 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-03",
+      "name_ko": "표류하는 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-04",
+      "name_ko": "표류하는 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-05",
+      "name_ko": "표류하는 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-06",
+      "name_ko": "표류하는 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-07",
+      "name_ko": "표류하는 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-08",
+      "name_ko": "표류하는 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-06-09",
+      "name_ko": "표류하는 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-01",
+      "name_ko": "새벽빛 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-02",
+      "name_ko": "새벽빛 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-03",
+      "name_ko": "새벽빛 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-04",
+      "name_ko": "새벽빛 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-05",
+      "name_ko": "새벽빛 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-06",
+      "name_ko": "새벽빛 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-07",
+      "name_ko": "새벽빛 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-08",
+      "name_ko": "새벽빛 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-07-09",
+      "name_ko": "새벽빛 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-01",
+      "name_ko": "기수의 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-02",
+      "name_ko": "기수의 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-03",
+      "name_ko": "기수의 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-04",
+      "name_ko": "기수의 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-05",
+      "name_ko": "기수의 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-06",
+      "name_ko": "기수의 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-07",
+      "name_ko": "기수의 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-08",
+      "name_ko": "기수의 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-08-09",
+      "name_ko": "기수의 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-01",
+      "name_ko": "등불 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-02",
+      "name_ko": "등불 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-03",
+      "name_ko": "등불 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-04",
+      "name_ko": "등불 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-05",
+      "name_ko": "등불 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-06",
+      "name_ko": "등불 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-07",
+      "name_ko": "등불 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-08",
+      "name_ko": "등불 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-09-09",
+      "name_ko": "등불 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-01",
+      "name_ko": "바람받이 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-02",
+      "name_ko": "바람받이 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-03",
+      "name_ko": "바람받이 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-04",
+      "name_ko": "바람받이 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-05",
+      "name_ko": "바람받이 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-06",
+      "name_ko": "바람받이 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-07",
+      "name_ko": "바람받이 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-08",
+      "name_ko": "바람받이 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-10-09",
+      "name_ko": "바람받이 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-01",
+      "name_ko": "숨은 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-02",
+      "name_ko": "숨은 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-03",
+      "name_ko": "숨은 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-04",
+      "name_ko": "숨은 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-05",
+      "name_ko": "숨은 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-06",
+      "name_ko": "숨은 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-07",
+      "name_ko": "숨은 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-08",
+      "name_ko": "숨은 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-2-11-09",
+      "name_ko": "숨은 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-01",
+      "name_ko": "조수 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-02",
+      "name_ko": "조수 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-03",
+      "name_ko": "조수 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-04",
+      "name_ko": "조수 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-05",
+      "name_ko": "조수 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-06",
+      "name_ko": "조수 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-07",
+      "name_ko": "조수 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-08",
+      "name_ko": "조수 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-00-09",
+      "name_ko": "조수 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-01",
+      "name_ko": "별 없는 구리 여울의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "animated-3-01-02",
+      "name_ko": "별 없는 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-03",
+      "name_ko": "별 없는 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-04",
+      "name_ko": "별 없는 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-05",
+      "name_ko": "별 없는 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-06",
+      "name_ko": "별 없는 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-07",
+      "name_ko": "별 없는 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-08",
+      "name_ko": "별 없는 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-01-09",
+      "name_ko": "별 없는 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-01",
+      "name_ko": "고요한 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-02",
+      "name_ko": "고요한 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-03",
+      "name_ko": "고요한 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-04",
+      "name_ko": "고요한 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-05",
+      "name_ko": "고요한 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-06",
+      "name_ko": "고요한 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-07",
+      "name_ko": "고요한 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-08",
+      "name_ko": "고요한 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-02-09",
+      "name_ko": "고요한 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-01",
+      "name_ko": "돌아오는 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-02",
+      "name_ko": "돌아오는 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-03",
+      "name_ko": "돌아오는 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-04",
+      "name_ko": "돌아오는 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-05",
+      "name_ko": "돌아오는 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-06",
+      "name_ko": "돌아오는 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-07",
+      "name_ko": "돌아오는 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-08",
+      "name_ko": "돌아오는 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-03-09",
+      "name_ko": "돌아오는 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-01",
+      "name_ko": "유리에 묶인 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-02",
+      "name_ko": "유리에 묶인 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-03",
+      "name_ko": "유리에 묶인 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-04",
+      "name_ko": "유리에 묶인 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-05",
+      "name_ko": "유리에 묶인 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-06",
+      "name_ko": "유리에 묶인 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-07",
+      "name_ko": "유리에 묶인 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-08",
+      "name_ko": "유리에 묶인 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-04-09",
+      "name_ko": "유리에 묶인 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-01",
+      "name_ko": "짜인 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-02",
+      "name_ko": "짜인 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-03",
+      "name_ko": "짜인 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-04",
+      "name_ko": "짜인 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-05",
+      "name_ko": "짜인 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-06",
+      "name_ko": "짜인 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-07",
+      "name_ko": "짜인 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-08",
+      "name_ko": "짜인 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-05-09",
+      "name_ko": "짜인 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-01",
+      "name_ko": "표류하는 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-02",
+      "name_ko": "표류하는 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-03",
+      "name_ko": "표류하는 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-04",
+      "name_ko": "표류하는 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-05",
+      "name_ko": "표류하는 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-06",
+      "name_ko": "표류하는 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-07",
+      "name_ko": "표류하는 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-08",
+      "name_ko": "표류하는 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-06-09",
+      "name_ko": "표류하는 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-01",
+      "name_ko": "새벽빛 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-02",
+      "name_ko": "새벽빛 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-03",
+      "name_ko": "새벽빛 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-04",
+      "name_ko": "새벽빛 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-05",
+      "name_ko": "새벽빛 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-06",
+      "name_ko": "새벽빛 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-07",
+      "name_ko": "새벽빛 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-08",
+      "name_ko": "새벽빛 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-07-09",
+      "name_ko": "새벽빛 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-01",
+      "name_ko": "기수의 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-02",
+      "name_ko": "기수의 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-03",
+      "name_ko": "기수의 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-04",
+      "name_ko": "기수의 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-05",
+      "name_ko": "기수의 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-06",
+      "name_ko": "기수의 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-07",
+      "name_ko": "기수의 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-08",
+      "name_ko": "기수의 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-08-09",
+      "name_ko": "기수의 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-01",
+      "name_ko": "등불 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-02",
+      "name_ko": "등불 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-03",
+      "name_ko": "등불 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-04",
+      "name_ko": "등불 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-05",
+      "name_ko": "등불 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-06",
+      "name_ko": "등불 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-07",
+      "name_ko": "등불 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-08",
+      "name_ko": "등불 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-09-09",
+      "name_ko": "등불 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-01",
+      "name_ko": "바람받이 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-02",
+      "name_ko": "바람받이 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-03",
+      "name_ko": "바람받이 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-04",
+      "name_ko": "바람받이 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-05",
+      "name_ko": "바람받이 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-06",
+      "name_ko": "바람받이 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-07",
+      "name_ko": "바람받이 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-08",
+      "name_ko": "바람받이 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-10-09",
+      "name_ko": "바람받이 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-01",
+      "name_ko": "숨은 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-02",
+      "name_ko": "숨은 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-03",
+      "name_ko": "숨은 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-04",
+      "name_ko": "숨은 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-05",
+      "name_ko": "숨은 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-06",
+      "name_ko": "숨은 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-07",
+      "name_ko": "숨은 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-08",
+      "name_ko": "숨은 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-3-11-09",
+      "name_ko": "숨은 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-01",
+      "name_ko": "조수 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-02",
+      "name_ko": "조수 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-03",
+      "name_ko": "조수 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-04",
+      "name_ko": "조수 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-05",
+      "name_ko": "조수 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-06",
+      "name_ko": "조수 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-07",
+      "name_ko": "조수 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-08",
+      "name_ko": "조수 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-00-09",
+      "name_ko": "조수 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-01",
+      "name_ko": "별 없는 해질녘 들판의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "animated-4-01-02",
+      "name_ko": "별 없는 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-03",
+      "name_ko": "별 없는 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-04",
+      "name_ko": "별 없는 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-05",
+      "name_ko": "별 없는 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-06",
+      "name_ko": "별 없는 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-07",
+      "name_ko": "별 없는 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-08",
+      "name_ko": "별 없는 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-01-09",
+      "name_ko": "별 없는 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-01",
+      "name_ko": "고요한 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-02",
+      "name_ko": "고요한 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-03",
+      "name_ko": "고요한 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-04",
+      "name_ko": "고요한 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-05",
+      "name_ko": "고요한 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-06",
+      "name_ko": "고요한 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-07",
+      "name_ko": "고요한 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-08",
+      "name_ko": "고요한 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-02-09",
+      "name_ko": "고요한 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-01",
+      "name_ko": "돌아오는 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-02",
+      "name_ko": "돌아오는 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-03",
+      "name_ko": "돌아오는 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-04",
+      "name_ko": "돌아오는 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-05",
+      "name_ko": "돌아오는 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-06",
+      "name_ko": "돌아오는 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-07",
+      "name_ko": "돌아오는 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-08",
+      "name_ko": "돌아오는 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-03-09",
+      "name_ko": "돌아오는 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-01",
+      "name_ko": "유리에 묶인 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-02",
+      "name_ko": "유리에 묶인 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-03",
+      "name_ko": "유리에 묶인 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-04",
+      "name_ko": "유리에 묶인 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-05",
+      "name_ko": "유리에 묶인 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-06",
+      "name_ko": "유리에 묶인 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-07",
+      "name_ko": "유리에 묶인 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-08",
+      "name_ko": "유리에 묶인 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-04-09",
+      "name_ko": "유리에 묶인 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-01",
+      "name_ko": "짜인 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-02",
+      "name_ko": "짜인 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-03",
+      "name_ko": "짜인 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-04",
+      "name_ko": "짜인 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-05",
+      "name_ko": "짜인 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-06",
+      "name_ko": "짜인 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-07",
+      "name_ko": "짜인 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-08",
+      "name_ko": "짜인 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-05-09",
+      "name_ko": "짜인 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-01",
+      "name_ko": "표류하는 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-02",
+      "name_ko": "표류하는 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-03",
+      "name_ko": "표류하는 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-04",
+      "name_ko": "표류하는 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-05",
+      "name_ko": "표류하는 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-06",
+      "name_ko": "표류하는 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-07",
+      "name_ko": "표류하는 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-08",
+      "name_ko": "표류하는 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-06-09",
+      "name_ko": "표류하는 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-01",
+      "name_ko": "새벽빛 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-02",
+      "name_ko": "새벽빛 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-03",
+      "name_ko": "새벽빛 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-04",
+      "name_ko": "새벽빛 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-05",
+      "name_ko": "새벽빛 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-06",
+      "name_ko": "새벽빛 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-07",
+      "name_ko": "새벽빛 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-08",
+      "name_ko": "새벽빛 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-07-09",
+      "name_ko": "새벽빛 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-01",
+      "name_ko": "기수의 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-02",
+      "name_ko": "기수의 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-03",
+      "name_ko": "기수의 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-04",
+      "name_ko": "기수의 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-05",
+      "name_ko": "기수의 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-06",
+      "name_ko": "기수의 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-07",
+      "name_ko": "기수의 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-08",
+      "name_ko": "기수의 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-08-09",
+      "name_ko": "기수의 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-01",
+      "name_ko": "등불 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-02",
+      "name_ko": "등불 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-03",
+      "name_ko": "등불 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-04",
+      "name_ko": "등불 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-05",
+      "name_ko": "등불 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-06",
+      "name_ko": "등불 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-07",
+      "name_ko": "등불 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-08",
+      "name_ko": "등불 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-09-09",
+      "name_ko": "등불 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-01",
+      "name_ko": "바람받이 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-02",
+      "name_ko": "바람받이 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-03",
+      "name_ko": "바람받이 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-04",
+      "name_ko": "바람받이 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-05",
+      "name_ko": "바람받이 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-06",
+      "name_ko": "바람받이 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-07",
+      "name_ko": "바람받이 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-08",
+      "name_ko": "바람받이 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-10-09",
+      "name_ko": "바람받이 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-01",
+      "name_ko": "숨은 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-02",
+      "name_ko": "숨은 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-03",
+      "name_ko": "숨은 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-04",
+      "name_ko": "숨은 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-05",
+      "name_ko": "숨은 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-06",
+      "name_ko": "숨은 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-07",
+      "name_ko": "숨은 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-08",
+      "name_ko": "숨은 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "animated-4-11-09",
+      "name_ko": "숨은 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-01",
+      "name_ko": "조수 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-02",
+      "name_ko": "조수 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-03",
+      "name_ko": "조수 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-04",
+      "name_ko": "조수 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-05",
+      "name_ko": "조수 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-06",
+      "name_ko": "조수 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-07",
+      "name_ko": "조수 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-08",
+      "name_ko": "조수 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-00-09",
+      "name_ko": "조수 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-01",
+      "name_ko": "별 없는 소금유리의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "live-0-01-02",
+      "name_ko": "별 없는 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-03",
+      "name_ko": "별 없는 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-04",
+      "name_ko": "별 없는 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-05",
+      "name_ko": "별 없는 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-06",
+      "name_ko": "별 없는 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-07",
+      "name_ko": "별 없는 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-08",
+      "name_ko": "별 없는 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-01-09",
+      "name_ko": "별 없는 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-01",
+      "name_ko": "고요한 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-02",
+      "name_ko": "고요한 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-03",
+      "name_ko": "고요한 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-04",
+      "name_ko": "고요한 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-05",
+      "name_ko": "고요한 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-06",
+      "name_ko": "고요한 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-07",
+      "name_ko": "고요한 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-08",
+      "name_ko": "고요한 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-02-09",
+      "name_ko": "고요한 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-01",
+      "name_ko": "돌아오는 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-02",
+      "name_ko": "돌아오는 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-03",
+      "name_ko": "돌아오는 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-04",
+      "name_ko": "돌아오는 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-05",
+      "name_ko": "돌아오는 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-06",
+      "name_ko": "돌아오는 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-07",
+      "name_ko": "돌아오는 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-08",
+      "name_ko": "돌아오는 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-03-09",
+      "name_ko": "돌아오는 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-01",
+      "name_ko": "유리에 묶인 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-02",
+      "name_ko": "유리에 묶인 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-03",
+      "name_ko": "유리에 묶인 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-04",
+      "name_ko": "유리에 묶인 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-05",
+      "name_ko": "유리에 묶인 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-06",
+      "name_ko": "유리에 묶인 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-07",
+      "name_ko": "유리에 묶인 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-08",
+      "name_ko": "유리에 묶인 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-04-09",
+      "name_ko": "유리에 묶인 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-01",
+      "name_ko": "짜인 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-02",
+      "name_ko": "짜인 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-03",
+      "name_ko": "짜인 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-04",
+      "name_ko": "짜인 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-05",
+      "name_ko": "짜인 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-06",
+      "name_ko": "짜인 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-07",
+      "name_ko": "짜인 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-08",
+      "name_ko": "짜인 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-05-09",
+      "name_ko": "짜인 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-01",
+      "name_ko": "표류하는 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-02",
+      "name_ko": "표류하는 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-03",
+      "name_ko": "표류하는 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-04",
+      "name_ko": "표류하는 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-05",
+      "name_ko": "표류하는 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-06",
+      "name_ko": "표류하는 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-07",
+      "name_ko": "표류하는 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-08",
+      "name_ko": "표류하는 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-06-09",
+      "name_ko": "표류하는 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-01",
+      "name_ko": "새벽빛 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-02",
+      "name_ko": "새벽빛 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-03",
+      "name_ko": "새벽빛 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-04",
+      "name_ko": "새벽빛 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-05",
+      "name_ko": "새벽빛 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-06",
+      "name_ko": "새벽빛 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-07",
+      "name_ko": "새벽빛 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-08",
+      "name_ko": "새벽빛 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-07-09",
+      "name_ko": "새벽빛 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-01",
+      "name_ko": "기수의 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-02",
+      "name_ko": "기수의 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-03",
+      "name_ko": "기수의 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-04",
+      "name_ko": "기수의 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-05",
+      "name_ko": "기수의 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-06",
+      "name_ko": "기수의 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-07",
+      "name_ko": "기수의 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-08",
+      "name_ko": "기수의 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-08-09",
+      "name_ko": "기수의 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-01",
+      "name_ko": "등불 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-02",
+      "name_ko": "등불 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-03",
+      "name_ko": "등불 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-04",
+      "name_ko": "등불 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-05",
+      "name_ko": "등불 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-06",
+      "name_ko": "등불 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-07",
+      "name_ko": "등불 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-08",
+      "name_ko": "등불 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-09-09",
+      "name_ko": "등불 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-01",
+      "name_ko": "바람받이 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-02",
+      "name_ko": "바람받이 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-03",
+      "name_ko": "바람받이 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-04",
+      "name_ko": "바람받이 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-05",
+      "name_ko": "바람받이 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-06",
+      "name_ko": "바람받이 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-07",
+      "name_ko": "바람받이 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-08",
+      "name_ko": "바람받이 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-10-09",
+      "name_ko": "바람받이 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-01",
+      "name_ko": "숨은 소금유리의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-02",
+      "name_ko": "숨은 소금유리의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-03",
+      "name_ko": "숨은 소금유리의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-04",
+      "name_ko": "숨은 소금유리의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-05",
+      "name_ko": "숨은 소금유리의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-06",
+      "name_ko": "숨은 소금유리의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-07",
+      "name_ko": "숨은 소금유리의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-08",
+      "name_ko": "숨은 소금유리의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-0-11-09",
+      "name_ko": "숨은 소금유리의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-01",
+      "name_ko": "조수 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-02",
+      "name_ko": "조수 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-03",
+      "name_ko": "조수 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-04",
+      "name_ko": "조수 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-05",
+      "name_ko": "조수 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-06",
+      "name_ko": "조수 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-07",
+      "name_ko": "조수 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-08",
+      "name_ko": "조수 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-00-09",
+      "name_ko": "조수 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-01",
+      "name_ko": "별 없는 갈대빛의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "live-1-01-02",
+      "name_ko": "별 없는 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-03",
+      "name_ko": "별 없는 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-04",
+      "name_ko": "별 없는 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-05",
+      "name_ko": "별 없는 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-06",
+      "name_ko": "별 없는 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-07",
+      "name_ko": "별 없는 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-08",
+      "name_ko": "별 없는 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-01-09",
+      "name_ko": "별 없는 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-01",
+      "name_ko": "고요한 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-02",
+      "name_ko": "고요한 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-03",
+      "name_ko": "고요한 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-04",
+      "name_ko": "고요한 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-05",
+      "name_ko": "고요한 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-06",
+      "name_ko": "고요한 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-07",
+      "name_ko": "고요한 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-08",
+      "name_ko": "고요한 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-02-09",
+      "name_ko": "고요한 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-01",
+      "name_ko": "돌아오는 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-02",
+      "name_ko": "돌아오는 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-03",
+      "name_ko": "돌아오는 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-04",
+      "name_ko": "돌아오는 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-05",
+      "name_ko": "돌아오는 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-06",
+      "name_ko": "돌아오는 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-07",
+      "name_ko": "돌아오는 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-08",
+      "name_ko": "돌아오는 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-03-09",
+      "name_ko": "돌아오는 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-01",
+      "name_ko": "유리에 묶인 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-02",
+      "name_ko": "유리에 묶인 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-03",
+      "name_ko": "유리에 묶인 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-04",
+      "name_ko": "유리에 묶인 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-05",
+      "name_ko": "유리에 묶인 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-06",
+      "name_ko": "유리에 묶인 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-07",
+      "name_ko": "유리에 묶인 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-08",
+      "name_ko": "유리에 묶인 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-04-09",
+      "name_ko": "유리에 묶인 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-01",
+      "name_ko": "짜인 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-02",
+      "name_ko": "짜인 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-03",
+      "name_ko": "짜인 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-04",
+      "name_ko": "짜인 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-05",
+      "name_ko": "짜인 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-06",
+      "name_ko": "짜인 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-07",
+      "name_ko": "짜인 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-08",
+      "name_ko": "짜인 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-05-09",
+      "name_ko": "짜인 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-01",
+      "name_ko": "표류하는 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-02",
+      "name_ko": "표류하는 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-03",
+      "name_ko": "표류하는 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-04",
+      "name_ko": "표류하는 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-05",
+      "name_ko": "표류하는 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-06",
+      "name_ko": "표류하는 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-07",
+      "name_ko": "표류하는 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-08",
+      "name_ko": "표류하는 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-06-09",
+      "name_ko": "표류하는 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-01",
+      "name_ko": "새벽빛 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-02",
+      "name_ko": "새벽빛 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-03",
+      "name_ko": "새벽빛 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-04",
+      "name_ko": "새벽빛 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-05",
+      "name_ko": "새벽빛 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-06",
+      "name_ko": "새벽빛 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-07",
+      "name_ko": "새벽빛 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-08",
+      "name_ko": "새벽빛 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-07-09",
+      "name_ko": "새벽빛 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-01",
+      "name_ko": "기수의 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-02",
+      "name_ko": "기수의 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-03",
+      "name_ko": "기수의 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-04",
+      "name_ko": "기수의 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-05",
+      "name_ko": "기수의 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-06",
+      "name_ko": "기수의 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-07",
+      "name_ko": "기수의 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-08",
+      "name_ko": "기수의 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-08-09",
+      "name_ko": "기수의 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-01",
+      "name_ko": "등불 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-02",
+      "name_ko": "등불 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-03",
+      "name_ko": "등불 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-04",
+      "name_ko": "등불 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-05",
+      "name_ko": "등불 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-06",
+      "name_ko": "등불 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-07",
+      "name_ko": "등불 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-08",
+      "name_ko": "등불 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-09-09",
+      "name_ko": "등불 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-01",
+      "name_ko": "바람받이 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-02",
+      "name_ko": "바람받이 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-03",
+      "name_ko": "바람받이 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-04",
+      "name_ko": "바람받이 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-05",
+      "name_ko": "바람받이 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-06",
+      "name_ko": "바람받이 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-07",
+      "name_ko": "바람받이 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-08",
+      "name_ko": "바람받이 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-10-09",
+      "name_ko": "바람받이 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-01",
+      "name_ko": "숨은 갈대빛의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-02",
+      "name_ko": "숨은 갈대빛의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-03",
+      "name_ko": "숨은 갈대빛의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-04",
+      "name_ko": "숨은 갈대빛의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-05",
+      "name_ko": "숨은 갈대빛의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-06",
+      "name_ko": "숨은 갈대빛의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-07",
+      "name_ko": "숨은 갈대빛의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-08",
+      "name_ko": "숨은 갈대빛의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-1-11-09",
+      "name_ko": "숨은 갈대빛의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-01",
+      "name_ko": "조수 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-02",
+      "name_ko": "조수 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-03",
+      "name_ko": "조수 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-04",
+      "name_ko": "조수 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-05",
+      "name_ko": "조수 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-06",
+      "name_ko": "조수 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-07",
+      "name_ko": "조수 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-08",
+      "name_ko": "조수 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-00-09",
+      "name_ko": "조수 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-01",
+      "name_ko": "별 없는 안개틀의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "live-2-01-02",
+      "name_ko": "별 없는 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-03",
+      "name_ko": "별 없는 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-04",
+      "name_ko": "별 없는 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-05",
+      "name_ko": "별 없는 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-06",
+      "name_ko": "별 없는 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-07",
+      "name_ko": "별 없는 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-08",
+      "name_ko": "별 없는 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-01-09",
+      "name_ko": "별 없는 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-01",
+      "name_ko": "고요한 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-02",
+      "name_ko": "고요한 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-03",
+      "name_ko": "고요한 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-04",
+      "name_ko": "고요한 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-05",
+      "name_ko": "고요한 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-06",
+      "name_ko": "고요한 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-07",
+      "name_ko": "고요한 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-08",
+      "name_ko": "고요한 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-02-09",
+      "name_ko": "고요한 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-01",
+      "name_ko": "돌아오는 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-02",
+      "name_ko": "돌아오는 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-03",
+      "name_ko": "돌아오는 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-04",
+      "name_ko": "돌아오는 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-05",
+      "name_ko": "돌아오는 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-06",
+      "name_ko": "돌아오는 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-07",
+      "name_ko": "돌아오는 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-08",
+      "name_ko": "돌아오는 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-03-09",
+      "name_ko": "돌아오는 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-01",
+      "name_ko": "유리에 묶인 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-02",
+      "name_ko": "유리에 묶인 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-03",
+      "name_ko": "유리에 묶인 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-04",
+      "name_ko": "유리에 묶인 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-05",
+      "name_ko": "유리에 묶인 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-06",
+      "name_ko": "유리에 묶인 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-07",
+      "name_ko": "유리에 묶인 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-08",
+      "name_ko": "유리에 묶인 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-04-09",
+      "name_ko": "유리에 묶인 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-01",
+      "name_ko": "짜인 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-02",
+      "name_ko": "짜인 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-03",
+      "name_ko": "짜인 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-04",
+      "name_ko": "짜인 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-05",
+      "name_ko": "짜인 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-06",
+      "name_ko": "짜인 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-07",
+      "name_ko": "짜인 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-08",
+      "name_ko": "짜인 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-05-09",
+      "name_ko": "짜인 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-01",
+      "name_ko": "표류하는 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-02",
+      "name_ko": "표류하는 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-03",
+      "name_ko": "표류하는 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-04",
+      "name_ko": "표류하는 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-05",
+      "name_ko": "표류하는 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-06",
+      "name_ko": "표류하는 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-07",
+      "name_ko": "표류하는 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-08",
+      "name_ko": "표류하는 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-06-09",
+      "name_ko": "표류하는 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-01",
+      "name_ko": "새벽빛 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-02",
+      "name_ko": "새벽빛 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-03",
+      "name_ko": "새벽빛 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-04",
+      "name_ko": "새벽빛 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-05",
+      "name_ko": "새벽빛 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-06",
+      "name_ko": "새벽빛 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-07",
+      "name_ko": "새벽빛 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-08",
+      "name_ko": "새벽빛 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-07-09",
+      "name_ko": "새벽빛 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-01",
+      "name_ko": "기수의 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-02",
+      "name_ko": "기수의 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-03",
+      "name_ko": "기수의 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-04",
+      "name_ko": "기수의 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-05",
+      "name_ko": "기수의 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-06",
+      "name_ko": "기수의 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-07",
+      "name_ko": "기수의 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-08",
+      "name_ko": "기수의 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-08-09",
+      "name_ko": "기수의 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-01",
+      "name_ko": "등불 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-02",
+      "name_ko": "등불 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-03",
+      "name_ko": "등불 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-04",
+      "name_ko": "등불 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-05",
+      "name_ko": "등불 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-06",
+      "name_ko": "등불 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-07",
+      "name_ko": "등불 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-08",
+      "name_ko": "등불 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-09-09",
+      "name_ko": "등불 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-01",
+      "name_ko": "바람받이 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-02",
+      "name_ko": "바람받이 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-03",
+      "name_ko": "바람받이 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-04",
+      "name_ko": "바람받이 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-05",
+      "name_ko": "바람받이 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-06",
+      "name_ko": "바람받이 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-07",
+      "name_ko": "바람받이 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-08",
+      "name_ko": "바람받이 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-10-09",
+      "name_ko": "바람받이 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-01",
+      "name_ko": "숨은 안개틀의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-02",
+      "name_ko": "숨은 안개틀의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-03",
+      "name_ko": "숨은 안개틀의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-04",
+      "name_ko": "숨은 안개틀의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-05",
+      "name_ko": "숨은 안개틀의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-06",
+      "name_ko": "숨은 안개틀의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-07",
+      "name_ko": "숨은 안개틀의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-08",
+      "name_ko": "숨은 안개틀의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-2-11-09",
+      "name_ko": "숨은 안개틀의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-01",
+      "name_ko": "조수 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-02",
+      "name_ko": "조수 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-03",
+      "name_ko": "조수 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-04",
+      "name_ko": "조수 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-05",
+      "name_ko": "조수 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-06",
+      "name_ko": "조수 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-07",
+      "name_ko": "조수 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-08",
+      "name_ko": "조수 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-00-09",
+      "name_ko": "조수 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-01",
+      "name_ko": "별 없는 구리 여울의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "live-3-01-02",
+      "name_ko": "별 없는 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-03",
+      "name_ko": "별 없는 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-04",
+      "name_ko": "별 없는 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-05",
+      "name_ko": "별 없는 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-06",
+      "name_ko": "별 없는 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-07",
+      "name_ko": "별 없는 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-08",
+      "name_ko": "별 없는 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-01-09",
+      "name_ko": "별 없는 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-01",
+      "name_ko": "고요한 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-02",
+      "name_ko": "고요한 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-03",
+      "name_ko": "고요한 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-04",
+      "name_ko": "고요한 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-05",
+      "name_ko": "고요한 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-06",
+      "name_ko": "고요한 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-07",
+      "name_ko": "고요한 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-08",
+      "name_ko": "고요한 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-02-09",
+      "name_ko": "고요한 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-01",
+      "name_ko": "돌아오는 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-02",
+      "name_ko": "돌아오는 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-03",
+      "name_ko": "돌아오는 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-04",
+      "name_ko": "돌아오는 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-05",
+      "name_ko": "돌아오는 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-06",
+      "name_ko": "돌아오는 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-07",
+      "name_ko": "돌아오는 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-08",
+      "name_ko": "돌아오는 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-03-09",
+      "name_ko": "돌아오는 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-01",
+      "name_ko": "유리에 묶인 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-02",
+      "name_ko": "유리에 묶인 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-03",
+      "name_ko": "유리에 묶인 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-04",
+      "name_ko": "유리에 묶인 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-05",
+      "name_ko": "유리에 묶인 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-06",
+      "name_ko": "유리에 묶인 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-07",
+      "name_ko": "유리에 묶인 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-08",
+      "name_ko": "유리에 묶인 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-04-09",
+      "name_ko": "유리에 묶인 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-01",
+      "name_ko": "짜인 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-02",
+      "name_ko": "짜인 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-03",
+      "name_ko": "짜인 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-04",
+      "name_ko": "짜인 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-05",
+      "name_ko": "짜인 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-06",
+      "name_ko": "짜인 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-07",
+      "name_ko": "짜인 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-08",
+      "name_ko": "짜인 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-05-09",
+      "name_ko": "짜인 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-01",
+      "name_ko": "표류하는 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-02",
+      "name_ko": "표류하는 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-03",
+      "name_ko": "표류하는 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-04",
+      "name_ko": "표류하는 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-05",
+      "name_ko": "표류하는 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-06",
+      "name_ko": "표류하는 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-07",
+      "name_ko": "표류하는 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-08",
+      "name_ko": "표류하는 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-06-09",
+      "name_ko": "표류하는 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-01",
+      "name_ko": "새벽빛 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-02",
+      "name_ko": "새벽빛 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-03",
+      "name_ko": "새벽빛 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-04",
+      "name_ko": "새벽빛 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-05",
+      "name_ko": "새벽빛 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-06",
+      "name_ko": "새벽빛 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-07",
+      "name_ko": "새벽빛 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-08",
+      "name_ko": "새벽빛 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-07-09",
+      "name_ko": "새벽빛 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-01",
+      "name_ko": "기수의 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-02",
+      "name_ko": "기수의 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-03",
+      "name_ko": "기수의 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-04",
+      "name_ko": "기수의 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-05",
+      "name_ko": "기수의 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-06",
+      "name_ko": "기수의 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-07",
+      "name_ko": "기수의 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-08",
+      "name_ko": "기수의 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-08-09",
+      "name_ko": "기수의 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-01",
+      "name_ko": "등불 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-02",
+      "name_ko": "등불 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-03",
+      "name_ko": "등불 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-04",
+      "name_ko": "등불 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-05",
+      "name_ko": "등불 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-06",
+      "name_ko": "등불 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-07",
+      "name_ko": "등불 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-08",
+      "name_ko": "등불 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-09-09",
+      "name_ko": "등불 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-01",
+      "name_ko": "바람받이 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-02",
+      "name_ko": "바람받이 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-03",
+      "name_ko": "바람받이 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-04",
+      "name_ko": "바람받이 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-05",
+      "name_ko": "바람받이 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-06",
+      "name_ko": "바람받이 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-07",
+      "name_ko": "바람받이 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-08",
+      "name_ko": "바람받이 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-10-09",
+      "name_ko": "바람받이 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-01",
+      "name_ko": "숨은 구리 여울의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-02",
+      "name_ko": "숨은 구리 여울의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-03",
+      "name_ko": "숨은 구리 여울의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-04",
+      "name_ko": "숨은 구리 여울의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-05",
+      "name_ko": "숨은 구리 여울의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-06",
+      "name_ko": "숨은 구리 여울의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-07",
+      "name_ko": "숨은 구리 여울의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-08",
+      "name_ko": "숨은 구리 여울의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-3-11-09",
+      "name_ko": "숨은 구리 여울의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-01",
+      "name_ko": "조수 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-02",
+      "name_ko": "조수 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-03",
+      "name_ko": "조수 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-04",
+      "name_ko": "조수 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-05",
+      "name_ko": "조수 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-06",
+      "name_ko": "조수 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-07",
+      "name_ko": "조수 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-08",
+      "name_ko": "조수 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-00-09",
+      "name_ko": "조수 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-01",
+      "name_ko": "별 없는 해질녘 들판의 새분",
+      "aliases_en": [
+        "Saevun under the beacon"
+      ],
+      "aliases_ko": [
+        "등대 아래 새분"
+      ]
+    },
+    {
+      "char_id": "live-4-01-02",
+      "name_ko": "별 없는 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-03",
+      "name_ko": "별 없는 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-04",
+      "name_ko": "별 없는 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-05",
+      "name_ko": "별 없는 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-06",
+      "name_ko": "별 없는 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-07",
+      "name_ko": "별 없는 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-08",
+      "name_ko": "별 없는 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-01-09",
+      "name_ko": "별 없는 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-01",
+      "name_ko": "고요한 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-02",
+      "name_ko": "고요한 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-03",
+      "name_ko": "고요한 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-04",
+      "name_ko": "고요한 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-05",
+      "name_ko": "고요한 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-06",
+      "name_ko": "고요한 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-07",
+      "name_ko": "고요한 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-08",
+      "name_ko": "고요한 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-02-09",
+      "name_ko": "고요한 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-01",
+      "name_ko": "돌아오는 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-02",
+      "name_ko": "돌아오는 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-03",
+      "name_ko": "돌아오는 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-04",
+      "name_ko": "돌아오는 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-05",
+      "name_ko": "돌아오는 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-06",
+      "name_ko": "돌아오는 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-07",
+      "name_ko": "돌아오는 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-08",
+      "name_ko": "돌아오는 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-03-09",
+      "name_ko": "돌아오는 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-01",
+      "name_ko": "유리에 묶인 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-02",
+      "name_ko": "유리에 묶인 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-03",
+      "name_ko": "유리에 묶인 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-04",
+      "name_ko": "유리에 묶인 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-05",
+      "name_ko": "유리에 묶인 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-06",
+      "name_ko": "유리에 묶인 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-07",
+      "name_ko": "유리에 묶인 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-08",
+      "name_ko": "유리에 묶인 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-04-09",
+      "name_ko": "유리에 묶인 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-01",
+      "name_ko": "짜인 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-02",
+      "name_ko": "짜인 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-03",
+      "name_ko": "짜인 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-04",
+      "name_ko": "짜인 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-05",
+      "name_ko": "짜인 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-06",
+      "name_ko": "짜인 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-07",
+      "name_ko": "짜인 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-08",
+      "name_ko": "짜인 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-05-09",
+      "name_ko": "짜인 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-01",
+      "name_ko": "표류하는 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-02",
+      "name_ko": "표류하는 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-03",
+      "name_ko": "표류하는 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-04",
+      "name_ko": "표류하는 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-05",
+      "name_ko": "표류하는 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-06",
+      "name_ko": "표류하는 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-07",
+      "name_ko": "표류하는 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-08",
+      "name_ko": "표류하는 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-06-09",
+      "name_ko": "표류하는 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-01",
+      "name_ko": "새벽빛 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-02",
+      "name_ko": "새벽빛 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-03",
+      "name_ko": "새벽빛 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-04",
+      "name_ko": "새벽빛 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-05",
+      "name_ko": "새벽빛 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-06",
+      "name_ko": "새벽빛 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-07",
+      "name_ko": "새벽빛 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-08",
+      "name_ko": "새벽빛 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-07-09",
+      "name_ko": "새벽빛 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-01",
+      "name_ko": "기수의 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-02",
+      "name_ko": "기수의 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-03",
+      "name_ko": "기수의 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-04",
+      "name_ko": "기수의 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-05",
+      "name_ko": "기수의 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-06",
+      "name_ko": "기수의 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-07",
+      "name_ko": "기수의 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-08",
+      "name_ko": "기수의 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-08-09",
+      "name_ko": "기수의 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-01",
+      "name_ko": "등불 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-02",
+      "name_ko": "등불 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-03",
+      "name_ko": "등불 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-04",
+      "name_ko": "등불 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-05",
+      "name_ko": "등불 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-06",
+      "name_ko": "등불 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-07",
+      "name_ko": "등불 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-08",
+      "name_ko": "등불 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-09-09",
+      "name_ko": "등불 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-01",
+      "name_ko": "바람받이 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-02",
+      "name_ko": "바람받이 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-03",
+      "name_ko": "바람받이 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-04",
+      "name_ko": "바람받이 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-05",
+      "name_ko": "바람받이 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-06",
+      "name_ko": "바람받이 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-07",
+      "name_ko": "바람받이 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-08",
+      "name_ko": "바람받이 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-10-09",
+      "name_ko": "바람받이 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-00",
+      "name_ko": "이루렌",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-01",
+      "name_ko": "숨은 해질녘 들판의 새분",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-02",
+      "name_ko": "숨은 해질녘 들판의 메리도",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-03",
+      "name_ko": "숨은 해질녘 들판의 토라벨",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-04",
+      "name_ko": "숨은 해질녘 들판의 유노루",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-05",
+      "name_ko": "숨은 해질녘 들판의 벨리린",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-06",
+      "name_ko": "숨은 해질녘 들판의 노에바라",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-07",
+      "name_ko": "숨은 해질녘 들판의 케다수",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-08",
+      "name_ko": "숨은 해질녘 들판의 루베미",
+      "aliases_en": [],
+      "aliases_ko": []
+    },
+    {
+      "char_id": "live-4-11-09",
+      "name_ko": "숨은 해질녘 들판의 솔루네",
+      "aliases_en": [],
+      "aliases_ko": []
+    }
+  ],
+  "tropes": [
+    {
+      "name_en": "Justice Compass",
+      "name_ko": "정의의 나침반"
+    },
+    {
+      "name_en": "Rule Ledger",
+      "name_ko": "규칙 장부"
+    },
+    {
+      "name_en": "Firm Sentence",
+      "name_ko": "단호한 집행"
+    },
+    {
+      "name_en": "Own Verdict",
+      "name_ko": "독자적 판단"
+    },
+    {
+      "name_en": "Authority Doubt",
+      "name_ko": "권위에 대한 의심"
+    },
+    {
+      "name_en": "Quick Intervention",
+      "name_ko": "즉각 개입"
+    },
+    {
+      "name_en": "Solo Crossing",
+      "name_ko": "홀로 건너기"
+    },
+    {
+      "name_en": "Dry Retort",
+      "name_ko": "냉소적 응답"
+    },
+    {
+      "name_en": "Lost Mooring",
+      "name_ko": "잃어버린 정박지"
+    },
+    {
+      "name_en": "Quiet Kindness",
+      "name_ko": "드러내지 않는 연민"
+    },
+    {
+      "name_en": "Long Plot",
+      "name_ko": "장기 계책"
+    },
+    {
+      "name_en": "Still Face",
+      "name_ko": "감정 절제"
+    },
+    {
+      "name_en": "False Bearing",
+      "name_ko": "거짓 방향표"
+    },
+    {
+      "name_en": "Storm Margin",
+      "name_ko": "위험 여유분"
+    },
+    {
+      "name_en": "Shared Burden",
+      "name_ko": "공동의 짐"
+    },
+    {
+      "name_en": "Pledged Bond",
+      "name_ko": "서약의 유대"
+    },
+    {
+      "name_en": "Keeping Watch",
+      "name_ko": "책임의 망보기"
+    },
+    {
+      "name_en": "Shelter First",
+      "name_ko": "피신처 우선"
+    },
+    {
+      "name_en": "Cinder Key",
+      "name_ko": "잿불 열쇠"
+    },
+    {
+      "name_en": "Silver Wake",
+      "name_ko": "은빛 항적"
+    },
+    {
+      "name_en": "Ochre Flag",
+      "name_ko": "황토색 깃발"
+    },
+    {
+      "name_en": "Harbor Pact",
+      "name_ko": "항구의 협약"
+    },
+    {
+      "name_en": "Clock Tide",
+      "name_ko": "시계 조수"
+    },
+    {
+      "name_en": "Paper Oath",
+      "name_ko": "종이 서약"
+    },
+    {
+      "name_en": "Saltglass Beacon",
+      "name_ko": "소금유리 등대"
+    },
+    {
+      "name_en": "Saltglass Map",
+      "name_ko": "소금유리 지도"
+    },
+    {
+      "name_en": "Saltglass Letter",
+      "name_ko": "소금유리 편지"
+    },
+    {
+      "name_en": "Saltglass Gate",
+      "name_ko": "소금유리 문"
+    },
+    {
+      "name_en": "Saltglass Bell",
+      "name_ko": "소금유리 종"
+    },
+    {
+      "name_en": "Saltglass Garden",
+      "name_ko": "소금유리 정원"
+    },
+    {
+      "name_en": "Saltglass Archive",
+      "name_ko": "소금유리 기록관"
+    },
+    {
+      "name_en": "Saltglass Ferry",
+      "name_ko": "소금유리 나룻배"
+    },
+    {
+      "name_en": "Reedlight Beacon",
+      "name_ko": "갈대빛 등대"
+    },
+    {
+      "name_en": "Reedlight Map",
+      "name_ko": "갈대빛 지도"
+    },
+    {
+      "name_en": "Reedlight Letter",
+      "name_ko": "갈대빛 편지"
+    },
+    {
+      "name_en": "Reedlight Gate",
+      "name_ko": "갈대빛 문"
+    },
+    {
+      "name_en": "Reedlight Bell",
+      "name_ko": "갈대빛 종"
+    },
+    {
+      "name_en": "Reedlight Garden",
+      "name_ko": "갈대빛 정원"
+    },
+    {
+      "name_en": "Reedlight Archive",
+      "name_ko": "갈대빛 기록관"
+    },
+    {
+      "name_en": "Reedlight Ferry",
+      "name_ko": "갈대빛 나룻배"
+    },
+    {
+      "name_en": "Fogloom Beacon",
+      "name_ko": "안개틀 등대"
+    },
+    {
+      "name_en": "Fogloom Map",
+      "name_ko": "안개틀 지도"
+    },
+    {
+      "name_en": "Fogloom Letter",
+      "name_ko": "안개틀 편지"
+    },
+    {
+      "name_en": "Fogloom Gate",
+      "name_ko": "안개틀 문"
+    },
+    {
+      "name_en": "Fogloom Bell",
+      "name_ko": "안개틀 종"
+    },
+    {
+      "name_en": "Fogloom Garden",
+      "name_ko": "안개틀 정원"
+    },
+    {
+      "name_en": "Fogloom Archive",
+      "name_ko": "안개틀 기록관"
+    },
+    {
+      "name_en": "Fogloom Ferry",
+      "name_ko": "안개틀 나룻배"
+    },
+    {
+      "name_en": "Copper Shoal Beacon",
+      "name_ko": "구리 여울 등대"
+    },
+    {
+      "name_en": "Copper Shoal Map",
+      "name_ko": "구리 여울 지도"
+    },
+    {
+      "name_en": "Copper Shoal Letter",
+      "name_ko": "구리 여울 편지"
+    },
+    {
+      "name_en": "Copper Shoal Gate",
+      "name_ko": "구리 여울 문"
+    },
+    {
+      "name_en": "Copper Shoal Bell",
+      "name_ko": "구리 여울 종"
+    },
+    {
+      "name_en": "Copper Shoal Garden",
+      "name_ko": "구리 여울 정원"
+    },
+    {
+      "name_en": "Copper Shoal Archive",
+      "name_ko": "구리 여울 기록관"
+    },
+    {
+      "name_en": "Copper Shoal Ferry",
+      "name_ko": "구리 여울 나룻배"
+    },
+    {
+      "name_en": "Dusk Acre Beacon",
+      "name_ko": "해질녘 들판 등대"
+    },
+    {
+      "name_en": "Dusk Acre Map",
+      "name_ko": "해질녘 들판 지도"
+    },
+    {
+      "name_en": "Dusk Acre Letter",
+      "name_ko": "해질녘 들판 편지"
+    },
+    {
+      "name_en": "Dusk Acre Gate",
+      "name_ko": "해질녘 들판 문"
+    },
+    {
+      "name_en": "Dusk Acre Bell",
+      "name_ko": "해질녘 들판 종"
+    },
+    {
+      "name_en": "Dusk Acre Garden",
+      "name_ko": "해질녘 들판 정원"
+    },
+    {
+      "name_en": "Dusk Acre Archive",
+      "name_ko": "해질녘 들판 기록관"
+    },
+    {
+      "name_en": "Dusk Acre Ferry",
+      "name_ko": "해질녘 들판 나룻배"
+    },
+    {
+      "name_en": "Pearl Fen Beacon",
+      "name_ko": "진주 늪 등대"
+    },
+    {
+      "name_en": "Pearl Fen Map",
+      "name_ko": "진주 늪 지도"
+    },
+    {
+      "name_en": "Pearl Fen Letter",
+      "name_ko": "진주 늪 편지"
+    },
+    {
+      "name_en": "Pearl Fen Gate",
+      "name_ko": "진주 늪 문"
+    },
+    {
+      "name_en": "Pearl Fen Bell",
+      "name_ko": "진주 늪 종"
+    },
+    {
+      "name_en": "Pearl Fen Garden",
+      "name_ko": "진주 늪 정원"
+    },
+    {
+      "name_en": "Pearl Fen Archive",
+      "name_ko": "진주 늪 기록관"
+    },
+    {
+      "name_en": "Pearl Fen Ferry",
+      "name_ko": "진주 늪 나룻배"
+    },
+    {
+      "name_en": "Slate Channel Beacon",
+      "name_ko": "점판암 수로 등대"
+    },
+    {
+      "name_en": "Slate Channel Map",
+      "name_ko": "점판암 수로 지도"
+    },
+    {
+      "name_en": "Slate Channel Letter",
+      "name_ko": "점판암 수로 편지"
+    },
+    {
+      "name_en": "Slate Channel Gate",
+      "name_ko": "점판암 수로 문"
+    },
+    {
+      "name_en": "Slate Channel Bell",
+      "name_ko": "점판암 수로 종"
+    },
+    {
+      "name_en": "Slate Channel Garden",
+      "name_ko": "점판암 수로 정원"
+    },
+    {
+      "name_en": "Slate Channel Archive",
+      "name_ko": "점판암 수로 기록관"
+    },
+    {
+      "name_en": "Slate Channel Ferry",
+      "name_ko": "점판암 수로 나룻배"
+    },
+    {
+      "name_en": "Ember Quay Beacon",
+      "name_ko": "잔불 부두 등대"
+    },
+    {
+      "name_en": "Ember Quay Map",
+      "name_ko": "잔불 부두 지도"
+    },
+    {
+      "name_en": "Ember Quay Letter",
+      "name_ko": "잔불 부두 편지"
+    },
+    {
+      "name_en": "Ember Quay Gate",
+      "name_ko": "잔불 부두 문"
+    },
+    {
+      "name_en": "Ember Quay Bell",
+      "name_ko": "잔불 부두 종"
+    },
+    {
+      "name_en": "Ember Quay Garden",
+      "name_ko": "잔불 부두 정원"
+    },
+    {
+      "name_en": "Ember Quay Archive",
+      "name_ko": "잔불 부두 기록관"
+    },
+    {
+      "name_en": "Ember Quay Ferry",
+      "name_ko": "잔불 부두 나룻배"
+    },
+    {
+      "name_en": "Linen Reef Beacon",
+      "name_ko": "아마초 등대"
+    },
+    {
+      "name_en": "Linen Reef Map",
+      "name_ko": "아마초 지도"
+    },
+    {
+      "name_en": "Linen Reef Letter",
+      "name_ko": "아마초 편지"
+    },
+    {
+      "name_en": "Linen Reef Gate",
+      "name_ko": "아마초 문"
+    },
+    {
+      "name_en": "Linen Reef Bell",
+      "name_ko": "아마초 종"
+    },
+    {
+      "name_en": "Linen Reef Garden",
+      "name_ko": "아마초 정원"
+    },
+    {
+      "name_en": "Linen Reef Archive",
+      "name_ko": "아마초 기록관"
+    },
+    {
+      "name_en": "Linen Reef Ferry",
+      "name_ko": "아마초 나룻배"
+    },
+    {
+      "name_en": "Moth Weir Beacon",
+      "name_ko": "나방 둑 등대"
+    },
+    {
+      "name_en": "Moth Weir Map",
+      "name_ko": "나방 둑 지도"
+    },
+    {
+      "name_en": "Moth Weir Letter",
+      "name_ko": "나방 둑 편지"
+    },
+    {
+      "name_en": "Moth Weir Gate",
+      "name_ko": "나방 둑 문"
+    }
+  ]
+}
