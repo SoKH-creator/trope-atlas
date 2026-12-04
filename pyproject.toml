@@ -19,3 +19,23 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    ".github",
+    ".streamlit/config.toml",
+    "app.py",
+    "data/README.md",
+    "docs",
+    "examples",
+    "LICENSE",
+    "pyproject.toml",
+    "README.md",
+    "scripts",
+    "src",
+    "tests",
+    "uv.lock",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trope_atlas"]

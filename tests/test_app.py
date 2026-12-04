@@ -28,12 +28,14 @@ def test_home_renders() -> None:
 
     assert not app.exception
     assert app.title[0].value == "Trope Atlas"
+    assert app.radio[0].value == "소금유리 연대기 시연"
     assert not app.metric
     assert "데이터 확인" in app.info[0].value
 
 
 def test_home_loads_example() -> None:
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
 
     assert not app.exception
@@ -80,6 +82,7 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
 
     monkeypatch.setattr(discovery, "analyze_frequent_pairs", track)
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     assert app.selectbox(key="trope_a").value is None
     assert app.selectbox(key="trope_b").value is None
@@ -142,6 +145,7 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
 
 def test_home_analyzes_pair_across_reruns(monkeypatch) -> None:
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
 
     def unexpected_reload(source):
@@ -174,6 +178,7 @@ def test_home_retains_pair_on_reload_and_clears_when_switching_sources(
     monkeypatch,
 ) -> None:
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     app.selectbox(key="trope_a").set_value(trope_id(app, "Secret Identity"))
     app.selectbox(key="trope_b").set_value(trope_id(app, "Reluctant Hero"))
@@ -215,6 +220,7 @@ def test_home_handles_empty_dataset(tmp_path, monkeypatch) -> None:
     register_synthetic(monkeypatch, example)
     monkeypatch.setattr(home, "_ROOT", tmp_path)
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     assert not app.exception
     assert not app.selectbox
@@ -235,6 +241,7 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(home, "_load_dataset", lambda source: dataset)
 
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
     app.selectbox(key="trope_b").set_value(trope_id(app, "B"))
@@ -293,6 +300,7 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
 def test_home_blocks_local_data_without_loading(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path))
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     monkeypatch.setattr(
         home,
@@ -324,6 +332,7 @@ def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(home, "_ROOT", tmp_path)
     app = AppTest.from_file(str(APP_PATH)).run()
     assert not app.text_input
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     assert not any("전체 일치" in c.value for c in app.caption)
     app.text_input(key="explorer_query").set_value("LE").run()
@@ -370,6 +379,7 @@ def test_explorer_paginates_results_and_details(tmp_path, monkeypatch) -> None:
     register_synthetic(monkeypatch, example)
     monkeypatch.setattr(home, "_ROOT", tmp_path)
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     app.text_input(key="explorer_query").set_value("character").run()
     assert "전체 일치 105개" in [c.value for c in app.caption]
@@ -414,6 +424,7 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     )
 
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
     app.selectbox(key="trope_b").set_value(trope_id(app, "B")).run()
@@ -476,6 +487,7 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
     dataset = load_csvs([source])
     monkeypatch.setattr(home, "_load_dataset", lambda source: dataset)
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
     app.selectbox(key="trope_b").set_value(trope_id(app, "B")).run()
@@ -530,6 +542,7 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
     second_id = dataset.trope_ids["synthetic:second", "Shared"]
 
     app = AppTest.from_file(str(APP_PATH)).run()
+    app.radio[0].set_value("합성 예제").run()
     app.button[0].click().run()
     assert {"Shared [synthetic:first]", "Shared [synthetic:second]"} <= set(
         app.selectbox(key="trope_a").options

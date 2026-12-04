@@ -291,8 +291,8 @@ def test_fingerprint_and_key_versions(populated, monkeypatch):
             assert store._fingerprint(db, records, grants) != original
     with monkeypatch.context() as patch:
         patch.setattr(permissions, "POLICY_VERSION", "different")
-        with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
-            store.fingerprint()
+        # Legacy approvals and their seals remain valid under the new local policy.
+        assert store.fingerprint() != original
         store.ingest_csvs([first, second], media=["animated", "animated"])
         assert store.fingerprint() != original
     args = dict(

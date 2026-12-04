@@ -16,6 +16,13 @@ from trope_atlas.data import (
     load_csvs,
     resolve_data_dir,
 )
+from trope_atlas.data.demo import (
+    DEMO_FILES,
+    DEMO_MEDIA,
+    DEMO_SOURCE,
+    fictional_metadata,
+)
+from trope_atlas.data.local_confirmation import register_csv, revoke_csv
 from trope_atlas.data.paths import REPO_ROOT
 from trope_atlas.ui.analysis_filters import (
     render_analysis_filters,
@@ -39,11 +46,15 @@ _ROOT = REPO_ROOT
 _DATASET = "d1_synthetic_dataset"
 _SUMMARY = "d1_synthetic_summary"
 _STORE_SOURCE = "로컬 SQLite"
-_SYNTHETIC_SOURCES = ("합성 예제", "매체 비교 합성 예제")
+_DEMO_SOURCE = "소금유리 연대기 시연"
+_DEMO_NOTICE = "가상 시연 데이터 · 작품, 명칭, 연도와 분석 결과는 모두 창작 예시입니다."
+_SYNTHETIC_SOURCES = (_DEMO_SOURCE, "합성 예제", "매체 비교 합성 예제")
 _BLOCKED = "SOURCE_PERMISSION_BLOCKED: 권한이 확인된 합성 예제를 선택하세요."
 
 
 def _load_dataset(source: str) -> Dataset:
+    if source == _DEMO_SOURCE:
+        return load_csvs(DEMO_FILES, media=DEMO_MEDIA)
     if source == "합성 예제":
         return load_csv(_ROOT / "examples" / "characters.csv")
     if source == "매체 비교 합성 예제":
@@ -67,7 +78,14 @@ def render_home() -> None:
     allowed = source in (*_SYNTHETIC_SOURCES, _STORE_SOURCE)
     if not allowed:
         st.info(_BLOCKED)
+        st.link_button(
+            "ALOHA 연구진 배포 페이지", "https://cs.uwaterloo.ca/~jhoey/research/aloha/"
+        )
+    if source == _DEMO_SOURCE:
+        st.caption(_DEMO_NOTICE)
     reload_requested = st.button("데이터 확인", disabled=not allowed)
+    if source == _STORE_SOURCE:
+        reload_requested = _local_csv_controls() or reload_requested
     source_changed = st.session_state.get("data_source") != source
     st.session_state.pop("dataset", None)
     st.session_state.pop("dataset_summary", None)
@@ -151,9 +169,46 @@ def render_home() -> None:
         st.error(f"데이터 로딩 실패 — {error}")
 
 
+def _local_csv_controls() -> bool:
+    with st.expander("내 CSV 등록 또는 철회"):
+        with st.form("local_csv_confirmation"):
+            path = st.text_input("CSV 절대 경로")
+            namespace = st.text_input("출처 식별자", placeholder="user:my-data")
+            medium = st.selectbox("CSV 매체", ("unknown", "animated", "live"))
+            confirmed = st.checkbox(
+                "이 CSV를 로컬에서 읽고 변환·분석할 수 있음을 확인합니다."
+            )
+            st.caption(
+                "권리 상태는 미확인으로 유지됩니다. 공개·번역 허가는 별도입니다."
+            )
+            register = st.form_submit_button("등록 및 가져오기")
+            revoke = st.form_submit_button("출처 확인 철회")
+        try:
+            if register:
+                grant = register_csv(path, namespace, confirmed=confirmed)
+                SQLiteStore().ingest_csvs((grant.path,), media=(medium,))
+                st.success("CSV를 등록하고 로컬 저장소에 가져왔습니다.")
+                return True
+            if revoke:
+                revoke_csv(namespace)
+                st.success("로컬 이용 확인을 철회했습니다.")
+        except (OSError, ValueError, RuntimeError) as error:
+            st.error(str(error))
+    return False
+
+
 def _render_dataset(
     dataset: Dataset, summary: DatasetSummary, analysis: StoreAnalysis | None
 ) -> None:
+    source_ids = {character.source_id for character in dataset.characters.values()}
+    if DEMO_SOURCE in source_ids:
+        st.caption(
+            _DEMO_NOTICE
+            if source_ids == {DEMO_SOURCE}
+            else "이 결과에는 창작 시연 자료가 포함되어 있습니다."
+        )
+        with st.expander("시연 작품의 가상 제목과 공개 연도"):
+            st.dataframe(fictional_metadata()["works"], hide_index=True)
     _render_dashboard(summary)
     filters = render_analysis_filters(dataset)
     scope = filters.scope(dataset)

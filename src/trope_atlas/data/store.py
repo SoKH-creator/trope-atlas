@@ -21,6 +21,7 @@ from .loading import (
     _DatasetBuilder,
     _parse_csv,
 )
+from .local_confirmation import _registry_path
 from .metadata import MetadataRepository, metadata_digests, reconcile_metadata
 from .metadata_policy import METADATA_POLICY_VERSION
 from .metadata_schema import METADATA_TABLES
@@ -86,7 +87,7 @@ def _now() -> str:
 
 def _blocked() -> DataLoadError:
     return DataLoadError(
-        "SOURCE_PERMISSION_BLOCKED: store authorization or integrity validation failed. "
+        "SOURCE_PERMISSION_BLOCKED: store integrity validation failed (seal, key or schema). "
         "See README for recovery using a separate data directory."
     )
 
@@ -121,6 +122,7 @@ class SQLiteStore:
 
     def __init__(self, data_dir: PathLike | None = None) -> None:
         self.directory = resolve_data_dir(data_dir) / "store"
+        self._confirmation_registry = _registry_path(self.directory.parent)
         self.path = self.directory / "trope_atlas.sqlite3"
         self._key_path = self.directory / ".store-key"
 
@@ -213,8 +215,8 @@ class SQLiteStore:
             (_digest(db, key, version=version),),
         )
 
-    @staticmethod
     def _validate_active(
+        self,
         db: sqlite3.Connection,
         key: bytes,
         *,
@@ -227,7 +229,7 @@ class SQLiteStore:
         ):
             raise _blocked()
         records = db.execute(_ACTIVE_FILES).fetchall()
-        registry = tuple(_registered_paths())
+        registry = tuple(_registered_paths(self._confirmation_registry))
         grants = []
         for source, name, digest, schema, revision, *_, manifest, _file_id in records:
             if source in replacing:
@@ -236,7 +238,9 @@ class SQLiteStore:
                 if path.name != name:
                     continue
                 try:
-                    grant = _authorize(path, LOCAL_ANALYSIS)
+                    grant = _authorize(
+                        path, LOCAL_ANALYSIS, registry=self._confirmation_registry
+                    )
                 except DataLoadError:
                     continue
                 if (
@@ -246,10 +250,14 @@ class SQLiteStore:
                     and grant.revision == revision
                     and _json(grant.manifest()) == manifest
                 ):
+                    if grant.confirmation_registry is not None:
+                        require_current((grant,))
                     grants.append(grant)
                     break
             else:
-                raise _blocked()
+                raise DataLoadError(
+                    "SOURCE_PERMISSION_BLOCKED: active source confirmation or approval changed."
+                )
         if (
             len({row[0] for row in records})
             != db.execute("SELECT count(*) FROM active_snapshot").fetchone()[0]
@@ -331,7 +339,10 @@ class SQLiteStore:
         selections = (None,) * len(files) if media is None else tuple(media)
         if not files or len(selections) != len(files):
             raise DataLoadError("Supply one medium per CSV in a nonempty batch.")
-        grants = tuple(_authorize(path, LOCAL_ANALYSIS) for path in files)
+        grants = tuple(
+            _authorize(path, LOCAL_ANALYSIS, registry=self._confirmation_registry)
+            for path in files
+        )
         grouped = defaultdict(list)
         for grant, medium in zip(grants, selections, strict=True):
             grouped[grant.source_id].append((grant, medium))
@@ -475,7 +486,10 @@ class _Batch:
             INSERT INTO source_record
                 (source_id, name, source_kind, permission_status, permission_evidence_uri,
                  permission_scope_json, processing_policy, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(source_id) DO NOTHING
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(source_id) DO UPDATE SET
+                permission_scope_json = excluded.permission_scope_json
+            WHERE source_record.source_id LIKE 'user:%'
         """,
             (
                 self.source_id,

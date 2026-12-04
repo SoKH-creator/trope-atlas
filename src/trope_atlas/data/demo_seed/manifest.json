@@ -1,0 +1,32 @@
+{
+  "source": "synthetic:saltglass-v1",
+  "status": "synthetic",
+  "generator": "scripts/generate_demo.py",
+  "version": 1,
+  "seed": 120051,
+  "license": "CC0-1.0",
+  "notice": "First-party fictional data generated for Trope Atlas under CC0-1.0.",
+  "counts": {
+    "characters": 1200,
+    "works": 120,
+    "tropes": 100,
+    "mappings": 12000
+  },
+  "characters_by_medium": {
+    "animated": 600,
+    "live": 600
+  },
+  "characters_by_fictional_decade": {
+    "1980": 220,
+    "unknown": 100,
+    "1990": 220,
+    "2000": 220,
+    "2010": 220,
+    "2020": 220
+  },
+  "sha256": {
+    "animated.csv": "c18d9d6b6300e52741ab7f633398fa762fb2f3d8cf12ea25e9312f5e94dab6dd",
+    "live.csv": "2a7eefa421633eb202d50c1eb4a3f710227269b5958a7b4fe9689ed788270909",
+    "metadata.json": "bdfb17a65f1786502fbe12bcc5b5097ef06c6d2fe65cb096dea368d5b11756c7"
+  }
+}
