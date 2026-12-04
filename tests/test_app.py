@@ -19,6 +19,10 @@ def association_metrics(app: AppTest) -> dict[str, str]:
     return {m.label: m.value for m in app.metric if m.label not in DASHBOARD_LABELS}
 
 
+def trope_id(app: AppTest, name: str) -> str:
+    return app.session_state["d1_synthetic_dataset"].stable_trope_id(name)
+
+
 def test_home_renders() -> None:
     app = AppTest.from_file(str(APP_PATH)).run()
 
@@ -89,11 +93,11 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     assert app.number_input(key="discovery_graph_limit").value == 3
     app.selectbox(key="discovery_pair").set_value(0).run()
     next(b for b in app.button if b.label == "연관성 분석에 적용").click().run()
-    assert app.selectbox(key="trope_a").value == "A"
-    assert app.selectbox(key="trope_b").value == "B"
+    assert app.selectbox(key="trope_a").value == trope_id(app, "A")
+    assert app.selectbox(key="trope_b").value == trope_id(app, "B")
     assert association_metrics(app)["동시 등장 수"] == "2"
     assert app.multiselect(key="evidence_extra").options == ["C"]
-    app.multiselect(key="evidence_extra").set_value(["C"]).run()
+    app.multiselect(key="evidence_extra").set_value([trope_id(app, "C")]).run()
     app.checkbox(key="evidence_open").check().run()
     assert any("근거 캐릭터 전체 일치 1명" in c.value for c in app.caption)
     app.selectbox(key="discovery_graph_pair").set_value(2).run()
@@ -103,7 +107,7 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     app.radio(key="discovery_graph_metric").set_value("Lift").run()
     app.selectbox(key="discovery_graph_pair").set_value(1).run()
     app.button(key="discovery_graph_pair_apply").click().run()
-    assert app.selectbox(key="trope_b").value == "C"
+    assert app.selectbox(key="trope_b").value == trope_id(app, "C")
     assert association_metrics(app)["동시 등장 수"] == "1"
     assert app.multiselect(key="evidence_extra").value == []
     assert not app.checkbox(key="evidence_open").value
@@ -145,11 +149,11 @@ def test_home_analyzes_pair_across_reruns(monkeypatch) -> None:
 
     monkeypatch.setattr(home, "_load_dataset", unexpected_reload)
     monkeypatch.setattr(home, "summarize_dataset", unexpected_reload)
-    app.selectbox(key="trope_a").set_value("Secret Identity").run()
-    app.selectbox(key="trope_b").set_value("Secret Identity").run()
+    app.selectbox(key="trope_a").set_value(trope_id(app, "Secret Identity")).run()
+    app.selectbox(key="trope_b").set_value(trope_id(app, "Secret Identity")).run()
     assert not association_metrics(app)
     assert "서로 다른" in app.info[0].value
-    app.selectbox(key="trope_b").set_value("Reluctant Hero").run()
+    app.selectbox(key="trope_b").set_value(trope_id(app, "Reluctant Hero")).run()
     app.run()
 
     assert not app.exception
@@ -166,19 +170,21 @@ def test_home_analyzes_pair_across_reruns(monkeypatch) -> None:
     }
 
 
-def test_home_clears_pair_when_reloading_or_switching_sources(monkeypatch) -> None:
+def test_home_retains_pair_on_reload_and_clears_when_switching_sources(
+    monkeypatch,
+) -> None:
     app = AppTest.from_file(str(APP_PATH)).run()
     app.button[0].click().run()
-    app.selectbox(key="trope_a").set_value("Secret Identity")
-    app.selectbox(key="trope_b").set_value("Reluctant Hero")
+    app.selectbox(key="trope_a").set_value(trope_id(app, "Secret Identity"))
+    app.selectbox(key="trope_b").set_value(trope_id(app, "Reluctant Hero"))
     app.run()
     assert association_metrics(app)
 
     app.button[0].click().run()
-    assert all(select.value is None for select in app.selectbox)
-    assert not association_metrics(app)
+    assert app.selectbox(key="trope_a").value == trope_id(app, "Secret Identity")
+    assert association_metrics(app)
     assert dashboard_metrics(app)
-    app.selectbox(key="trope_a").set_value("Secret Identity").run()
+    app.selectbox(key="trope_a").set_value(trope_id(app, "Secret Identity")).run()
 
     app.radio[0].set_value("로컬 ALOHA").run()
     assert not app.selectbox
@@ -230,8 +236,8 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
 
     app = AppTest.from_file(str(APP_PATH)).run()
     app.button[0].click().run()
-    app.selectbox(key="trope_a").set_value("A")
-    app.selectbox(key="trope_b").set_value("B")
+    app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
+    app.selectbox(key="trope_b").set_value(trope_id(app, "B"))
     animated_shared = dataset.resolve_work("Shared", medium="animated")
     live_shared = dataset.resolve_work("Shared", medium="live")
     live_only = dataset.resolve_work("Live Only")
@@ -266,7 +272,7 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     assert app.multiselect(key="analysis_works").value == []
     assert app.number_input(key="analysis_min_cooccurrence").value == 1
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "3"
-    assert app.selectbox(key="trope_a").value == "A"
+    assert app.selectbox(key="trope_a").value == trope_id(app, "A")
 
     app.radio(key="analysis_medium").set_value("live").run()
     app.multiselect(key="analysis_works").set_value([live_only]).run()
@@ -279,7 +285,7 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     assert app.multiselect(key="analysis_works").value == []
     assert app.multiselect(key="analysis_works").options == ["animated · Shared"]
     assert app.number_input(key="analysis_min_cooccurrence").value == 1
-    assert app.selectbox(key="trope_a").value is None
+    assert app.selectbox(key="trope_a").value == trope_id(app, "A")
     app.radio(key="analysis_medium").set_value("live").run()
     assert "현재 분석 범위에 해당하는 캐릭터가 없습니다." in [i.value for i in app.info]
 
@@ -334,7 +340,7 @@ def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
     app.radio(key="explorer_kind").set_value("트로프").run()
     app.text_input(key="explorer_query").set_value("[a]+").run()
     assert app.dataframe[-1].value["캐릭터 수"].tolist() == [2]
-    app.selectbox(key="explorer_selection").set_value("Hero [A]+").run()
+    app.selectbox(key="explorer_selection").set_value(trope_id(app, "Hero [A]+")).run()
     assert app.dataframe[-1].value["작품"].tolist() == ["Arc", "Arc II"]
 
     app.button[0].click().run()
@@ -375,13 +381,13 @@ def test_explorer_paginates_results_and_details(tmp_path, monkeypatch) -> None:
 
     app.radio(key="explorer_kind").set_value("트로프").run()
     app.text_input(key="explorer_query").set_value("common").run()
-    app.selectbox(key="explorer_selection").set_value("Common").run()
+    app.selectbox(key="explorer_selection").set_value(trope_id(app, "Common")).run()
     assert len(app.dataframe[-1].value) == 100
     app.number_input(key="explorer_detail_page").set_value(2).run()
     assert app.dataframe[-1].value["ID"].tolist() == ["100", "101", "102", "103", "104"]
     app.text_input(key="explorer_query").set_value("comm").run()
     assert app.selectbox(key="explorer_selection").value is None
-    app.selectbox(key="explorer_selection").set_value("Common").run()
+    app.selectbox(key="explorer_selection").set_value(trope_id(app, "Common")).run()
     assert app.number_input(key="explorer_detail_page").value == 1
     assert not app.exception
 
@@ -409,8 +415,8 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
 
     app = AppTest.from_file(str(APP_PATH)).run()
     app.button[0].click().run()
-    app.selectbox(key="trope_a").set_value("A")
-    app.selectbox(key="trope_b").set_value("B").run()
+    app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
+    app.selectbox(key="trope_b").set_value(trope_id(app, "B")).run()
     assert association_metrics(app)["동시 등장 수"] == "106"
     app.checkbox(key="evidence_open").check().run()
     assert "근거 캐릭터 전체 일치 106명" in [c.value for c in app.caption]
@@ -424,7 +430,7 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     app.selectbox(key="evidence_selection").set_value("104").run()
     assert app.dataframe[-1].value["트로프"].tolist() == list("ABCD")
 
-    app.multiselect(key="evidence_extra").set_value(["C"]).run()
+    app.multiselect(key="evidence_extra").set_value([trope_id(app, "C")]).run()
     assert association_metrics(app)["동시 등장 수"] == "106"
     assert app.selectbox(key="evidence_selection").value is None
     assert app.dataframe[-1].value["ID"].tolist() == ["104"]
@@ -440,15 +446,15 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     app.multiselect(key="evidence_extra").set_value([]).run()
     assert app.number_input(key="evidence_page").value == 1
     app.selectbox(key="evidence_selection").set_value("000").run()
-    app.selectbox(key="trope_b").set_value("C").run()
+    app.selectbox(key="trope_b").set_value(trope_id(app, "C")).run()
     assert app.selectbox(key="evidence_selection").value is None
     assert app.dataframe[-1].value["ID"].tolist() == ["104"]
 
     app.selectbox(key="evidence_selection").set_value("104").run()
     app.button[0].click().run()
-    assert app.selectbox(key="trope_a").value is None
-    app.selectbox(key="trope_a").set_value("A")
-    app.selectbox(key="trope_b").set_value("B").run()
+    assert app.selectbox(key="trope_a").value == trope_id(app, "A")
+    app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
+    app.selectbox(key="trope_b").set_value(trope_id(app, "B")).run()
     assert not app.checkbox(key="evidence_open").value
     app.checkbox(key="evidence_open").check().run()
     assert app.multiselect(key="evidence_extra").value == []
@@ -471,14 +477,14 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
     monkeypatch.setattr(home, "_load_dataset", lambda source: dataset)
     app = AppTest.from_file(str(APP_PATH)).run()
     app.button[0].click().run()
-    app.selectbox(key="trope_a").set_value("A")
-    app.selectbox(key="trope_b").set_value("B").run()
+    app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
+    app.selectbox(key="trope_b").set_value(trope_id(app, "B")).run()
     assert len(app.dataframe[-1].value) == 50
     assert app.selectbox(key="expansion_sort").value == "lift"
     app.selectbox(key="expansion_sort").set_value("confidence").run()
-    app.selectbox(key="expansion_candidate").set_value("C").run()
+    app.selectbox(key="expansion_candidate").set_value(trope_id(app, "C")).run()
     next(button for button in app.button if button.label == "후보 추가").click().run()
-    assert app.multiselect(key="evidence_extra").value == ["C"]
+    assert app.multiselect(key="evidence_extra").value == [trope_id(app, "C")]
     assert app.dataframe[-1].value["트로프"].tolist() == ["D"]
 
     app.checkbox(key="evidence_open").check().run()
@@ -486,19 +492,89 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
     assert {"확장 조합 일치 캐릭터 1명", "근거 캐릭터 전체 일치 1명"} <= captions
     app.checkbox(key="evidence_open").uncheck().run()
     app.multiselect(key="analysis_works").set_value([dataset.resolve_work("Two")]).run()
-    assert app.multiselect(key="evidence_extra").value == ["C"]
+    assert app.multiselect(key="evidence_extra").value == [trope_id(app, "C")]
     assert "확장 조합 일치 캐릭터 0명" in {c.value for c in app.caption}
     app.multiselect(key="evidence_extra").set_value([]).run()
     assert "확장 조합 일치 캐릭터 1명" in {c.value for c in app.caption}
 
     app.multiselect(key="analysis_works").set_value([]).run()
-    app.multiselect(key="evidence_extra").set_value(["D"]).run()
-    app.selectbox(key="trope_b").set_value("C").run()
+    app.multiselect(key="evidence_extra").set_value([trope_id(app, "D")]).run()
+    app.selectbox(key="trope_b").set_value(trope_id(app, "C")).run()
     assert app.multiselect(key="evidence_extra").value == []
     assert app.selectbox(key="expansion_sort").value == "lift"
-    app.multiselect(key="evidence_extra").set_value(["D"]).run()
+    app.multiselect(key="evidence_extra").set_value([trope_id(app, "D")]).run()
     app.button[0].click().run()
-    app.selectbox(key="trope_a").set_value("A")
-    app.selectbox(key="trope_b").set_value("B").run()
+    app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
+    assert app.multiselect(key="evidence_extra").value == [trope_id(app, "D")]
+    app.selectbox(key="trope_b").set_value(trope_id(app, "B")).run()
     assert app.multiselect(key="evidence_extra").value == []
+    assert not app.exception
+
+
+def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
+    header = "feature,char_id,work,char_name\n"
+    first = tmp_path / "first.csv"
+    first.write_text(
+        header + "Shared,1,Peak,Mira\nOnly A,1,Peak,Mira\nExtra,1,Peak,Mira\n",
+        encoding="utf-8",
+    )
+    second = tmp_path / "second.csv"
+    second.write_text(
+        header + "Shared,2,Vale,Niko\nOnly B,2,Vale,Niko\n", encoding="utf-8"
+    )
+    register_synthetic(monkeypatch, first, source_id="synthetic:first")
+    register_synthetic(monkeypatch, second, source_id="synthetic:second")
+    dataset = load_csvs([first, second], media=["animated", "live"])
+    monkeypatch.setattr(home, "_load_dataset", lambda _: dataset)
+    first_id = dataset.trope_ids["synthetic:first", "Shared"]
+    second_id = dataset.trope_ids["synthetic:second", "Shared"]
+
+    app = AppTest.from_file(str(APP_PATH)).run()
+    app.button[0].click().run()
+    assert {"Shared [synthetic:first]", "Shared [synthetic:second]"} <= set(
+        app.selectbox(key="trope_a").options
+    )
+    app.selectbox(key="trope_a").set_value(first_id)
+    app.selectbox(key="trope_b").set_value(second_id).run()
+    assert association_metrics(app)["트로프 A 빈도"] == "1"
+    assert association_metrics(app)["트로프 B 빈도"] == "1"
+    assert association_metrics(app)["동시 등장 수"] == "0"
+    app.checkbox(key="comparison_open").check().run()
+    comparison = next(frame.value for frame in app.dataframe if "n(A,B)" in frame.value)
+    assert comparison["n(A)"].iloc[:2].tolist() == [1, 0]
+    assert comparison["n(B)"].iloc[:2].tolist() == [0, 1]
+    app.checkbox(key="comparison_open").uncheck().run()
+
+    app.selectbox(key="trope_b").set_value(trope_id(app, "Only A")).run()
+    app.selectbox(key="expansion_candidate").set_value(trope_id(app, "Extra")).run()
+    next(button for button in app.button if button.label == "후보 추가").click().run()
+    app.checkbox(key="evidence_open").check().run()
+    assert association_metrics(app)["동시 등장 수"] == "1"
+    assert "근거 캐릭터 전체 일치 1명" in [caption.value for caption in app.caption]
+    assert any("Mira" in str(frame.value) for frame in app.dataframe)
+    app.button[0].click().run()
+    assert app.selectbox(key="trope_a").value == first_id
+    assert app.multiselect(key="evidence_extra").value == [trope_id(app, "Extra")]
+
+    app.button(key="discovery_run").click().run()
+    graph = app.selectbox(key="discovery_graph_pair")
+    second_pair = next(
+        index
+        for index, name in enumerate(graph.options)
+        if "Shared [synthetic:second]" in name
+    )
+    graph.set_value(second_pair).run()
+    app.button(key="discovery_graph_pair_apply").click().run()
+    assert second_id in (
+        app.selectbox(key="trope_a").value,
+        app.selectbox(key="trope_b").value,
+    )
+    assert association_metrics(app)["동시 등장 수"] == "1"
+    app.selectbox(key="trope_a").set_value(first_id)
+    app.selectbox(key="trope_b").set_value(second_id).run()
+    dataset = load_csvs([first], media=["animated"])
+    app.button[0].click().run()
+    assert app.selectbox(key="trope_a").value == first_id
+    assert app.selectbox(key="trope_b").value is None
+    assert any("사라진 트로프 선택" in notice.value for notice in app.info)
     assert not app.exception

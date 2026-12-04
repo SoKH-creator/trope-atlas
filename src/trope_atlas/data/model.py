@@ -177,6 +177,20 @@ class Dataset:
     def trope_label(self, key: str) -> str:
         return self._trope_names.get(key, key)
 
+    def stable_trope_id(self, key: str) -> str:
+        if key in self.trope_id_to_characters:
+            return key
+        name = self.resolve_trope_key(key)
+        character = self.characters[next(iter(self.trope_to_characters[name]))]
+        return self.trope_ids[character.source_id, name]
+
+    def trope_display_label(self, key: str) -> str:
+        label = self.trope_label(key)
+        if label not in self._ambiguous_tropes:
+            return label
+        character = self.characters[next(iter(self.trope_id_to_characters[key]))]
+        return f"{label} [{character.source_id}]"
+
     def analysis_trope_keys(self, char_id: str) -> frozenset[str]:
         tropes = self.character_to_tropes.get(char_id, frozenset())
         if not self._ambiguous_tropes:

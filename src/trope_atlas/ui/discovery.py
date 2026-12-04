@@ -37,12 +37,12 @@ def _clear_result() -> None:
         st.session_state.pop(key, None)
 
 
-def _apply_pair(pairs: tuple[FrequentPair, ...], key: str) -> None:
+def _apply_pair(dataset: Dataset, pairs: tuple[FrequentPair, ...], key: str) -> None:
     index = st.session_state.get(key)
     if index is not None:
         pair = pairs[index]
-        st.session_state["trope_a"] = pair.trope_a
-        st.session_state["trope_b"] = pair.trope_b
+        st.session_state["trope_a"] = dataset.stable_trope_id(pair.trope_a)
+        st.session_state["trope_b"] = dataset.stable_trope_id(pair.trope_b)
         reset_evidence()
 
 
@@ -106,8 +106,8 @@ def render_discovery(
     st.dataframe(
         [
             {
-                "트로프 A": pair.trope_a,
-                "트로프 B": pair.trope_b,
+                "트로프 A": dataset.trope_display_label(pair.trope_a),
+                "트로프 B": dataset.trope_display_label(pair.trope_b),
                 "Count": pair.cooccurrence_count,
                 "Support": pair.support,
                 "Lift": pair.lift,
@@ -120,7 +120,7 @@ def render_discovery(
             "Lift": st.column_config.NumberColumn(format="%.3f"),
         },
     )
-    _render_pair_picker(result.pairs, "연관성을 분석할 조합", _PAIR)
+    _render_pair_picker(dataset, result.pairs, "연관성을 분석할 조합", _PAIR)
 
     st.subheader("트로프 관계 그래프")
     maximum = min(MAX_RELATION_LIMIT, len(result.pairs))
@@ -143,22 +143,24 @@ def render_discovery(
         "선 중앙에서 Count, Support, Lift를 확인할 수 있습니다. "
         "Support는 분석 범위에서 두 트로프가 함께 등장한 캐릭터의 비율입니다."
     )
-    graph, shown = build_network(result, graph_limit)
+    graph, shown = build_network(result, graph_limit, key=dataset.stable_trope_id)
     st.plotly_chart(
-        network_figure(graph, metric),
+        network_figure(graph, metric, label=dataset.trope_display_label),
         key="discovery_graph",
         config={"scrollZoom": True, "displaylogo": False},
     )
-    _render_pair_picker(shown, "그래프에서 분석할 관계", _GRAPH_PAIR)
+    _render_pair_picker(dataset, shown, "그래프에서 분석할 관계", _GRAPH_PAIR)
 
 
-def _render_pair_picker(pairs: tuple[FrequentPair, ...], label: str, key: str) -> None:
+def _render_pair_picker(
+    dataset: Dataset, pairs: tuple[FrequentPair, ...], label: str, key: str
+) -> None:
     selection = st.selectbox(
         label,
         range(len(pairs)),
         index=None,
         format_func=lambda index: (
-            f"{index + 1}. {pairs[index].trope_a} + {pairs[index].trope_b}"
+            f"{index + 1}. {dataset.trope_display_label(pairs[index].trope_a)} + {dataset.trope_display_label(pairs[index].trope_b)}"
         ),
         key=key,
     )
@@ -167,5 +169,5 @@ def _render_pair_picker(pairs: tuple[FrequentPair, ...], label: str, key: str) -
         key=f"{key}_apply",
         disabled=selection is None,
         on_click=_apply_pair,
-        args=(pairs, key),
+        args=(dataset, pairs, key),
     )

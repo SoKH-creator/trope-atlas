@@ -2,6 +2,7 @@
 
 from .identity import ID_VERSION, stable_id
 from .loading import DataLoadError, load_aloha_zip, load_csv, load_csvs
+from .metadata import MetadataRepository, NameMatch, NamePage, review_subject
 from .model import (
     AmbiguousLegacyIDError,
     AmbiguousWorkError,
@@ -23,6 +24,9 @@ __all__ = [
     "Dataset",
     "LoadReport",
     "Medium",
+    "MetadataRepository",
+    "NameMatch",
+    "NamePage",
     "SourceReport",
     "WorkKey",
     "ID_VERSION",
@@ -31,5 +35,6 @@ __all__ = [
     "SQLiteStore",
     "load_csvs",
     "resolve_data_dir",
+    "review_subject",
     "stable_id",
 ]
