@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from html import escape
 from math import log1p
 from typing import Literal
@@ -20,13 +20,16 @@ _LIFT_STYLES = {
 
 
 def build_network(
-    result: FrequentPairsResult, limit: int = DEFAULT_RELATION_LIMIT
+    result: FrequentPairsResult,
+    limit: int = DEFAULT_RELATION_LIMIT,
+    *,
+    key: Callable[[str], str] = str,
 ) -> tuple[nx.Graph, tuple[FrequentPair, ...]]:
     """Build the graph and return its relationships in their original rank order."""
     graph = nx.Graph()
     shown = []
     for pair in result.pairs[: max(0, min(limit, MAX_RELATION_LIMIT))]:
-        a, b = pair.trope_a, pair.trope_b
+        a, b = key(pair.trope_a), key(pair.trope_b)
         if a == b or graph.has_edge(a, b):
             continue
         graph.add_node(a, frequency=pair.count_a)
@@ -49,7 +52,9 @@ def _scale(values: Iterable[float], lower: float, upper: float) -> list[float]:
     ]
 
 
-def network_figure(graph: nx.Graph, metric: EdgeMetric = "Count") -> go.Figure:
+def network_figure(
+    graph: nx.Graph, metric: EdgeMetric = "Count", *, label: Callable[[str], str] = str
+) -> go.Figure:
     positions = nx.spring_layout(graph, seed=7, weight=None, iterations=75)
     edges = list(graph.edges(data="pair"))
     widths = _scale(
@@ -80,7 +85,7 @@ def network_figure(graph: nx.Graph, metric: EdgeMetric = "Count") -> go.Figure:
         hover_x.append((ax + bx) / 2)
         hover_y.append((ay + by) / 2)
         hover_text.append(
-            f"{escape(pair.trope_a)} + {escape(pair.trope_b)}<br>"
+            f"{escape(label(a))} + {escape(label(b))}<br>"
             f"Count {pair.cooccurrence_count:,}<br>"
             f"Support {pair.support:.2%}<br>Lift {pair.lift:.6g}"
         )
@@ -96,13 +101,13 @@ def network_figure(graph: nx.Graph, metric: EdgeMetric = "Count") -> go.Figure:
                 showlegend=False,
             )
         )
-        for label, color in _LIFT_STYLES.values():
+        for legend_label, color in _LIFT_STYLES.values():
             traces.append(
                 go.Scatter(
                     x=[None],
                     y=[None],
                     mode="lines",
-                    name=label,
+                    name=legend_label,
                     line=dict(color=color, width=3),
                     hoverinfo="skip",
                 )
@@ -114,7 +119,7 @@ def network_figure(graph: nx.Graph, metric: EdgeMetric = "Count") -> go.Figure:
                 y=[positions[node][1] for node in graph],
                 mode="markers",
                 name="트로프",
-                text=[escape(node) for node in graph],
+                text=[escape(label(node)) for node in graph],
                 customdata=frequencies,
                 marker=dict(
                     size=_scale(frequencies, 12, 36),

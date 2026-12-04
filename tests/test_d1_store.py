@@ -58,7 +58,7 @@ def test_round_trip_provenance_and_idempotence(tmp_path, monkeypatch):
     assert actual.report.duplicate_rows == 1
 
     with store._transaction() as (db, _):
-        assert db.execute("PRAGMA user_version").fetchone() == (1,)
+        assert db.execute("PRAGMA user_version").fetchone() == (2,)
         assert db.execute("PRAGMA foreign_keys").fetchone() == (1,)
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         assert db.execute(

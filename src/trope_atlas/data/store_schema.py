@@ -1,4 +1,6 @@
-SCHEMA_VERSION = 1
+from .metadata_schema import MIGRATION
+
+SCHEMA_VERSION = 2
 
 # Statements execute individually inside the caller's explicit transaction.
 MIGRATIONS = {
@@ -123,5 +125,6 @@ MIGRATIONS = {
         "CREATE INDEX trope_character ON character_trope(trope_id, character_id)",
         "CREATE INDEX evidence_file ON mapping_evidence(source_file_id)",
         "CREATE INDEX ingest_file_source ON ingest_file(source_file_id)",
-    )
+    ),
+    2: MIGRATION,
 }

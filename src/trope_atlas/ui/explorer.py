@@ -1,7 +1,10 @@
+from collections.abc import Collection
+
 import streamlit as st
 
 from trope_atlas.analysis import AnalysisFilters, ExpansionSort, analyze_expansion
-from trope_atlas.data import Character, Dataset
+from trope_atlas.data import Character, DataLoadError, Dataset
+from trope_atlas.data.metadata import MetadataRepository
 from trope_atlas.data.search import (
     PAGE_SIZE,
     get_character_detail,
@@ -9,6 +12,7 @@ from trope_atlas.data.search import (
     get_group_detail,
     search_characters,
     search_groups,
+    search_tropes,
 )
 
 _KIND = "explorer_kind"
@@ -41,8 +45,9 @@ def reset_explorer() -> None:
     _clear(_KIND, _QUERY, _RESULT_PAGE, _SELECTION, _DETAIL_PAGE)
 
 
-def reset_evidence() -> None:
-    reset_expansion()
+def reset_evidence(*, keep_expansion: bool = False) -> None:
+    if not keep_expansion:
+        reset_expansion()
     _clear(
         _EVIDENCE_OPEN,
         _EVIDENCE_CONTEXT,
@@ -54,6 +59,15 @@ def reset_evidence() -> None:
 
 def reset_expansion() -> None:
     _clear(_EVIDENCE_EXTRA, _EXPANSION_SORT, _EXPANSION_CANDIDATE)
+
+
+def retain_expansion_selection(valid: Collection[str]) -> bool:
+    previous = st.session_state.get(_EVIDENCE_EXTRA, [])
+    retained = [key for key in previous if key in valid]
+    if retained != previous:
+        st.session_state[_EVIDENCE_EXTRA] = retained
+        return True
+    return False
 
 
 def _offset(key: str) -> int:
@@ -121,6 +135,7 @@ def render_expansion(
     additional = st.multiselect(
         "조합에 추가할 트로프",
         [trope for trope in tropes if trope not in pair],
+        format_func=dataset.trope_display_label,
         key=_EVIDENCE_EXTRA,
         disabled=len(tropes) == len(pair),
     )
@@ -138,7 +153,7 @@ def render_expansion(
         min_cooccurrence=filters.min_cooccurrence,
         sort_by=sort_by,
     )
-    st.text("현재 조합  " + " + ".join(selected))
+    st.text("현재 조합  " + " + ".join(map(dataset.trope_display_label, selected)))
     st.caption(f"확장 조합 일치 캐릭터 {result.matching_count:,}명")
     if not result.candidates:
         st.info("현재 조합과 필터에 해당하는 추가 후보가 없습니다.")
@@ -149,7 +164,7 @@ def render_expansion(
     st.dataframe(
         [
             {
-                "트로프": candidate.trope,
+                "트로프": dataset.trope_display_label(candidate.trope),
                 "Count": candidate.count,
                 "Support": candidate.support,
                 "Confidence": candidate.confidence,
@@ -166,7 +181,8 @@ def render_expansion(
     )
     candidate = st.selectbox(
         "추가할 후보",
-        [item.trope for item in top],
+        [dataset.stable_trope_id(item.trope) for item in top],
+        format_func=dataset.trope_display_label,
         index=None,
         key=_EXPANSION_CANDIDATE,
     )
@@ -240,7 +256,9 @@ def render_evidence(
         )
 
 
-def render_explorer(dataset: Dataset) -> None:
+def render_explorer(
+    dataset: Dataset, metadata: MetadataRepository | None = None
+) -> None:
     st.header("Explorer")
     if not dataset.characters:
         st.info("검색할 데이터가 없습니다.")
@@ -266,6 +284,10 @@ def render_explorer(dataset: Dataset) -> None:
 
     offset = _offset(_RESULT_PAGE)
     kind = "work" if label == "작품" else "trope"
+    if metadata is not None:
+        kind = "character" if label == "캐릭터" else kind
+        _render_store_results(dataset, metadata, kind, query, offset)
+        return
     if label == "캐릭터":
         characters = search_characters(dataset, query, offset=offset)
         total = characters.total
@@ -274,6 +296,14 @@ def render_explorer(dataset: Dataset) -> None:
             character.char_id: _character_label(character)
             for character in characters.items
         }
+    elif kind == "trope":
+        tropes = search_tropes(dataset, query, offset=offset)
+        total = tropes.total
+        rows = [
+            {label: group.name, "캐릭터 수": group.character_count}
+            for _, group in tropes.items
+        ]
+        choices = {trope_id: group.name for trope_id, group in tropes.items}
     else:
         groups = search_groups(dataset, kind, query, offset=offset)
         total = groups.total
@@ -316,3 +346,64 @@ def render_explorer(dataset: Dataset) -> None:
     _page_input("상세 목록 페이지", related.total, _DETAIL_PAGE)
     if related_rows:
         st.dataframe(related_rows, hide_index=True)
+
+
+def _render_store_results(
+    dataset: Dataset, metadata: MetadataRepository, kind: str, query: str, offset: int
+) -> None:
+    from trope_atlas.ui.resources import SEARCH_COLUMNS, SEARCH_EMPTY, SEARCH_PAGE
+
+    try:
+        results = metadata.search_page(kind, query, offset=offset, limit=PAGE_SIZE)
+    except DataLoadError as error:
+        st.error(str(error))
+        return
+    _page_input(SEARCH_PAGE, results.total, _RESULT_PAGE, _SELECTION, _DETAIL_PAGE)
+    if not results.items:
+        st.info(SEARCH_EMPTY)
+        return
+    page = results.items
+    st.dataframe(
+        [
+            dict(
+                zip(
+                    SEARCH_COLUMNS,
+                    (item.original, item.matched_label, item.source_id, item.entity_id),
+                    strict=True,
+                )
+            )
+            for item in page
+        ],
+        hide_index=True,
+    )
+    choices = {item.entity_id: f"{item.original} [{item.entity_id}]" for item in page}
+    selected = st.selectbox(
+        "상세 보기",
+        choices,
+        index=None,
+        format_func=choices.__getitem__,
+        key=_SELECTION,
+        on_change=_clear,
+        args=(_DETAIL_PAGE,),
+    )
+    if selected is None:
+        return
+    if kind == "character":
+        _render_character_detail(dataset, selected, _DETAIL_PAGE, "상세 목록 페이지")
+        return
+    if kind == "work":
+        key = next(
+            (key for key in dataset.work_titles if key.work_id == selected), None
+        )
+        ids = dataset.work_key_to_characters.get(key, ())
+    else:
+        ids = dataset.trope_id_to_characters.get(selected, ())
+    _page_input("상세 목록 페이지", len(ids), _DETAIL_PAGE)
+    start = _offset(_DETAIL_PAGE)
+    st.dataframe(
+        [
+            _character_row(dataset.characters[key])
+            for key in sorted(ids)[start : start + PAGE_SIZE]
+        ],
+        hide_index=True,
+    )

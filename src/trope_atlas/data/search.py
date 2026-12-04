@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .model import Character, Dataset
+from .text import search_key
 
 PAGE_SIZE = 100
 type GroupKind = Literal["work", "trope"]
@@ -106,6 +107,19 @@ def search_groups(
         offset,
         limit,
     )
+
+
+def search_tropes(
+    dataset: Dataset, query: str, *, offset: int = 0, limit: int = PAGE_SIZE
+) -> Page[tuple[str, GroupHit]]:
+    """Find original trope names with an independent match for each source ID."""
+    needle = search_key(query)
+    matches = [
+        (trope_id, GroupHit(dataset.trope_display_label(trope_id), len(ids)))
+        for trope_id, ids in sorted(dataset.trope_id_to_characters.items())
+        if needle and needle in search_key(dataset.trope_label(trope_id))
+    ]
+    return _window(matches, offset, limit)
 
 
 def get_character_detail(

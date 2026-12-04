@@ -29,7 +29,9 @@ from trope_atlas.ui.explorer import (
     reset_evidence,
     reset_expansion,
     reset_explorer,
+    retain_expansion_selection,
 )
+from trope_atlas.ui.resources import TROPE_A, TROPE_B, TROPE_SELECTION_REMOVED
 
 _ROOT = REPO_ROOT
 _DATASET = "d1_synthetic_dataset"
@@ -74,14 +76,15 @@ def render_home() -> None:
         st.session_state.pop(_SUMMARY, None)
         st.session_state.pop("_d1_session_receipt", None)
         st.session_state.pop("data_load_error", None)
-        st.session_state.pop("trope_a", None)
-        st.session_state.pop("trope_b", None)
+        if source_changed or not allowed:
+            st.session_state.pop("trope_a", None)
+            st.session_state.pop("trope_b", None)
         reset_analysis_filters(keep_works=not source_changed)
         if source_changed:
             for group in WORK_GROUPS:
                 st.session_state.pop(group, None)
         reset_discovery()
-        reset_evidence()
+        reset_evidence(keep_expansion=not source_changed and allowed)
         reset_explorer()
         st.session_state["data_source"] = source
     if not allowed:
@@ -135,7 +138,9 @@ def render_home() -> None:
         retain_work_selection(group, valid_works, persist=True)
     _render_association(dataset, filters, scope)
     render_discovery(dataset, filters, scope)
-    render_explorer(dataset)
+    render_explorer(
+        dataset, SQLiteStore().metadata if source == _STORE_SOURCE else None
+    )
 
 
 def _render_dashboard(summary: DatasetSummary) -> None:
@@ -174,21 +179,42 @@ def _render_association(
     st.header("트로프 연관성")
     count = len(dataset.characters) if scope is None else len(scope)
     st.caption(f"현재 분석 범위 캐릭터 수 {count:,}명")
+    valid = dataset.trope_id_to_characters
+    removed = False
+    for key in ("trope_a", "trope_b"):
+        if (
+            previous := st.session_state.get(key)
+        ) is not None and previous not in valid:
+            st.session_state.pop(key, None)
+            removed = True
+    removed = retain_expansion_selection(valid) or removed
+    if removed:
+        st.info(TROPE_SELECTION_REMOVED)
     if not dataset.characters:
         st.info("분석할 캐릭터가 없습니다.")
         return
     if count == 0:
         st.info("현재 분석 범위에 해당하는 캐릭터가 없습니다.")
-    tropes = sorted(dataset.trope_to_characters)
+    tropes = sorted(valid, key=lambda key: (dataset.trope_display_label(key), key))
     if len(tropes) < 2:
         st.info("분석하려면 서로 다른 트로프가 두 개 이상 필요합니다.")
         return
 
     trope_a = st.selectbox(
-        "트로프 A", tropes, index=None, key="trope_a", on_change=reset_expansion
+        TROPE_A,
+        tropes,
+        index=None,
+        key="trope_a",
+        on_change=reset_expansion,
+        format_func=dataset.trope_display_label,
     )
     trope_b = st.selectbox(
-        "트로프 B", tropes, index=None, key="trope_b", on_change=reset_expansion
+        TROPE_B,
+        tropes,
+        index=None,
+        key="trope_b",
+        on_change=reset_expansion,
+        format_func=dataset.trope_display_label,
     )
     if trope_a is None or trope_b is None:
         reset_evidence()

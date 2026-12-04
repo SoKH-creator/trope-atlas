@@ -129,3 +129,13 @@ qualifies = filters.meets_minimum(result.cooccurrence_count)
   `None`은 전체 범위, 빈 `frozenset`은 캐릭터가 없는 범위입니다.
 - Streamlit 화면은 `trope_atlas.ui.analysis_filters.render_analysis_filters(dataset)`를
   한 번 호출해 공통 필터를 사용하고, 데이터 교체 시 `reset_analysis_filters()`를 호출합니다.
+
+
+### SQLite 현지화와 외부 연결 검수
+
+기존 승인 SQLite 저장소는 읽거나 수입할 때 v1의 원본 권한과 seal을 확인한 뒤 v2로 자동 이관합니다. 이관에는 저장소 쓰기 권한이 필요합니다.
+
+- `SQLiteStore.metadata`에서 `propose_label`, `propose_metadata`, `propose_identifier`로 초기 기록을 작성합니다. 메타데이터와 각 근거 출처에 별도 애플리케이션 권한 등록이 필요합니다.
+- `review_subject`로 대상과 주장에 연결된 근거를 만들고 `review`에 근거 ID와 검수자를 전달합니다. 공식 표시명에는 해당 판본의 공식 명칭 근거가 필요합니다. 외부 ID와 작품 연도에는 동일 판본의 직접 근거가 필요합니다.
+- `search_page`는 원문과 검수된 이름을 검색해 안정 ID, 일치 명칭과 출처를 반환합니다. `verified_start_year`와 `verified_identifiers`는 충돌과 권한 상태를 검사합니다. `digests`는 현재 메타데이터와 메타데이터 권한의 SHA-256을 순서대로 반환합니다.
+- `SourceAdapter`는 합성 fixture로 검증한 typed observation 계약입니다. 정확 일치, 정규화 후보와 충돌을 구분합니다. Gala 정의 연결은 참조 후보로 유지합니다.

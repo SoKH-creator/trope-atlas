@@ -2,10 +2,9 @@ import hmac
 import json
 import re
 import sqlite3
-import unicodedata
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -21,6 +20,8 @@ from .loading import (
     _DatasetBuilder,
     _parse_csv,
 )
+from .metadata import MetadataRepository, reconcile_metadata
+from .metadata_schema import METADATA_TABLES
 from .model import Character, Dataset, Medium, SourceReport
 from .paths import resolve_data_dir
 from .permissions import (
@@ -33,6 +34,7 @@ from .permissions import (
 )
 from .permissions import SCHEMA_VERSION as CSV_SCHEMA_VERSION
 from .store_schema import MIGRATIONS, SCHEMA_VERSION
+from .text import search_key
 
 TRANSFORM_VERSION = f"csv-v1/id-v{ID_VERSION}"
 NORMALIZER_VERSION = "nfkc-casefold-space-v1"
@@ -49,6 +51,7 @@ _ACTIVE_FILES = """
     JOIN source_file f ON f.source_file_id = i.source_file_id AND f.source_id = a.source_id
     ORDER BY a.source_id, f.relative_path, f.source_file_id
 """
+_SCHEMA_SQL = "SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name"
 _SEALED_QUERIES = (
     "SELECT * FROM active_snapshot ORDER BY source_id",
     "SELECT r.* FROM ingest_run r JOIN active_snapshot a USING (ingest_id) ORDER BY r.source_id",
@@ -73,23 +76,35 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
-def _search_key(value: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
-
-
 def _blocked() -> DataLoadError:
     return DataLoadError(
         "SOURCE_PERMISSION_BLOCKED: use an approved Trope Atlas store."
     )
 
 
-def _digest(db: sqlite3.Connection, key: bytes) -> str:
-    digest = hmac.new(key, b"Trope Atlas store v1\n", "sha256")
-    for query in _SEALED_QUERIES:
+def _digest(
+    db: sqlite3.Connection, key: bytes, *, version: int = SCHEMA_VERSION
+) -> str:
+    digest = hmac.new(key, f"Trope Atlas store v{version}\n".encode(), "sha256")
+    queries = _SEALED_QUERIES
+    if version >= 2:
+        queries += (
+            _SCHEMA_SQL,
+            "SELECT s.* FROM source_record s JOIN metadata_source USING(source_id) ORDER BY source_id",
+            *(
+                f"SELECT * FROM {table} ORDER BY 1,2{',3' if table == 'review_evidence' else ''}"
+                for table in METADATA_TABLES
+            ),
+        )
+    for query in queries:
         digest.update(b"\n")
         for row in db.execute(query):
             digest.update(_json(row).encode("utf-8") + b"\n")
     return digest.hexdigest()
+
+
+class _MigrationRequired(Exception):
+    pass
 
 
 class SQLiteStore:
@@ -121,10 +136,10 @@ class SQLiteStore:
 
     @contextmanager
     def _transaction(
-        self, *, write: bool = False
+        self, *, write: bool = False, create: bool = True
     ) -> Iterator[tuple[sqlite3.Connection, bytes]]:
-        key = self._key(create=write)
-        mode = "rwc" if write else "ro"
+        key = self._key(create=write and create)
+        mode = ("rwc" if create else "rw") if write else "ro"
         try:
             with closing(
                 sqlite3.connect(f"{self.path.as_uri()}?mode={mode}", uri=True)
@@ -136,6 +151,7 @@ class SQLiteStore:
                     version = db.execute("PRAGMA user_version").fetchone()[0]
                     if (
                         write
+                        and create
                         and version == 0
                         and not db.execute(
                             "SELECT 1 FROM sqlite_schema LIMIT 1"
@@ -144,8 +160,27 @@ class SQLiteStore:
                         for statement in MIGRATIONS[1]:
                             db.execute(statement)
                         db.execute("PRAGMA user_version = 1")
-                        self._seal(db, key)
+                        self._seal(db, key, version=1)
                         version = 1
+                    if version == 1 and write:
+                        # Authenticate the original snapshot before signing any v2 state.
+                        with closing(sqlite3.connect(":memory:")) as expected:
+                            for statement in MIGRATIONS[1]:
+                                expected.execute(statement)
+                            if (
+                                db.execute(_SCHEMA_SQL).fetchall()
+                                != expected.execute(_SCHEMA_SQL).fetchall()
+                            ):
+                                raise _blocked()
+                        self._validate_active(db, key, version=1)
+                        for statement in MIGRATIONS[2]:
+                            db.execute(statement)
+                        db.execute("PRAGMA user_version = 2")
+                        self._seal(db, key)
+                        version = 2
+                    if version == 1 and not write:
+                        self._validate_active(db, key, version=1)
+                        raise _MigrationRequired
                     if version != SCHEMA_VERSION:
                         raise DataLoadError(
                             "SOURCE_SCHEMA_UNSUPPORTED: use a supported Trope Atlas store."
@@ -161,19 +196,33 @@ class SQLiteStore:
             raise DataLoadError(f"{code}: SQLite operation failed.") from error
 
     @staticmethod
-    def _seal(db: sqlite3.Connection, key: bytes) -> None:
+    def _seal(
+        db: sqlite3.Connection, key: bytes, *, version: int = SCHEMA_VERSION
+    ) -> None:
         db.execute(
-            "INSERT OR REPLACE INTO store_seal VALUES (1, ?)", (_digest(db, key),)
+            "INSERT OR REPLACE INTO store_seal VALUES (1, ?)",
+            (_digest(db, key, version=version),),
         )
 
     @staticmethod
     def _validate_active(
-        db: sqlite3.Connection, key: bytes
+        db: sqlite3.Connection,
+        key: bytes,
+        *,
+        version: int = SCHEMA_VERSION,
+        replacing: frozenset[str] = frozenset(),
     ) -> tuple[list[tuple], tuple[Grant, ...]]:
+        seal = db.execute("SELECT digest FROM store_seal WHERE id = 1").fetchone()
+        if not seal or not hmac.compare_digest(
+            seal[0], _digest(db, key, version=version)
+        ):
+            raise _blocked()
         records = db.execute(_ACTIVE_FILES).fetchall()
         registry = tuple(_registered_paths())
         grants = []
         for source, name, digest, schema, revision, *_, manifest, _file_id in records:
+            if source in replacing:
+                continue
             for path in registry:
                 if path.name != name:
                     continue
@@ -197,14 +246,44 @@ class SQLiteStore:
             != db.execute("SELECT count(*) FROM active_snapshot").fetchone()[0]
         ):
             raise _blocked()
-        seal = db.execute("SELECT digest FROM store_seal WHERE id = 1").fetchone()
-        if not seal or not hmac.compare_digest(seal[0], _digest(db, key)):
-            raise _blocked()
         return records, tuple(grants)
+
+    @contextmanager
+    def _read_transaction(self) -> Iterator[tuple[sqlite3.Connection, bytes]]:
+        # Enter the transaction before yielding so a caller error cannot trigger a retry.
+        with ExitStack() as stack:
+            try:
+                transaction = stack.enter_context(self._transaction())
+            except _MigrationRequired:
+                with self._transaction(write=True, create=False):
+                    pass
+                transaction = stack.enter_context(self._transaction())
+            yield transaction
+
+    @property
+    def metadata(self) -> MetadataRepository:
+        return MetadataRepository(self)
+
+    @contextmanager
+    def _metadata_transaction(
+        self, *, write: bool = False
+    ) -> Iterator[sqlite3.Connection]:
+        transaction = (
+            self._transaction(write=True, create=False)
+            if write
+            else self._read_transaction()
+        )
+        with transaction as (db, key):
+            records, _ = self._validate_active(db, key)
+            if not records:
+                raise _blocked()
+            yield db
+            if write:
+                self._seal(db, key)
 
     def load(self) -> Dataset:
         """Read active, currently authorized data in a single consistent transaction."""
-        with self._transaction() as (db, key):
+        with self._read_transaction() as (db, key):
             records, grants = self._validate_active(db, key)
             if not records:
                 raise _blocked()
@@ -250,27 +329,29 @@ class SQLiteStore:
         }
         # Establish the schema independently so a failed first ingest can still be recorded.
         with self._transaction(write=True) as (db, key):
-            self._validate_active(db, key)
+            self._validate_active(db, key, replacing=frozenset(batches))
         try:
             for batch in batches.values():
                 batch.read(max_csv_bytes)
             with self._transaction(write=True) as (db, key):
-                self._validate_active(db, key)
+                self._validate_active(db, key, replacing=frozenset(batches))
+                db.execute("PRAGMA defer_foreign_keys = ON")
                 for batch in batches.values():
                     require_current(tuple(grant for grant, _ in batch.inputs))
                     batch.write(db)
+                reconcile_metadata(db)
                 self._seal(db, key)
         except DataLoadError as error:
             if not str(error).startswith("SOURCE_PERMISSION_BLOCKED"):
                 with self._transaction(write=True) as (db, key):
-                    self._validate_active(db, key)
+                    self._validate_active(db, key, replacing=frozenset(batches))
                     for batch in batches.values():
                         batch.record_failure(db, error)
             raise
         return tuple(batch.ingest_id for batch in batches.values())
 
     def fingerprint(self) -> str:
-        with self._transaction() as (db, key):
+        with self._read_transaction() as (db, key):
             records, _ = self._validate_active(db, key)
             if not records:
                 raise _blocked()
@@ -439,7 +520,7 @@ class _Batch:
                         work_id,
                         self.source_id,
                         character.work,
-                        _search_key(character.work),
+                        search_key(character.work),
                         character.medium,
                         previous["work"].get(work_id, self.ingest_id),
                     ),
@@ -455,7 +536,7 @@ class _Batch:
                     character.char_id,
                     revision,
                     character.char_name,
-                    _search_key(character.char_name),
+                    search_key(character.char_name),
                     work_id,
                     character.medium,
                     previous["character"].get(char_id, self.ingest_id),
@@ -470,7 +551,7 @@ class _Batch:
                             trope_id,
                             self.source_id,
                             name,
-                            _search_key(name),
+                            search_key(name),
                             revision,
                             previous["trope"].get(trope_id, self.ingest_id),
                         ),
