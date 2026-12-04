@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import streamlit as st
 
 from trope_atlas.analysis import (
@@ -8,12 +6,20 @@ from trope_atlas.analysis import (
     analyze_association,
     summarize_dataset,
 )
-from trope_atlas.data import DataLoadError, Dataset, load_aloha_zip, load_csv, load_csvs
+from trope_atlas.data import (
+    DataLoadError,
+    Dataset,
+    load_csv,
+    load_csvs,
+    resolve_data_dir,
+)
+from trope_atlas.data.paths import REPO_ROOT
 from trope_atlas.ui.analysis_filters import (
     render_analysis_filters,
     reset_analysis_filters,
+    retain_work_selection,
 )
-from trope_atlas.ui.comparison import render_comparison
+from trope_atlas.ui.comparison import WORK_GROUPS, render_comparison
 from trope_atlas.ui.discovery import render_discovery, reset_discovery
 from trope_atlas.ui.explorer import (
     render_evidence,
@@ -24,7 +30,11 @@ from trope_atlas.ui.explorer import (
     reset_explorer,
 )
 
-_ROOT = Path(__file__).resolve().parents[3]
+_ROOT = REPO_ROOT
+_DATASET = "d1_synthetic_dataset"
+_SUMMARY = "d1_synthetic_summary"
+_SYNTHETIC_SOURCES = ("합성 예제", "매체 비교 합성 예제")
+_BLOCKED = "SOURCE_PERMISSION_BLOCKED: 권한이 확인된 합성 예제를 선택하세요."
 
 
 def _load_dataset(source: str) -> Dataset:
@@ -36,58 +46,67 @@ def _load_dataset(source: str) -> Dataset:
             (examples / "demo_animated.csv", examples / "demo_live.csv"),
             media=("animated", "live"),
         )
-    raw = _ROOT / "data" / "raw"
-    archive = raw / "raw_data.zip"
-    if archive.exists():
-        return load_aloha_zip(archive)
-    csv_paths = [
-        path
-        for name in ("char_features_animated.csv", "char_features_live.csv")
-        if (path := raw / name).is_file()
-    ]
-    if csv_paths:
-        return load_csvs(csv_paths)
-    raise DataLoadError("data/raw/에서 ALOHA 파일을 찾을 수 없습니다.")
+    raise DataLoadError(_BLOCKED)
 
 
 def render_home() -> None:
     st.set_page_config(page_title="Trope Atlas")
     st.title("Trope Atlas")
     st.write("캐릭터와 트로프의 관계를 탐색하는 로컬 분석 도구입니다.")
-    source = st.radio("데이터 원본", ("합성 예제", "매체 비교 합성 예제", "로컬 ALOHA"))
-    if source == "로컬 ALOHA":
-        st.caption("data/raw/에 raw_data.zip 또는 ALOHA 캐릭터 CSV를 두세요.")
-    reload_requested = st.button("데이터 확인")
-    if reload_requested or st.session_state.get("data_source") != source:
-        st.session_state.pop("dataset", None)
-        st.session_state.pop("dataset_summary", None)
+    source = st.radio("데이터 원본", (*_SYNTHETIC_SOURCES, "로컬 ALOHA"))
+    try:
+        st.caption(f"데이터 루트 · {resolve_data_dir()}")
+    except (RuntimeError, ValueError):
+        st.warning("TROPE_ATLAS_DATA_DIR에 절대 로컬 경로를 지정하세요.")
+    allowed = source in _SYNTHETIC_SOURCES
+    if not allowed:
+        st.info(_BLOCKED)
+    reload_requested = st.button("데이터 확인", disabled=not allowed)
+    source_changed = st.session_state.get("data_source") != source
+    st.session_state.pop("dataset", None)
+    st.session_state.pop("dataset_summary", None)
+    if reload_requested or source_changed or not allowed:
+        st.session_state.pop(_DATASET, None)
+        st.session_state.pop(_SUMMARY, None)
         st.session_state.pop("data_load_error", None)
         st.session_state.pop("trope_a", None)
         st.session_state.pop("trope_b", None)
-        reset_analysis_filters()
+        reset_analysis_filters(keep_works=not source_changed)
+        if source_changed:
+            for group in WORK_GROUPS:
+                st.session_state.pop(group, None)
         reset_discovery()
         reset_evidence()
         reset_explorer()
         st.session_state["data_source"] = source
+    if not allowed:
+        return
     if reload_requested:
         try:
             dataset = _load_dataset(source)
         except (DataLoadError, OSError) as error:
             st.session_state["data_load_error"] = f"데이터 로딩 실패 — {error}"
         else:
-            st.session_state["dataset_summary"] = summarize_dataset(dataset)
-            st.session_state["dataset"] = dataset
+            st.session_state[_SUMMARY] = summarize_dataset(dataset)
+            st.session_state[_DATASET] = dataset
     if error_message := st.session_state.get("data_load_error"):
         st.error(error_message)
         return
-    dataset = st.session_state.get("dataset")
+    dataset = st.session_state.get(_DATASET)
     if dataset is None:
         st.info("데이터 원본을 고르고 데이터 확인을 누르세요.")
         return
 
-    _render_dashboard(st.session_state["dataset_summary"])
+    _render_dashboard(st.session_state[_SUMMARY])
     filters = render_analysis_filters(dataset)
     scope = filters.scope(dataset)
+    valid_works = (
+        dataset.work_titles
+        if scope is None
+        else {key for key, ids in dataset.work_key_to_characters.items() if scope & ids}
+    )
+    for group in WORK_GROUPS:
+        retain_work_selection(group, valid_works, persist=True)
     _render_association(dataset, filters, scope)
     render_discovery(dataset, filters, scope)
     render_explorer(dataset)

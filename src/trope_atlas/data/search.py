@@ -112,9 +112,11 @@ def get_character_detail(
     dataset: Dataset, char_id: str, *, offset: int = 0, limit: int = PAGE_SIZE
 ) -> CharacterDetail | None:
     """Look up a character by ID and page through its original trope names."""
-    character = dataset.characters.get(char_id)
-    if character is None:
+    try:
+        char_id = dataset.resolve_character_id(char_id)
+    except KeyError:
         return None
+    character = dataset.characters[char_id]
     tropes = sorted(dataset.character_to_tropes.get(char_id, ()), key=_name_key)
     return CharacterDetail(character, _window(tropes, offset, limit))
 
@@ -137,9 +139,10 @@ def get_evidence_characters(
     names = tuple(dict.fromkeys(tropes))
     if not names:
         raise ValueError("Choose at least one trope.")
-    for name in names:
-        if name not in dataset.trope_to_characters:
-            raise ValueError(f"Unknown trope: {name!r}")
+    try:
+        names = tuple(dataset.resolve_trope_key(name) for name in names)
+    except KeyError as error:
+        raise ValueError(f"Unknown trope: {error.args[0]!r}") from error
     if scope is not None:
         for char_id in scope:
             if char_id not in dataset.characters:
@@ -167,10 +170,14 @@ def get_group_detail(
     limit: int = PAGE_SIZE,
 ) -> GroupDetail | None:
     """Look up an original work or trope name and page through its characters."""
-    index = (
-        dataset.work_to_characters if kind == "work" else dataset.trope_to_characters
-    )
-    ids = index.get(name)
+    try:
+        ids = (
+            dataset.work_to_characters.get(name)
+            if kind == "work"
+            else dataset.trope_postings(name)
+        )
+    except KeyError:
+        return None
     if ids is None:
         return None
     return GroupDetail(name, _page_characters(dataset, ids, offset, limit))

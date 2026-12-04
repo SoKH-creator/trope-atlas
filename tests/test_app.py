@@ -1,9 +1,9 @@
 from pathlib import Path
-from zipfile import ZipFile
 
+import pytest
 from streamlit.testing.v1 import AppTest
+from synthetic_inputs import load_csvs, register_synthetic
 
-from trope_atlas.data import load_csvs
 from trope_atlas.ui import discovery, home
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -108,7 +108,9 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     assert "근거 캐릭터 전체 일치 1명" in {c.value for c in app.caption}
     assert len(calls) == 1
 
-    app.multiselect(key="analysis_works").set_value(["X"]).run()
+    app.multiselect(key="analysis_works").set_value(
+        [app.session_state["d1_synthetic_dataset"].resolve_work("X")]
+    ).run()
     assert not any(s.key == "discovery_pair" for s in app.selectbox)
     assert not app.get("plotly_chart")
     app.button(key="discovery_run").click().run()
@@ -201,6 +203,7 @@ def test_home_handles_empty_dataset(tmp_path, monkeypatch) -> None:
     example = tmp_path / "examples" / "characters.csv"
     example.parent.mkdir()
     example.write_text("feature,char_id,work,char_name\n", encoding="utf-8")
+    register_synthetic(monkeypatch, example)
     monkeypatch.setattr(home, "_ROOT", tmp_path)
     app = AppTest.from_file(str(APP_PATH)).run()
     app.button[0].click().run()
@@ -224,11 +227,16 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     app.button[0].click().run()
     app.selectbox(key="trope_a").set_value("A")
     app.selectbox(key="trope_b").set_value("B")
-    app.multiselect(key="analysis_works").set_value(["Shared", "Live Only"]).run()
+    animated_shared = dataset.resolve_work("Shared", medium="animated")
+    live_shared = dataset.resolve_work("Shared", medium="live")
+    live_only = dataset.resolve_work("Live Only")
+    app.multiselect(key="analysis_works").set_value(
+        [animated_shared, live_shared, live_only]
+    ).run()
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "3"
     app.radio(key="analysis_medium").set_value("animated").run()
     assert not app.exception
-    assert app.multiselect(key="analysis_works").value == ["Shared"]
+    assert app.multiselect(key="analysis_works").value == [animated_shared]
     assert dashboard_metrics(app)["전체 캐릭터 ID"] == "3"
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "1"
     assert association_metrics(app)["Support"] == "100.00%"
@@ -241,9 +249,10 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     assert set(app.dataframe[-1].value["ID"]) == {"1", "2", "3"}
 
     app.radio(key="analysis_medium").set_value("live").run()
-    assert app.multiselect(key="analysis_works").value == ["Shared"]
+    assert app.multiselect(key="analysis_works").value == []
+    assert association_metrics(app)["분석 범위 캐릭터 수"] == "2"
     assert association_metrics(app)["동시 등장 수"] == "0"
-    assert association_metrics(app)["Lift"] == "정의되지 않음"
+    assert association_metrics(app)["Lift"] == "0"
 
     next(
         button for button in app.button if button.label == "분석 필터 초기화"
@@ -255,52 +264,39 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     assert app.selectbox(key="trope_a").value == "A"
 
     app.radio(key="analysis_medium").set_value("live").run()
-    app.multiselect(key="analysis_works").set_value(["Live Only"]).run()
+    app.multiselect(key="analysis_works").set_value([live_only]).run()
     app.number_input(key="analysis_min_cooccurrence").set_value(3).run()
     monkeypatch.setattr(home, "_load_dataset", lambda source: load_csvs([animated]))
     app.button[0].click().run()
     assert not app.exception
     assert app.radio(key="analysis_medium").value is None
     assert app.multiselect(key="analysis_works").value == []
-    assert app.multiselect(key="analysis_works").options == ["Shared"]
+    assert app.multiselect(key="analysis_works").options == ["animated · Shared"]
     assert app.number_input(key="analysis_min_cooccurrence").value == 1
     assert app.selectbox(key="trope_a").value is None
     app.radio(key="analysis_medium").set_value("live").run()
     assert "현재 분석 범위에 해당하는 캐릭터가 없습니다." in [i.value for i in app.info]
 
 
-def test_home_checks_local_data(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(home, "_ROOT", tmp_path)
+def test_home_blocks_local_data_without_loading(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path))
     app = AppTest.from_file(str(APP_PATH)).run()
-    app.radio[0].set_value("로컬 ALOHA").run()
     app.button[0].click().run()
-    assert not app.exception
-    assert "찾을 수 없습니다" in app.error[0].value
-
-    raw = tmp_path / "data" / "raw"
-    raw.mkdir(parents=True)
-    header = "feature,char_id,work,char_name\n"
-    (raw / "char_features_animated.csv").write_text(
-        header + "A,1,W,N\n", encoding="utf-8"
+    monkeypatch.setattr(
+        home,
+        "_load_dataset",
+        lambda _source: pytest.fail("Blocked source reached the loader"),
     )
-    app.button[0].click().run()
+    app.radio[0].set_value("로컬 ALOHA").run()
+    assert app.button[0].disabled
     assert not app.exception
-    assert dashboard_metrics(app)["전체 캐릭터 ID"] == "1"
-    assert not app.selectbox
-    assert "두 개 이상" in app.info[0].value
+    assert not app.metric
+    assert any("SOURCE_PERMISSION_BLOCKED" in item.value for item in app.info)
 
-    with ZipFile(raw / "raw_data.zip", "w") as archive:
-        archive.writestr("char_features_animated.csv", header + "A,1,W,N\n")
-        archive.writestr("char_features_live.csv", header + "B,2,W,N\n")
-    app.button[0].click().run()
-    assert not app.exception
-    assert dashboard_metrics(app) == {
-        "전체 캐릭터 ID": "2",
-        "고유 작품": "1",
-        "고유 트로프": "2",
-        "고유 매핑": "2",
-    }
-    assert app.dataframe[0].value["매체"].tolist() == ["animated", "live"]
+
+def test_non_synthetic_entry_point_is_blocked() -> None:
+    with pytest.raises(home.DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        home._load_dataset("로컬 ALOHA")
 
 
 def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
@@ -312,6 +308,7 @@ def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
         "Hero [A]+,2,Arc II,Alex\n",
         encoding="utf-8",
     )
+    register_synthetic(monkeypatch, example)
     monkeypatch.setattr(home, "_ROOT", tmp_path)
     app = AppTest.from_file(str(APP_PATH)).run()
     assert not app.text_input
@@ -358,6 +355,7 @@ def test_explorer_paginates_results_and_details(tmp_path, monkeypatch) -> None:
         + "".join(f"Common,{i:03},Shared,Character {i:03}\n" for i in range(105)),
         encoding="utf-8",
     )
+    register_synthetic(monkeypatch, example)
     monkeypatch.setattr(home, "_ROOT", tmp_path)
     app = AppTest.from_file(str(APP_PATH)).run()
     app.button[0].click().run()
@@ -478,7 +476,7 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
     captions = {caption.value for caption in app.caption}
     assert {"확장 조합 일치 캐릭터 1명", "근거 캐릭터 전체 일치 1명"} <= captions
     app.checkbox(key="evidence_open").uncheck().run()
-    app.multiselect(key="analysis_works").set_value(["Two"]).run()
+    app.multiselect(key="analysis_works").set_value([dataset.resolve_work("Two")]).run()
     assert app.multiselect(key="evidence_extra").value == ["C"]
     assert "확장 조합 일치 캐릭터 0명" in {c.value for c in app.caption}
     app.multiselect(key="evidence_extra").set_value([]).run()

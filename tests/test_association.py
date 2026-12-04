@@ -1,9 +1,10 @@
 from pathlib import Path
 
 import pytest
+from synthetic_inputs import load_csv, load_csvs
 
 from trope_atlas.analysis import AssociationResult, analyze_association
-from trope_atlas.data import Dataset, load_csv, load_csvs
+from trope_atlas.data import Dataset
 
 HEADER = "feature,char_id,work,char_name\n"
 

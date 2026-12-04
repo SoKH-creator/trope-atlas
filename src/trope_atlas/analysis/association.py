@@ -31,16 +31,18 @@ def analyze_association(
     Equal or unknown tropes and unknown scope IDs raise ValueError.
     A metric with a zero denominator is None.
     """
-    if trope_a == trope_b:
+    try:
+        key_a = dataset.resolve_trope_key(trope_a)
+        key_b = dataset.resolve_trope_key(trope_b)
+    except KeyError as error:
+        raise ValueError(f"Unknown trope: {error.args[0]!r}") from error
+    if key_a == key_b:
         raise ValueError("Choose two distinct tropes.")
-    for trope in (trope_a, trope_b):
-        if trope not in dataset.trope_to_characters:
-            raise ValueError(f"Unknown trope: {trope!r}")
 
     if scope is None:
         character_count = len(dataset.characters)
-        count_a = len(dataset.trope_to_characters[trope_a])
-        count_b = len(dataset.trope_to_characters[trope_b])
+        count_a = len(dataset.trope_postings(key_a))
+        count_b = len(dataset.trope_postings(key_b))
     else:
         for char_id in scope:
             if char_id not in dataset.characters:

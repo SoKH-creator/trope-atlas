@@ -1,5 +1,6 @@
+from synthetic_inputs import load_csv, load_csvs
+
 from trope_atlas.analysis import MediumSummary, summarize_dataset
-from trope_atlas.data import load_csv, load_csvs
 
 HEADER = "feature,char_id,work,char_name\n"
 

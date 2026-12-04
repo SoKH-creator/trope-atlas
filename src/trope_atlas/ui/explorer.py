@@ -190,7 +190,12 @@ def render_evidence(
         )
         return
 
-    context = (frozenset(selected), filters.medium, frozenset(filters.works))
+    context = (
+        frozenset(selected),
+        filters.medium,
+        frozenset(filters.works),
+        filters.work_keys,
+    )
     if st.session_state.get(_EVIDENCE_CONTEXT) != context:
         _clear(_EVIDENCE_PAGE, _EVIDENCE_SELECTION, _EVIDENCE_DETAIL_PAGE)
         st.session_state[_EVIDENCE_CONTEXT] = context

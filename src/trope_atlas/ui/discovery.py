@@ -72,6 +72,7 @@ def render_discovery(
     context = (
         filters.medium,
         frozenset(filters.works),
+        frozenset(filters.work_keys or ()),
         filters.min_cooccurrence,
         support_percent,
         sort_by,
