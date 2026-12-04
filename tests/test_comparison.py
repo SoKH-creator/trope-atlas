@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
+from synthetic_inputs import load_csvs
 
 from trope_atlas.analysis.comparison import summarize_scope, work_scope
-from trope_atlas.data import load_csvs
 from trope_atlas.ui import home
 
 
@@ -64,7 +64,7 @@ def test_comparison_flow(dataset, monkeypatch):
     app.selectbox(key="trope_b").set_value("B").run()
     app.checkbox(key="comparison_open").check().run()
     app.multiselect(key="작품 집합 1").set_value(
-        [("animated", "W"), ("live", "W")]
+        [dataset.resolve_work("W", medium=medium) for medium in ("animated", "live")]
     ).run()
     app.number_input(key="analysis_min_cooccurrence").set_value(3).run()
     assert not app.exception

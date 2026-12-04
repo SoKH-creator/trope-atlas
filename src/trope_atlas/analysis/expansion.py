@@ -43,13 +43,13 @@ def analyze_expansion(
     filters = AnalysisFilters(min_cooccurrence=min_cooccurrence)
     if sort_by not in ("lift", "count", "confidence"):
         raise ValueError(f"Unknown expansion sort: {sort_by!r}")
-    selected = set(tropes)
+    try:
+        selected = {dataset.resolve_trope_key(trope) for trope in tropes}
+    except KeyError as error:
+        raise ValueError(f"Unknown trope: {error.args[0]!r}") from error
     names = tuple(sorted(selected))
     if not names:
         raise ValueError("Choose at least one trope.")
-    for name in names:
-        if name not in dataset.trope_to_characters:
-            raise ValueError(f"Unknown trope: {name!r}")
     if scope is not None:
         for char_id in scope:
             if char_id not in dataset.characters:
@@ -59,13 +59,13 @@ def analyze_expansion(
     matches = dataset.matching_characters(names, scope=scope)
     counts: Counter[str] = Counter()
     for char_id in matches:
-        counts.update(dataset.character_to_tropes[char_id] - selected)
+        counts.update(dataset.analysis_trope_keys(char_id) - selected)
 
     candidates = []
     for trope, count in counts.items():
         if not filters.meets_minimum(count):
             continue
-        postings = dataset.trope_to_characters[trope]
+        postings = dataset.trope_postings(trope)
         frequency = len(postings) if scope is None else len(postings & scope)
         candidates.append(
             ExpansionCandidate(

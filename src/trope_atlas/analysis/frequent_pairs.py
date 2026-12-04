@@ -101,17 +101,19 @@ def analyze_frequent_pairs(
             if char_id not in dataset.characters:
                 raise ValueError(f"Unknown character ID in scope: {char_id!r}")
     character_count = len(char_ids)
-    if not character_count or len(dataset.trope_to_characters) < 2:
+    if not character_count:
         return FrequentPairsResult(character_count, 0, ())
 
-    names = sorted(dataset.trope_to_characters)
+    names = sorted(
+        {name for char_id in char_ids for name in dataset.analysis_trope_keys(char_id)}
+    )
+    if len(names) < 2:
+        return FrequentPairsResult(character_count, 0, ())
     columns = {name: index for index, name in enumerate(names)}
     indices = []
     offsets = [0]
     for char_id in char_ids:
-        indices.extend(
-            columns[name] for name in dataset.character_to_tropes.get(char_id, ())
-        )
+        indices.extend(columns[name] for name in dataset.analysis_trope_keys(char_id))
         offsets.append(len(indices))
     matrix = csr_matrix(
         (np.ones(len(indices), dtype=np.int64), indices, offsets),

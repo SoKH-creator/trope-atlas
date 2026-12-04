@@ -1,11 +1,11 @@
 import pytest
+from synthetic_inputs import load_csv
 
 from trope_atlas.analysis.frequent_pairs import (
     FrequentPair,
     FrequentPairsResult,
     analyze_frequent_pairs,
 )
-from trope_atlas.data import load_csv
 from trope_atlas.visualization.network import build_network, network_figure
 
 
