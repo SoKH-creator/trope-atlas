@@ -86,7 +86,35 @@ SQLite 대시보드는 WorkKey와 내부 트로프 ID를 사용합니다. 기존
 `store/trope_atlas.sqlite3`와 무결성 검증에 쓰는 `store/.store-key`는
 같은 로컬 저장소에 보관합니다. 앱 사용자가 관리하는 이 키는 로컬 신뢰
 경계의 일부입니다. 저장소와 키를 Git이나 배포 ZIP에 포함하지 마세요.
-`cache/`는 재생성 가능한 별도 경로로 예약되어 있습니다.
+`store/analysis-cache.sqlite3`에는 앱이 다시 계산할 수 있는 요약, 연관성,
+트로프 쌍, 선택 조합 확장 결과와 네트워크 좌표를 저장합니다. 좌표에는
+노드별 위치만 기록하며 관계 통계는 쌍 결과에서 가져옵니다. 매니페스트는
+코드 및 결과 형식 버전, 정규화된 매개변수, 현재 데이터와 권한의 지문을
+기록합니다. 앱은 권한과 무결성을 확인한 뒤 인증된 UTF-8 JSON을 조회합니다.
+항목이 없거나 읽을 수 없으면 승인된 활성 데이터로 다시 계산합니다.
+
+앱 소유 캐시의 항목은 다음 명령으로 초기화할 수 있습니다. 이 명령은 등록된
+저장소 키로 캐시 소유권을 확인한 뒤 캐시 트랜잭션만 실행합니다.
+
+```sh
+uv run --no-sync python -m trope_atlas.data --data-dir "<absolute-data-dir>" clear-cache
+```
+
+권한 철회, 지원하지 않는 스키마 또는 원본 저장소 무결성 실패 시 기존
+DB와 원본을 보존하세요. 기존 저장소 복구에는 권한과 무결성이 확인된
+자료와 사용자의 명시적 작업이 필요합니다. 합성 자료로 계속 작업하려면
+새로운 빈 절대 경로를 지정해 별도 저장소를 만들 수 있습니다.
+
+```sh
+uv run --no-sync python -m trope_atlas.data --data-dir "<new-absolute-data-dir>" ingest examples/demo_animated.csv examples/demo_live.csv --media animated live
+```
+
+앱을 새 경로에 연결하려면 실행 전에 `TROPE_ATLAS_DATA_DIR`를 설정하세요.
+캐시 파일 자체가 손상되어 소유권을 확인할 수 없으면 캐시 없이 분석합니다.
+파일을 관리자가 별도로 확인하고 보관한 뒤 앱을 재실행하면 새 캐시를 만들 수 있습니다.
+
+합성 데이터의 검증·쌍 캐시 비용은 저장소 루트에서
+`uv run --no-sync python scripts/profile_d1_cache.py`로 재현할 수 있습니다.
 
 CSV에는 파일당 128 MiB, ZIP에는 압축 파일 전체에 512 MiB, 선택한 CSV
 압축 해제 크기에는 파일당 128 MiB의 기본 한도가 적용됩니다.
@@ -137,5 +165,6 @@ qualifies = filters.meets_minimum(result.cooccurrence_count)
 
 - `SQLiteStore.metadata`에서 `propose_label`, `propose_metadata`, `propose_identifier`로 초기 기록을 작성합니다. 메타데이터와 각 근거 출처에 별도 애플리케이션 권한 등록이 필요합니다.
 - `review_subject`로 대상과 주장에 연결된 근거를 만들고 `review`에 근거 ID와 검수자를 전달합니다. 공식 표시명에는 해당 판본의 공식 명칭 근거가 필요합니다. 외부 ID와 작품 연도에는 동일 판본의 직접 근거가 필요합니다.
+- `withdraw_review`는 이전 승인을 취소하고 근거를 보존합니다.
 - `search_page`는 원문과 검수된 이름을 검색해 안정 ID, 일치 명칭과 출처를 반환합니다. `verified_start_year`와 `verified_identifiers`는 충돌과 권한 상태를 검사합니다. `digests`는 현재 메타데이터와 메타데이터 권한의 SHA-256을 순서대로 반환합니다.
 - `SourceAdapter`는 합성 fixture로 검증한 typed observation 계약입니다. 정확 일치, 정규화 후보와 충돌을 구분합니다. Gala 정의 연결은 참조 후보로 유지합니다.

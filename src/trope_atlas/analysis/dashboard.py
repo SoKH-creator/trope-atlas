@@ -1,4 +1,4 @@
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from trope_atlas.data import Dataset, LoadReport, Medium
@@ -15,9 +15,19 @@ class MediumSummary:
 
 
 @dataclass(frozen=True, slots=True)
+class SourceSummary:
+    source_id: str
+    character_count: int
+    work_count: int
+    trope_count: int
+    mapping_count: int
+
+
+@dataclass(frozen=True, slots=True)
 class DatasetSummary:
     report: LoadReport
     by_medium: tuple[MediumSummary, ...]
+    by_source: tuple[SourceSummary, ...] = field(default=(), kw_only=True)
     _canonical_counts: tuple[int, int] | None = field(default=None, kw_only=True)
 
     @property
@@ -72,6 +82,26 @@ def summarize_dataset(dataset: Dataset) -> DatasetSummary:
                 mapping_count=mapping_count,
             )
         )
+    by_source = []
+    if dataset.canonical:
+        source_characters = defaultdict(list)
+        for character in dataset.characters.values():
+            source_characters[character.source_id].append(character)
+        for source, characters in sorted(source_characters.items()):
+            works = {character.work_key for character in characters}
+            mappings = [
+                dataset.character_to_tropes[character.char_id]
+                for character in characters
+            ]
+            by_source.append(
+                SourceSummary(
+                    source,
+                    len(characters),
+                    len(works),
+                    len(frozenset().union(*mappings)),
+                    sum(map(len, mappings)),
+                )
+            )
     canonical_counts = None
     if dataset.canonical:
         canonical_counts = (
@@ -79,5 +109,8 @@ def summarize_dataset(dataset: Dataset) -> DatasetSummary:
             len(dataset.trope_id_to_characters),
         )
     return DatasetSummary(
-        dataset.report, tuple(by_medium), _canonical_counts=canonical_counts
+        dataset.report,
+        tuple(by_medium),
+        by_source=tuple(by_source),
+        _canonical_counts=canonical_counts,
     )
