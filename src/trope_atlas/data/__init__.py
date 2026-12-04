@@ -13,6 +13,7 @@ from .model import (
     WorkKey,
 )
 from .paths import resolve_data_dir
+from .store import SQLiteStore
 
 __all__ = [
     "Character",
@@ -27,6 +28,7 @@ __all__ = [
     "ID_VERSION",
     "load_aloha_zip",
     "load_csv",
+    "SQLiteStore",
     "load_csvs",
     "resolve_data_dir",
     "stable_id",

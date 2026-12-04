@@ -1,5 +1,5 @@
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from trope_atlas.data import Dataset, LoadReport, Medium
 
@@ -18,6 +18,23 @@ class MediumSummary:
 class DatasetSummary:
     report: LoadReport
     by_medium: tuple[MediumSummary, ...]
+    _canonical_counts: tuple[int, int] | None = field(default=None, kw_only=True)
+
+    @property
+    def work_count(self) -> int:
+        return (
+            self._canonical_counts[0]
+            if self._canonical_counts
+            else self.report.work_count
+        )
+
+    @property
+    def trope_count(self) -> int:
+        return (
+            self._canonical_counts[1]
+            if self._canonical_counts
+            else self.report.trope_count
+        )
 
 
 def summarize_dataset(dataset: Dataset) -> DatasetSummary:
@@ -33,8 +50,16 @@ def summarize_dataset(dataset: Dataset) -> DatasetSummary:
         tropes = set()
         mapping_count = 0
         for char_id in character_ids:
-            works.add(dataset.characters[char_id].work)
-            character_tropes = dataset.character_to_tropes[char_id]
+            character = dataset.characters[char_id]
+            names = dataset.character_to_tropes[char_id]
+            if dataset.canonical:
+                works.add(character.work_key)
+                character_tropes = {
+                    dataset.trope_ids[character.source_id, name] for name in names
+                }
+            else:
+                works.add(character.work)
+                character_tropes = names
             tropes.update(character_tropes)
             mapping_count += len(character_tropes)
         by_medium.append(
@@ -47,4 +72,12 @@ def summarize_dataset(dataset: Dataset) -> DatasetSummary:
                 mapping_count=mapping_count,
             )
         )
-    return DatasetSummary(dataset.report, tuple(by_medium))
+    canonical_counts = None
+    if dataset.canonical:
+        canonical_counts = (
+            len(dataset.work_key_to_characters),
+            len(dataset.trope_id_to_characters),
+        )
+    return DatasetSummary(
+        dataset.report, tuple(by_medium), _canonical_counts=canonical_counts
+    )

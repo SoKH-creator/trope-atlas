@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from trope_atlas.data import loading
+from trope_atlas.data import loading, permissions
 from trope_atlas.data.identity import LEGACY_SOURCE_ID
 
 
@@ -12,7 +12,7 @@ def register_synthetic(monkeypatch, path, *, source_id=LEGACY_SOURCE_ID):
     path = Path(path).absolute()
     digest = sha256(path.read_bytes()).hexdigest()
     monkeypatch.setitem(
-        loading._SYNTHETIC_INPUTS, path, (source_id, frozenset({digest}))
+        permissions._SYNTHETIC_INPUTS, path, (source_id, frozenset({digest}))
     )
 
 

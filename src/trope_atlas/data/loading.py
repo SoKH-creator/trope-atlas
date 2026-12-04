@@ -10,80 +10,32 @@ from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 from zipfile import BadZipFile, ZipFile
 
-from .identity import LEGACY_SOURCE_ID
 from .model import Character, Dataset, LoadReport, Medium, SourceReport
-from .paths import REPO_ROOT
+from .permissions import CSV_FIELDS, LOCAL_ANALYSIS, DataLoadError, Grant, _authorize
 
 type PathLike = str | Path
 
-_COLUMNS = ("feature", "char_id", "work", "char_name")
 _ALOHA_FILES: dict[Medium, str] = {
     "animated": "char_features_animated.csv",
     "live": "char_features_live.csv",
 }
 _FILE_MEDIA = {filename: medium for medium, filename in _ALOHA_FILES.items()}
 DEFAULT_MAX_CSV_BYTES = 128 * 1024**2
-
-# First-party authored fixtures documented in examples/README.md. Git
-# checkouts may use either of the listed byte sequences (LF or CRLF).
-_EXAMPLES = REPO_ROOT / "examples"
-_SYNTHETIC_INPUTS = {
-    _EXAMPLES / "characters.csv": (
-        LEGACY_SOURCE_ID,
-        frozenset(
-            {
-                "1866daa7f3526c3625318304912af31c04cb36e27bde82a48f74e501b5aba804",
-                "b43016276ebf69b85d50acbf2acbc9524b387ec64d2d71660628c931489ed5af",
-            }
-        ),
-    ),
-    _EXAMPLES / "demo_animated.csv": (
-        "synthetic:media-demo",
-        frozenset(
-            {
-                "a3ca266e46ce9325ab2fe40bdd5a43564104b16dfc0ab1cc0c1ddebdbc7a5176",
-                "d817fff0f741937d5542cb4d9bb82018193131692e2f4c9ab66b476ceead8ec4",
-            }
-        ),
-    ),
-    _EXAMPLES / "demo_live.csv": (
-        "synthetic:media-demo",
-        frozenset(
-            {
-                "8e7f78fd3ad6096c690ca1019d7127b9d4e7669a3dc22f142bc872c2fb7437ee",
-                "75bedbeb4d3dafc17fad2418f89d3ffac3382a19b96ad34ab57795b50548ca55",
-            }
-        ),
-    ),
-}
+DEFAULT_MAX_ZIP_BYTES = 512 * 1024**2
 
 
-class DataLoadError(ValueError):
-    """An input could not be read or failed validation."""
-
-
-def _approved_fixture(path: Path) -> tuple[str, frozenset[str]]:
-    registration = _SYNTHETIC_INPUTS.get(path.absolute())
-    if registration is None:
-        raise DataLoadError(
-            "SOURCE_PERMISSION_BLOCKED: use a registered synthetic fixture."
-        )
-    # Reject a registered filename that now redirects to another file.
-    if path.resolve() != path.absolute():
-        raise DataLoadError("SOURCE_PERMISSION_BLOCKED: fixture path was redirected.")
-    return registration
-
-
-def _verified_bytes(path: Path, hashes: frozenset[str], limit: int) -> bytes:
-    _check_size(path.name, path.stat().st_size, limit)
+def _verified_bytes(
+    grant: Grant, limit: int, *, kind: str = "CSV"
+) -> tuple[bytes, str]:
+    path = grant.path
+    _check_size(path.name, path.stat().st_size, limit, kind)
     with path.open("rb") as stream:
         content = stream.read(limit + 1)
-    _check_size(path.name, len(content), limit)
-    if sha256(content).hexdigest() not in hashes:
-        raise DataLoadError(
-            "SOURCE_FILE_HASH_MISMATCH: restore the registered synthetic fixture."
-        )
-    return content
+    _check_size(path.name, len(content), limit, kind)
+    digest = sha256(content).hexdigest()
+    if digest not in grant.hashes:
+        raise DataLoadError("SOURCE_FILE_HASH_MISMATCH: restore the approved input.")
+    return content, digest
 
 
 def load_csv(
@@ -107,27 +59,43 @@ def load_csvs(
     selections = (None,) * len(files) if media is None else tuple(media)
     if len(selections) != len(files):
         raise DataLoadError("Supply one medium per CSV.")
-    approvals = tuple(_approved_fixture(path) for path in files)
+    approvals = tuple(_authorize(path, LOCAL_ANALYSIS) for path in files)
     builder = _DatasetBuilder()
-    for path, selection, (source_id, hashes) in zip(
-        files, selections, approvals, strict=True
-    ):
-        inferred = _FILE_MEDIA.get(path.name)
-        if selection not in (None, "animated", "live", "unknown"):
-            raise DataLoadError(f"{path}: invalid medium {selection!r}.")
-        if inferred and selection not in (None, inferred):
-            raise DataLoadError(f"{path}: filename identifies medium as {inferred!r}.")
-        try:
-            content = _verified_bytes(path, hashes, max_csv_bytes)
-            with io.TextIOWrapper(
-                io.BytesIO(content), encoding="utf-8-sig", newline=""
-            ) as stream:
-                builder.read(
-                    stream, str(path), inferred or selection or "unknown", source_id
-                )
-        except (OSError, UnicodeError, csv.Error) as error:
-            raise DataLoadError(f"{path}: {error}") from error
-    return builder.finish()
+    for grant, selection in zip(approvals, selections, strict=True):
+        medium = _csv_medium(grant.path, selection)
+        content, _ = _csv_bytes(grant, max_csv_bytes)
+        _parse_csv(builder, grant, medium, content)
+    return builder.finish(approvals)
+
+
+def _csv_medium(path: Path, selection: Medium | None) -> Medium:
+    inferred = _FILE_MEDIA.get(path.name)
+    if selection not in (None, "animated", "live", "unknown"):
+        raise DataLoadError(f"{path.name}: invalid medium {selection!r}.")
+    if inferred and selection not in (None, inferred):
+        raise DataLoadError(f"{path.name}: filename identifies medium as {inferred!r}.")
+    return inferred or selection or "unknown"
+
+
+def _csv_bytes(grant: Grant, limit: int) -> tuple[bytes, str]:
+    try:
+        return _verified_bytes(grant, limit)
+    except OSError as error:
+        raise DataLoadError(f"SOURCE_FILE_UNREADABLE: {grant.path.name}") from error
+
+
+def _parse_csv(
+    builder: "_DatasetBuilder", grant: Grant, medium: Medium, content: bytes
+) -> None:
+    try:
+        with io.TextIOWrapper(
+            io.BytesIO(content), encoding="utf-8-sig", newline=""
+        ) as stream:
+            builder.read(stream, str(grant.path), medium, grant.source_id)
+    except UnicodeError as error:
+        raise DataLoadError(
+            f"CSV_ENCODING_INVALID: {grant.path.name}: {error}"
+        ) from error
 
 
 def load_aloha_zip(
@@ -135,45 +103,66 @@ def load_aloha_zip(
     *,
     media: Iterable[Medium] = ("animated", "live"),
     max_csv_bytes: int = DEFAULT_MAX_CSV_BYTES,
+    max_zip_bytes: int = DEFAULT_MAX_ZIP_BYTES,
 ) -> Dataset:
     """Load selected ALOHA CSV members directly from a ZIP archive."""
     selected = tuple(dict.fromkeys(media))
     if any(medium not in _ALOHA_FILES for medium in selected):
         raise DataLoadError("ALOHA ZIP media must be 'animated' or 'live'.")
     path = Path(path)
-    source_id, hashes = _approved_fixture(path)
+    grant = _authorize(path, LOCAL_ANALYSIS)
     builder = _DatasetBuilder()
-    source = str(path)
+    source = path.name
     try:
-        content = _verified_bytes(path, hashes, DEFAULT_MAX_CSV_BYTES)
+        content, _ = _verified_bytes(grant, max_zip_bytes, kind="ZIP")
         with ZipFile(io.BytesIO(content)) as archive:
             members = defaultdict(list)
+            paths = set()
             for member in archive.infolist():
+                name = member.orig_filename.replace(chr(92), "/")
+                member_path = PurePosixPath(name)
+                if (
+                    not member_path.parts
+                    or member_path.is_absolute()
+                    or ".." in member_path.parts
+                    or ":" in name
+                    or chr(0) in name
+                ):
+                    raise DataLoadError("ZIP_PATH_INVALID: unsafe archive member.")
+                normalized = member_path.as_posix()
+                if normalized in paths:
+                    raise DataLoadError(
+                        f"duplicate or ambiguous ZIP member {normalized}."
+                    )
+                paths.add(normalized)
                 if not member.is_dir():
-                    basename = PurePosixPath(member.filename.replace("\\", "/")).name
-                    members[basename].append(member)
+                    members[member_path.name].append(member)
             targets = []
             for medium in selected:
                 filename = _ALOHA_FILES[medium]
                 matches = members[filename]
                 if not matches:
-                    raise DataLoadError(f"{path}: missing ZIP member {filename}.")
+                    raise DataLoadError(f"{path.name}: missing ZIP member {filename}.")
                 if len(matches) > 1:
                     raise DataLoadError(
-                        f"{path}: duplicate or ambiguous ZIP member {filename}."
+                        f"{path.name}: duplicate or ambiguous ZIP member {filename}."
                     )
                 member = matches[0]
                 _check_size(
-                    f"{path}!{member.filename}", member.file_size, max_csv_bytes
+                    f"{path.name}!{member.filename}", member.file_size, max_csv_bytes
                 )
                 targets.append((medium, member))
             for medium, member in targets:
-                source = f"{path}!{member.filename}"
-                with (
-                    archive.open(member) as raw,
-                    io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as stream,
-                ):
-                    builder.read(stream, source, medium, source_id)
+                source = f"{path.name}!{member.filename}"
+                with archive.open(member) as raw:
+                    member_bytes = raw.read(max_csv_bytes + 1)
+                _check_size(source, len(member_bytes), max_csv_bytes)
+                with io.TextIOWrapper(
+                    io.BytesIO(member_bytes), encoding="utf-8-sig", newline=""
+                ) as stream:
+                    builder.read(
+                        stream, f"{path}!{member.filename}", medium, grant.source_id
+                    )
     except (
         BadZipFile,
         OSError,
@@ -187,20 +176,35 @@ def load_aloha_zip(
         if isinstance(error, DataLoadError):
             raise
         raise DataLoadError(f"{source}: {error}") from error
-    return builder.finish()
+    return builder.finish((grant,))
 
 
-def _check_size(source: str, size: int, limit: int) -> None:
+def _check_size(source: str, size: int, limit: int, kind: str = "CSV") -> None:
+    if limit < 1:
+        raise DataLoadError(f"{kind} size limit must be positive.")
     if size > limit:
-        raise DataLoadError(f"{source}: CSV size {size} exceeds {limit} bytes.")
+        raise DataLoadError(f"{source}: {kind} size {size} exceeds {limit} bytes.")
 
 
 def _freeze_index[K](index: dict[K, set[str]]) -> MappingProxyType[K, frozenset[str]]:
     return MappingProxyType({key: frozenset(values) for key, values in index.items()})
 
 
+def _csv_rows(records, name: str):
+    try:
+        for row in records:
+            yield records.line_num, row
+    except csv.Error as error:
+        raise DataLoadError(
+            f"CSV_ROW_INVALID: {name}:{records.line_num}: {error}."
+        ) from error
+
+
 class _DatasetBuilder:
-    def __init__(self) -> None:
+    def __init__(self, *, track_evidence: bool = False) -> None:
+        self.track_evidence = track_evidence
+        self.evidence: dict[tuple[tuple[str, str], str, int], int] = {}
+        self.rows_read = 0
         self.characters: dict[tuple[str, str], Character] = {}
         self.character_to_tropes: dict[tuple[str, str], set[str]] = {}
         self.trope_names: dict[str, str] = {}
@@ -209,21 +213,24 @@ class _DatasetBuilder:
     def read(
         self, stream: Iterable[str], source: str, medium: Medium, source_id: str
     ) -> None:
-        reader = csv.reader(stream, strict=True)
-        header = next(reader, [])
-        missing = [column for column in _COLUMNS if column not in header]
+        label = Path(source).name
+        records = csv.reader(stream, strict=True)
+        reader = _csv_rows(records, label)
+        _, header = next(reader, (0, []))
+        missing = [column for column in CSV_FIELDS if column not in header]
         if missing:
             raise DataLoadError(
-                f"{source}: missing required columns: {', '.join(missing)}."
+                f"CSV_REQUIRED_COLUMN_MISSING: {label}: missing required columns: {', '.join(missing)}."
             )
         if len(set(header)) != len(header):
-            raise DataLoadError(f"{source}: duplicate CSV column names.")
-        feature_col, id_col, work_col, name_col = map(header.index, _COLUMNS)
+            raise DataLoadError(f"{label}: duplicate CSV column names.")
+        feature_col, id_col, work_col, name_col = map(header.index, CSV_FIELDS)
         rows = duplicates = 0
-        for row in reader:
+        for row_number, row in reader:
+            self.rows_read += 1
             if len(row) != len(header):
                 raise DataLoadError(
-                    f"{source}:{reader.line_num}: wrong number of CSV fields."
+                    f"CSV_ROW_WIDTH_INVALID: {label}:{row_number}: wrong number of CSV fields."
                 )
             feature, char_id, work, name = (
                 row[feature_col],
@@ -232,11 +239,11 @@ class _DatasetBuilder:
                 row[name_col],
             )
             for column, value in zip(
-                _COLUMNS, (feature, char_id, work, name), strict=True
+                CSV_FIELDS, (feature, char_id, work, name), strict=True
             ):
                 if not value.strip():
                     raise DataLoadError(
-                        f"{source}:{reader.line_num}: empty or blank {column}."
+                        f"CSV_EMPTY_REQUIRED_VALUE: {label}:{row_number}: empty or blank {column}."
                     )
             key = (source_id, char_id)
             existing = self.characters.get(key)
@@ -247,12 +254,14 @@ class _DatasetBuilder:
                 self.character_to_tropes[key] = set()
             elif existing.medium != medium:
                 raise DataLoadError(
-                    f"{source}:{reader.line_num}: character ID {char_id!r} conflicts across media."
+                    f"CHARACTER_ID_METADATA_CONFLICT: {label}:{row_number}: conflicts across media."
                 )
             elif existing.work != work or existing.char_name != name:
                 raise DataLoadError(
-                    f"{source}:{reader.line_num}: inconsistent metadata for character ID {char_id!r}."
+                    f"CHARACTER_ID_METADATA_CONFLICT: {label}:{row_number}: inconsistent metadata."
                 )
+            if self.track_evidence:
+                self.evidence.setdefault((key, feature, len(self.sources)), row_number)
             tropes = self.character_to_tropes[key]
             rows += 1
             if feature in tropes:
@@ -261,7 +270,9 @@ class _DatasetBuilder:
                 tropes.add(self.trope_names.setdefault(feature, feature))
         self.sources.append(SourceReport(source, medium, rows, duplicates))
 
-    def finish(self) -> Dataset:
+    def finish(
+        self, grants: tuple[Grant, ...] = (), *, canonical: bool = False
+    ) -> Dataset:
         multiple_sources = len({c.source_id for c in self.characters.values()}) > 1
         characters = {}
         character_to_tropes = {}
@@ -289,6 +300,8 @@ class _DatasetBuilder:
             trope_to_characters=_freeze_index(trope_index),
             work_to_characters=_freeze_index(work_index),
             medium_to_characters=_freeze_index(medium_index),
+            _grants=grants,
+            canonical=canonical,
             report=LoadReport(
                 tuple(self.sources),
                 len(self.characters),

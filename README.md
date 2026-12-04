@@ -63,7 +63,33 @@ Python 3.12, Pandas, NumPy, SciPy, NetworkX, Plotly, Streamlit, Pytest, Ruff, Gi
 
 데이터 이용 및 재배포 라이선스는 확인 중입니다. 원본, 추출 CSV, 전체 매핑, 전체 집계 결과는 로컬에만 보관합니다. `examples/`에는 직접 작성한 합성 CSV가 있습니다. CI는 ALOHA 데이터를 사용하지 않습니다.
 
-D1-5에서는 등록된 합성 예제만 로드할 수 있습니다. **로컬 ALOHA**의 데이터 확인 버튼은 권한 확인 전까지 비활성화됩니다. 서로 다른 두 트로프를 선택하면 현재 분석 범위의 빈도와 연관성 지표를 확인할 수 있습니다. 경로 설정과 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
+현재 등록된 합성 예제만 로드할 수 있습니다. **로컬 ALOHA**의 데이터 확인 버튼은 권한 확인 전까지 비활성화됩니다. 서로 다른 두 트로프를 선택하면 현재 분석 범위의 빈도와 연관성 지표를 확인할 수 있습니다. 경로 설정과 Python API는 [데이터 사용 안내](data/README.md)를 참고하세요.
+
+### 로컬 SQLite 저장소
+
+저장소 루트에서 다음 명령으로 등록된 합성 CSV를 수입하고 요약을 확인합니다.
+
+```sh
+uv run --no-sync python -m trope_atlas.data ingest examples/demo_animated.csv examples/demo_live.csv --media animated live
+uv run --no-sync python -m trope_atlas.data summary
+```
+
+앱에서 **로컬 SQLite → 데이터 확인**을 선택하면 현재 활성 스냅샷을 읽습니다.
+SQLite 대시보드는 WorkKey와 내부 트로프 ID를 사용합니다. 기존 CSV API의
+작품·트로프 표기 수와 문자열 필터는 유지됩니다. 출처가 같은 CSV들은 한 번에
+지정하세요. 성공한 수입은 해당 출처의 활성 스냅샷을 교체하며 다른 출처는
+유지합니다. 실패하면 이전 스냅샷과 매핑이 유지됩니다.
+
+데이터 루트는 CLI의 `--data-dir` 또는 Python의 명시 경로, 환경 변수
+`TROPE_ATLAS_DATA_DIR`, 저장소의 `data/` 순으로 결정됩니다. 앱은 환경 변수
+또는 기본 경로를 사용합니다. 원본은 사용자 관리 영역의 `raw/`에 보관하고,
+`store/trope_atlas.sqlite3`와 무결성 검증에 쓰는 `store/.store-key`는
+같은 로컬 저장소에 보관합니다. 앱 사용자가 관리하는 이 키는 로컬 신뢰
+경계의 일부입니다. 저장소와 키를 Git이나 배포 ZIP에 포함하지 마세요.
+`cache/`는 재생성 가능한 별도 경로로 예약되어 있습니다.
+
+CSV에는 파일당 128 MiB, ZIP에는 압축 파일 전체에 512 MiB, 선택한 CSV
+압축 해제 크기에는 파일당 128 MiB의 기본 한도가 적용됩니다.
 
 ## v0.1.0 핵심 기능
 
