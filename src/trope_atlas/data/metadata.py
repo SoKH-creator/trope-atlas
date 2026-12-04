@@ -560,6 +560,23 @@ class MetadataRepository:
             if kind == "identifier":
                 _rebuild_identifiers(db)
 
+    def withdraw_review(self, kind: RecordKind, record_id: str, reviewer: str) -> None:
+        """Reject a previous approval while retaining its supporting evidence."""
+        table, pk, status, _, approved = _RECORDS[kind]
+        if not reviewer.strip():
+            raise ValueError("Supply the reviewer withdrawing the approval.")
+        with self._transaction(write=True) as db:
+            row = _get(db, table, pk, record_id)
+            if row[status] != approved:
+                raise ValueError("Only approved reviews can be withdrawn.")
+            db.execute(
+                f"UPDATE {table} SET {status} = 'rejected', reviewed_at = ?, "
+                f"reviewed_by = ? WHERE {pk} = ?",
+                (_now(), reviewer, record_id),
+            )
+            if kind == "identifier":
+                _rebuild_identifiers(db)
+
     def _visible(self, db: sqlite3.Connection, kind: RecordKind, row: dict) -> bool:
         _, pk, status, _, approved = _RECORDS[kind]
         if row[status] != approved:
@@ -809,23 +826,24 @@ class MetadataRepository:
     def digests(self) -> tuple[str, str]:
         """Return deterministic (metadata, current metadata rights) SHA-256 digests."""
         with self._transaction() as db:
-            metadata = [
-                (
-                    table,
-                    db.execute(
-                        f"SELECT * FROM {table} ORDER BY 1,2{',3' if table == 'review_evidence' else ''}"
-                    ).fetchall(),
-                )
-                for table in METADATA_TABLES
-                if table != "metadata_source"
-            ]
-            rights = []
-            for source, stored in db.execute(
-                "SELECT * FROM metadata_source ORDER BY 1"
-            ):
-                current = current_metadata_manifest(source)
-                rights.append((source, json.loads(stored), current))
-            return tuple(
-                sha256(_json(value).encode()).hexdigest()
-                for value in (metadata, rights)
-            )
+            return metadata_digests(db)
+
+
+def metadata_digests(db: sqlite3.Connection) -> tuple[str, str]:
+    metadata = [
+        (
+            table,
+            db.execute(
+                f"SELECT * FROM {table} ORDER BY 1,2{',3' if table == 'review_evidence' else ''}"
+            ).fetchall(),
+        )
+        for table in METADATA_TABLES
+        if table != "metadata_source"
+    ]
+    rights = []
+    for source, stored in db.execute("SELECT * FROM metadata_source ORDER BY 1"):
+        current = current_metadata_manifest(source)
+        rights.append((source, json.loads(stored), current))
+    return tuple(
+        sha256(_json(value).encode()).hexdigest() for value in (metadata, rights)
+    )

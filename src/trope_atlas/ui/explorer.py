@@ -3,6 +3,7 @@ from collections.abc import Collection
 import streamlit as st
 
 from trope_atlas.analysis import AnalysisFilters, ExpansionSort, analyze_expansion
+from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import Character, DataLoadError, Dataset
 from trope_atlas.data.metadata import MetadataRepository
 from trope_atlas.data.search import (
@@ -130,6 +131,8 @@ def render_expansion(
     tropes: list[str],
     filters: AnalysisFilters,
     scope: frozenset[str] | None,
+    *,
+    analysis: StoreAnalysis | None = None,
 ) -> tuple[str, ...]:
     st.subheader("연관 트로프 확장 탐색")
     additional = st.multiselect(
@@ -146,12 +149,16 @@ def render_expansion(
         format_func=_SORT_LABELS.__getitem__,
         key=_EXPANSION_SORT,
     )
-    result = analyze_expansion(
-        dataset,
-        selected,
-        scope=scope,
-        min_cooccurrence=filters.min_cooccurrence,
-        sort_by=sort_by,
+    result = (
+        analysis.expansion(selected, filters=filters, sort_by=sort_by)
+        if analysis
+        else analyze_expansion(
+            dataset,
+            selected,
+            scope=scope,
+            min_cooccurrence=filters.min_cooccurrence,
+            sort_by=sort_by,
+        )
     )
     st.text("현재 조합  " + " + ".join(map(dataset.trope_display_label, selected)))
     st.caption(f"확장 조합 일치 캐릭터 {result.matching_count:,}명")

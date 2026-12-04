@@ -11,6 +11,7 @@ from pathlib import Path
 from secrets import token_bytes
 from uuid import uuid4
 
+from . import permissions
 from .identity import ID_VERSION, stable_id
 from .loading import (
     DEFAULT_MAX_CSV_BYTES,
@@ -20,7 +21,8 @@ from .loading import (
     _DatasetBuilder,
     _parse_csv,
 )
-from .metadata import MetadataRepository, reconcile_metadata
+from .metadata import MetadataRepository, metadata_digests, reconcile_metadata
+from .metadata_policy import METADATA_POLICY_VERSION
 from .metadata_schema import METADATA_TABLES
 from .model import Character, Dataset, Medium, SourceReport
 from .paths import resolve_data_dir
@@ -69,7 +71,13 @@ _SEALED_QUERIES = (
 
 
 def _json(value: object) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
 
 
 def _now() -> str:
@@ -78,7 +86,8 @@ def _now() -> str:
 
 def _blocked() -> DataLoadError:
     return DataLoadError(
-        "SOURCE_PERMISSION_BLOCKED: use an approved Trope Atlas store."
+        "SOURCE_PERMISSION_BLOCKED: store authorization or integrity validation failed. "
+        "See README for recovery using a separate data directory."
     )
 
 
@@ -283,10 +292,13 @@ class SQLiteStore:
 
     def load(self) -> Dataset:
         """Read active, currently authorized data in a single consistent transaction."""
+        return self.load_snapshot()[0]
+
+    def load_snapshot(self) -> tuple[Dataset, str]:
+        """Load data and its fingerprint from the same validated read view."""
         with self._read_transaction() as (db, key):
             records, grants = self._validate_active(db, key)
-            if not records:
-                raise _blocked()
+            fingerprint = self._fingerprint(db, records, grants)
             builder = _DatasetBuilder()
             builder.sources.extend(
                 SourceReport(row[1], row[5], row[6], row[7]) for row in records
@@ -305,7 +317,7 @@ class SQLiteStore:
                     )
                     builder.character_to_tropes[character_key] = set()
                 builder.character_to_tropes[character_key].add(trope)
-            return builder.finish(grants, canonical=True)
+            return builder.finish(grants, canonical=True), fingerprint
 
     def ingest_csvs(
         self,
@@ -351,17 +363,60 @@ class SQLiteStore:
         return tuple(batch.ingest_id for batch in batches.values())
 
     def fingerprint(self) -> str:
+        with self._validated_fingerprint() as (fingerprint, _, _):
+            return fingerprint
+
+    @contextmanager
+    def _validated_fingerprint(self) -> Iterator[tuple[str, bytes, tuple[str, ...]]]:
         with self._read_transaction() as (db, key):
-            records, _ = self._validate_active(db, key)
-            if not records:
-                raise _blocked()
-            manifests = db.execute("""
-                SELECT r.input_manifest_sha256 FROM active_snapshot a
-                JOIN ingest_run r USING(ingest_id) ORDER BY a.source_id
-            """).fetchall()
-            return sha256(
-                _json([SCHEMA_VERSION, NORMALIZER_VERSION, manifests]).encode()
-            ).hexdigest()
+            records, grants = self._validate_active(db, key)
+            statuses = tuple(sorted({grant.status for grant in grants}))
+            yield self._fingerprint(db, records, grants), key, statuses
+
+    @staticmethod
+    def _fingerprint(
+        db: sqlite3.Connection, records: list[tuple], grants: tuple[Grant, ...]
+    ) -> str:
+        if not records:
+            raise _blocked()
+        manifests = db.execute("""
+            SELECT a.source_id, r.transform_version, r.input_manifest_sha256
+            FROM active_snapshot a JOIN ingest_run r USING(ingest_id)
+            ORDER BY a.source_id
+        """).fetchall()
+        metadata, metadata_rights = metadata_digests(db)
+        rights = sha256(
+            _json(
+                [
+                    metadata_rights,
+                    [
+                        [
+                            grant.source_id,
+                            grant.revision,
+                            sorted(grant.hashes),
+                            grant.manifest(),
+                        ]
+                        for grant in grants
+                    ],
+                ]
+            ).encode()
+        ).hexdigest()
+        return sha256(
+            _json(
+                {
+                    "active_source_manifest": manifests,
+                    "schema_version": SCHEMA_VERSION,
+                    "transform_version": TRANSFORM_VERSION,
+                    "normalizer_version": NORMALIZER_VERSION,
+                    "permission_policy_version": [
+                        permissions.POLICY_VERSION,
+                        METADATA_POLICY_VERSION,
+                    ],
+                    "rights_digest": rights,
+                    "metadata_digest": metadata,
+                }
+            ).encode()
+        ).hexdigest()
 
 
 class _Batch:

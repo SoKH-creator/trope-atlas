@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from html import escape
 from math import log1p
 from typing import Literal
@@ -10,6 +10,8 @@ from trope_atlas.analysis.frequent_pairs import FrequentPair, FrequentPairsResul
 
 DEFAULT_RELATION_LIMIT = 20
 MAX_RELATION_LIMIT = 50
+DEFAULT_LAYOUT_SEED = 7
+LAYOUT_ALGORITHM = "networkx.spring_layout"
 type EdgeMetric = Literal["Count", "Lift"]
 
 _LIFT_STYLES = {
@@ -52,10 +54,25 @@ def _scale(values: Iterable[float], lower: float, upper: float) -> list[float]:
     ]
 
 
+def layout_positions(
+    graph: nx.Graph, *, seed: int = DEFAULT_LAYOUT_SEED
+) -> dict[str, tuple[float, float]]:
+    ordered = nx.Graph()
+    ordered.add_nodes_from(sorted(graph.nodes))
+    ordered.add_edges_from(sorted(tuple(sorted(edge)) for edge in graph.edges))
+    positions = nx.spring_layout(ordered, seed=seed, weight=None, iterations=75)
+    return {node: (float(x), float(y)) for node, (x, y) in positions.items()}
+
+
 def network_figure(
-    graph: nx.Graph, metric: EdgeMetric = "Count", *, label: Callable[[str], str] = str
+    graph: nx.Graph,
+    metric: EdgeMetric = "Count",
+    *,
+    label: Callable[[str], str] = str,
+    positions: Mapping[str, tuple[float, float]] | None = None,
 ) -> go.Figure:
-    positions = nx.spring_layout(graph, seed=7, weight=None, iterations=75)
+    if positions is None:
+        positions = layout_positions(graph)
     edges = list(graph.edges(data="pair"))
     widths = _scale(
         (

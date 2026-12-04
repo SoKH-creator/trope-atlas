@@ -2,6 +2,7 @@ import streamlit as st
 
 from trope_atlas.analysis import AnalysisFilters, FrequentPair, FrequentPairSort
 from trope_atlas.analysis.frequent_pairs import analyze_frequent_pairs
+from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import Dataset
 from trope_atlas.ui.explorer import reset_evidence
 from trope_atlas.visualization.network import (
@@ -47,7 +48,11 @@ def _apply_pair(dataset: Dataset, pairs: tuple[FrequentPair, ...], key: str) -> 
 
 
 def render_discovery(
-    dataset: Dataset, filters: AnalysisFilters, scope: frozenset[str] | None
+    dataset: Dataset,
+    filters: AnalysisFilters,
+    scope: frozenset[str] | None,
+    *,
+    analysis: StoreAnalysis | None = None,
 ) -> None:
     st.header("빈발 트로프 조합 탐색")
     count = len(dataset.characters) if scope is None else len(scope)
@@ -70,6 +75,7 @@ def render_discovery(
     )
     limit = columns[2].number_input("최대 결과 개수", 1, 500, 100, step=1, key=_LIMIT)
     context = (
+        analysis.fingerprint if analysis else None,
         filters.medium,
         frozenset(filters.works),
         frozenset(filters.work_keys or ()),
@@ -83,23 +89,33 @@ def render_discovery(
         _clear_result()
         cached = None
 
-    if st.button("빈발 조합 탐색", key="discovery_run"):
+    requested = st.button("빈발 조합 탐색", key="discovery_run")
+    if requested:
         _clear_result()
-        with st.spinner("빈발 트로프 조합을 계산하는 중…"):
-            result = analyze_frequent_pairs(
-                dataset,
-                scope=scope,
-                min_cooccurrence=filters.min_cooccurrence,
-                min_support=support_percent / 100,
-                sort_by=sort_by,
-                limit=limit,
-            )
-        cached = st.session_state[_RESULT] = (context, result)
-    if cached is None:
+    if not requested and cached is None:
         st.caption("빈발 조합 탐색 버튼을 눌러 계산하세요.")
         return
-
-    result = cached[1]
+    if requested or analysis:
+        with st.spinner("빈발 트로프 조합을 계산하는 중…"):
+            if analysis:
+                result = analysis.frequent_pairs(
+                    filters=filters,
+                    min_support=support_percent / 100,
+                    sort_by=sort_by,
+                    limit=limit,
+                )
+            else:
+                result = analyze_frequent_pairs(
+                    dataset,
+                    scope=scope,
+                    min_cooccurrence=filters.min_cooccurrence,
+                    min_support=support_percent / 100,
+                    sort_by=sort_by,
+                    limit=limit,
+                )
+        st.session_state[_RESULT] = (context, None if analysis else result)
+    else:
+        result = cached[1]
     if not result.pairs:
         st.info("현재 범위와 조건에 해당하는 트로프 조합이 없습니다.")
         return
@@ -145,7 +161,14 @@ def render_discovery(
     )
     graph, shown = build_network(result, graph_limit, key=dataset.stable_trope_id)
     st.plotly_chart(
-        network_figure(graph, metric, label=dataset.trope_display_label),
+        network_figure(
+            graph,
+            metric,
+            label=dataset.trope_display_label,
+            positions=analysis.positions(graph, filters=filters, limit=graph_limit)
+            if analysis
+            else None,
+        ),
         key="discovery_graph",
         config={"scrollZoom": True, "displaylogo": False},
     )

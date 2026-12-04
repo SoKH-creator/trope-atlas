@@ -1,8 +1,10 @@
 import argparse
 import json
+import sqlite3
 from dataclasses import asdict
 
-from trope_atlas.analysis.dashboard import summarize_dataset
+from trope_atlas.analysis.cache import ResultCache
+from trope_atlas.analysis.store_results import StoreAnalysis
 
 from .store import SQLiteStore
 
@@ -19,13 +21,19 @@ def main() -> int:
     ingest.add_argument("paths", nargs="+")
     ingest.add_argument("--media", nargs="+", choices=("animated", "live", "unknown"))
     commands.add_parser("summary", help="Read canonical counts from the active store")
+    commands.add_parser(
+        "clear-cache", help="Clear authenticated app-owned analysis entries"
+    )
     args = parser.parse_args()
     try:
         store = SQLiteStore(args.data_dir)
         if args.command == "ingest":
             result = {"ingest_ids": store.ingest_csvs(args.paths, media=args.media)}
+        elif args.command == "clear-cache":
+            ResultCache(store).clear()
+            result = {"cache_cleared": True}
         else:
-            summary = summarize_dataset(store.load())
+            summary = StoreAnalysis.load(store).summary()
             result = {
                 "characters": summary.report.character_count,
                 "works": summary.work_count,
@@ -33,7 +41,7 @@ def main() -> int:
                 "mappings": summary.report.mapping_count,
                 "by_medium": [asdict(row) for row in summary.by_medium],
             }
-    except (OSError, ValueError, RuntimeError) as error:
+    except (OSError, ValueError, RuntimeError, sqlite3.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(result, ensure_ascii=False))
     return 0

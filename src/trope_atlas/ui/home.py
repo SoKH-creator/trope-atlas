@@ -6,6 +6,8 @@ from trope_atlas.analysis import (
     analyze_association,
     summarize_dataset,
 )
+from trope_atlas.analysis.cache import SnapshotChanged
+from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import (
     DataLoadError,
     Dataset,
@@ -42,8 +44,6 @@ _BLOCKED = "SOURCE_PERMISSION_BLOCKED: 권한이 확인된 합성 예제를 선�
 
 
 def _load_dataset(source: str) -> Dataset:
-    if source == _STORE_SOURCE:
-        return SQLiteStore().load()
     if source == "합성 예제":
         return load_csv(_ROOT / "examples" / "characters.csv")
     if source == "매체 비교 합성 예제":
@@ -91,17 +91,18 @@ def render_home() -> None:
         return
     if reload_requested:
         try:
-            dataset = _load_dataset(source)
+            analysis = (
+                StoreAnalysis.load(SQLiteStore()) if source == _STORE_SOURCE else None
+            )
+            dataset = analysis.dataset if analysis else _load_dataset(source)
             dataset.require_current_permission()
+            summary = analysis.summary() if analysis else summarize_dataset(dataset)
         except (OSError, ValueError, RuntimeError) as error:
             st.session_state["data_load_error"] = f"데이터 로딩 실패 — {error}"
         else:
-            st.session_state[_SUMMARY] = summarize_dataset(dataset)
             st.session_state[_DATASET] = dataset
-            st.session_state["_d1_session_receipt"] = (
-                dataset,
-                st.session_state[_SUMMARY],
-            )
+            st.session_state[_SUMMARY] = summary
+            st.session_state["_d1_session_receipt"] = (dataset, summary, analysis)
     if error_message := st.session_state.get("data_load_error"):
         st.error(error_message)
         return
@@ -111,22 +112,49 @@ def render_home() -> None:
         return
 
     receipt = st.session_state.get("_d1_session_receipt")
+    display = st.empty()
     try:
-        if receipt is None or receipt[0] is not dataset:
+        if receipt is None or len(receipt) != 3 or receipt[0] is not dataset:
             raise DataLoadError(_BLOCKED)
+        _, summary, analysis = receipt
         dataset.require_current_permission()
-        if source == _STORE_SOURCE and not reload_requested:
-            if SQLiteStore().load() != dataset:
+        if source == _STORE_SOURCE:
+            if not isinstance(analysis, StoreAnalysis):
+                raise DataLoadError(_BLOCKED)
+            if analysis.cache.store.path != SQLiteStore().path:
                 raise DataLoadError(
-                    "활성 스냅샷이 변경되었습니다. 데이터 확인을 다시 누르세요."
+                    "STORE_SNAPSHOT_CHANGED: 데이터 확인을 다시 누르세요."
                 )
-    except (OSError, ValueError, RuntimeError) as error:
+            try:
+                analysis.validate()
+            except SnapshotChanged:
+                reset_discovery()
+                reset_evidence(keep_expansion=True)
+                analysis = StoreAnalysis.load(analysis.cache.store)
+                dataset = analysis.dataset
+                summary = analysis.summary()
+                st.session_state[_DATASET] = dataset
+                st.session_state[_SUMMARY] = summary
+                st.session_state["_d1_session_receipt"] = (dataset, summary, analysis)
+        with display.container():
+            _render_dataset(dataset, summary, analysis)
+            if analysis:
+                analysis.validate()
+    except (OSError, DataLoadError, RuntimeError) as error:
+        display.empty()
         st.session_state.pop(_DATASET, None)
         st.session_state.pop(_SUMMARY, None)
         st.session_state.pop("_d1_session_receipt", None)
+        reset_discovery()
+        reset_evidence()
+        reset_explorer()
         st.error(f"데이터 로딩 실패 — {error}")
-        return
-    _render_dashboard(receipt[1])
+
+
+def _render_dataset(
+    dataset: Dataset, summary: DatasetSummary, analysis: StoreAnalysis | None
+) -> None:
+    _render_dashboard(summary)
     filters = render_analysis_filters(dataset)
     scope = filters.scope(dataset)
     valid_works = (
@@ -136,11 +164,9 @@ def render_home() -> None:
     )
     for group in WORK_GROUPS:
         retain_work_selection(group, valid_works, persist=True)
-    _render_association(dataset, filters, scope)
-    render_discovery(dataset, filters, scope)
-    render_explorer(
-        dataset, SQLiteStore().metadata if source == _STORE_SOURCE else None
-    )
+    _render_association(dataset, filters, scope, analysis)
+    render_discovery(dataset, filters, scope, analysis=analysis)
+    render_explorer(dataset, analysis.cache.store.metadata if analysis else None)
 
 
 def _render_dashboard(summary: DatasetSummary) -> None:
@@ -174,7 +200,10 @@ def _render_dashboard(summary: DatasetSummary) -> None:
 
 
 def _render_association(
-    dataset: Dataset, filters: AnalysisFilters, scope: frozenset[str] | None
+    dataset: Dataset,
+    filters: AnalysisFilters,
+    scope: frozenset[str] | None,
+    analysis: StoreAnalysis | None = None,
 ) -> None:
     st.header("트로프 연관성")
     count = len(dataset.characters) if scope is None else len(scope)
@@ -224,7 +253,11 @@ def _render_association(
         st.info("서로 다른 두 트로프를 선택하세요.")
         return
 
-    result = analyze_association(dataset, trope_a, trope_b, scope=scope)
+    result = (
+        analysis.association(trope_a, trope_b, filters=filters)
+        if analysis
+        else analyze_association(dataset, trope_a, trope_b, scope=scope)
+    )
     if not filters.meets_minimum(result.cooccurrence_count):
         st.info(
             f"이 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
@@ -260,7 +293,9 @@ def _render_association(
         "Lift만으로 인과관계나 통계적 유의성을 판단할 수 없습니다."
     )
     render_comparison(dataset, trope_a, trope_b, filters, scope)
-    selected = render_expansion(dataset, (trope_a, trope_b), tropes, filters, scope)
+    selected = render_expansion(
+        dataset, (trope_a, trope_b), tropes, filters, scope, analysis=analysis
+    )
     render_evidence(dataset, selected, filters, scope)
 
 
