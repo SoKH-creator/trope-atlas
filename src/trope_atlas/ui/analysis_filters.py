@@ -43,7 +43,7 @@ def retain_work_selection(
 
 
 def _reset_draft(prefix: str) -> None:
-    for key, value in (("medium", None), ("works", []), ("minimum", 1)):
+    for key, value in (("medium", None), ("works", []), ("minimum", 5)):
         st.session_state[prefix + key] = value
 
 
@@ -52,8 +52,9 @@ def render_analysis_filters(
     *,
     prefix: str,
     defaults: AnalysisFilters,
+    minimum_in_details: bool = False,
 ) -> AnalysisFilters:
-    medium_column, work_column, minimum_column = st.columns((2, 3, 1.4))
+    medium_column, work_column = st.columns(2)
     media: tuple[Medium | None, ...] = (None, "animated", "live")
     if dataset.medium_to_characters.get("unknown"):
         media += ("unknown",)
@@ -78,14 +79,19 @@ def render_analysis_filters(
         default=[key for key in defaults.work_keys or () if key in labels],
         placeholder="작품명 검색 · 미선택 시 모든 작품",
     )
-    minimum = minimum_column.number_input(
-        "최소 동시 등장 수",
+    settings = st.expander("세부 설정") if minimum_in_details else st.container()
+    if minimum_in_details:
+        settings.caption(
+            "함께 등장한 캐릭터 수가 너무 적은 조합을 후보 목록에서 제외합니다."
+        )
+    minimum = settings.number_input(
+        "최소 등장 캐릭터 수",
         min_value=1,
         step=1,
         value=defaults.min_cooccurrence,
         key=prefix + "minimum",
     )
-    st.button("분석 필터 초기화", on_click=_reset_draft, args=(prefix,))
+    st.button("초기화", on_click=_reset_draft, args=(prefix,))
     return AnalysisFilters(
         medium, min_cooccurrence=minimum, work_keys=tuple(selected) or None
     )

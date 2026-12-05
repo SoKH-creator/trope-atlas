@@ -9,6 +9,14 @@ def nav(app: AppTest, page: str) -> None:
     assert not app.exception
 
 
+def auto_discovery(app: AppTest) -> None:
+    nav(app, DISCOVERY)
+    app.segmented_control(key="dg_discovery_mode").set_value(
+        "자동 유형 후보 탐색"
+    ).run()
+    assert not app.exception
+
+
 def apply(app: AppTest, page: str = ANALYSIS) -> None:
     app.button(key=f"dg_{page}_apply").click().run()
     assert not app.exception
@@ -29,7 +37,7 @@ def search(app: AppTest, query: str, kind: str | None = None) -> None:
     next(button for button in app.button if button.label == "검색").click().run()
     assert not app.exception
     if kind:
-        app.radio(key="dg_kind").set_value(kind).run()
+        app.segmented_control(key="dg_kind").set_value(kind).run()
         assert not app.exception
 
 

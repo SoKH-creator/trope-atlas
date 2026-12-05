@@ -6,37 +6,40 @@ headless = true
 gatherUsageStats = false
 
 [theme]
-font = "system-ui, sans-serif"
-headingFontSizes = ["2.25rem", "1.75rem", "1.25rem", "1.0625rem", "1rem", "0.9375rem"]
-baseRadius = "0.5rem"
-buttonRadius = "0.375rem"
+font = "system-ui, Malgun Gothic, sans-serif"
+headingFontSizes = ["1.75rem", "1.25rem", "1rem", "1rem", "1rem", "1rem"]
+baseRadius = "8px"
+buttonRadius = "6px"
 showWidgetBorder = true
 
 [theme.light]
-backgroundColor = "#F5F7FA"
-secondaryBackgroundColor = "#FFFFFF"
-primaryColor = "#426AA3"
-textColor = "#1E293B"
-borderColor = "#D7DFE9"
-grayColor = "#5D6D84"
-grayBackgroundColor = "#E5EDF8"
+backgroundColor = "#F6F6EE"
+secondaryBackgroundColor = "#FFFFFC"
+primaryColor = "#667342"
+textColor = "#363C2D"
+borderColor = "#DCE1CE"
+grayColor = "#6A715A"
+grayBackgroundColor = "#E8ECD9"
 
 [theme.light.sidebar]
-backgroundColor = "#1E293B"
-secondaryBackgroundColor = "#263C59"
-primaryColor = "#91B4EB"
+backgroundColor = "#393F2D"
+secondaryBackgroundColor = "#393F2D"
+primaryColor = "#667342"
 textColor = "#FFFFFF"
-borderColor = "#35455D"
+borderColor = "#DCE1CE"
 
 [theme.dark]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
-primaryColor = "#91B4EB"
-textColor = "#E2E8F0"
-borderColor = "#35455D"
-grayColor = "#A3B2C7"
-grayBackgroundColor = "#263C59"
+backgroundColor = "#1C2117"
+secondaryBackgroundColor = "#292F22"
+primaryColor = "#B9CE89"
+textColor = "#E8EEDC"
+borderColor = "#48553A"
+grayColor = "#B0BE9D"
+grayBackgroundColor = "#3A482B"
 
 [theme.dark.sidebar]
-backgroundColor = "#101827"
-secondaryBackgroundColor = "#263C59"
+backgroundColor = "#141910"
+secondaryBackgroundColor = "#141910"
+primaryColor = "#B9CE89"
+textColor = "#E8EEDC"
+borderColor = "#48553A"

@@ -32,11 +32,17 @@ from trope_atlas.ui.analysis_filters import (
 )
 from trope_atlas.ui.catalog import build_catalog
 from trope_atlas.ui.comparison import WORK_GROUPS, render_comparison
-from trope_atlas.ui.discovery import render_discovery, reset_discovery
+from trope_atlas.ui.discovery import (
+    render_automatic_controls,
+    render_discovery,
+    reset_discovery,
+)
 from trope_atlas.ui.explorer import (
     EXPANSION_APPLIED,
+    apply_expansion,
     render_evidence,
     render_expansion,
+    render_expansion_controls,
     reset_evidence,
     retain_expansion_selection,
 )
@@ -44,12 +50,16 @@ from trope_atlas.ui.labels import trope_label
 from trope_atlas.ui.portal import (
     ANALYSIS,
     DISCOVERY,
+    ENTRIES,
     HOME,
     MANAGEMENT,
+    PENDING,
+    SEARCH,
     confirm_transfer,
     render_menu,
     render_navigation,
 )
+from trope_atlas.ui.previews import render_candidate_preview
 from trope_atlas.ui.resources import (
     CONFIDENCE,
     DEMO_NOTICE,
@@ -62,7 +72,7 @@ from trope_atlas.ui.resources import (
     TROPE_SELECTION_REMOVED,
 )
 from trope_atlas.ui.start_settings import load_start_choice, save_start_choice
-from trope_atlas.ui.theme import MEDIA_COLORS, render_styles
+from trope_atlas.ui.theme import LIFT_COLORS, MEDIA_COLORS, render_styles
 from trope_atlas.ui.workspace import Conditions, Workspace
 
 _ROOT = REPO_ROOT
@@ -93,7 +103,12 @@ def render_home() -> None:
     sources = (*_SYNTHETIC_SOURCES, _STORE_SOURCE)
     active = st.session_state.get(_DATASET) is not None
     route = render_menu() if active else HOME
-    render_styles()
+    width = (
+        1200
+        if route in (ANALYSIS, DISCOVERY, *PENDING)
+        else (1040 if route in (SEARCH, *ENTRIES, "상세") else 960)
+    )
+    render_styles(width, navigation=active)
     if not active:
         st.title("Trope Atlas")
     show_controls = not active or route == MANAGEMENT
@@ -109,20 +124,21 @@ def render_home() -> None:
                 "저장된 시작 설정을 사용할 수 없습니다. 데이터를 다시 선택하세요."
             )
             saved = None
+        if not active and saved:
+            reuse = st.button("준비된 데이터로 시작", type="primary")
+            source_area = st.expander("데이터 다시 선택")
+        else:
+            source_area = st.container()
         source_options = (*sources, "로컬 ALOHA")
         current_source = st.session_state.get("data_source", _DEMO_SOURCE)
-        source = st.radio(
+        source = source_area.radio(
             "데이터 원본",
             source_options,
             index=source_options.index(current_source),
             key="dg_source",
         )
-        if not active and saved and st.button("준비된 데이터로 시작"):
-            source, reuse = saved, True
-        if not active and saved:
-            st.caption(
-                "다른 데이터로 시작하려면 아래에서 데이터를 선택하고 확인하세요."
-            )
+        if reuse:
+            source = saved
     else:
         source = st.session_state["data_source"]
     allowed = source in sources
@@ -132,13 +148,16 @@ def render_home() -> None:
             "ALOHA 연구진 배포 페이지", "https://cs.uwaterloo.ca/~jhoey/research/aloha/"
         )
     if show_controls and source == _DEMO_SOURCE:
-        st.caption(DEMO_NOTICE)
+        source_area.caption(DEMO_NOTICE)
     reload_requested = reuse
     if show_controls:
         reload_requested = (
-            st.button("데이터 확인", disabled=not allowed, key="dg_load") or reuse
+            source_area.button(
+                "데이터 확인", disabled=not allowed, key="dg_load", type="primary"
+            )
+            or reuse
         )
-        remember = st.checkbox("다음 시작에 이 선택 저장", key="dg_remember")
+        remember = source_area.checkbox("다음 시작에 이 선택 저장", key="dg_remember")
     if show_controls and source == _STORE_SOURCE:
         reload_requested = _local_csv_controls() or reload_requested
     if (
@@ -332,7 +351,7 @@ def _render_dataset(
     state, catalog = _get_workspace(dataset, analysis)
     if not dataset.characters:
         st.info("분석할 캐릭터가 없습니다.")
-    if any(
+    if route != HOME and any(
         character.source_id == DEMO_SOURCE for character in dataset.characters.values()
     ):
         st.caption(DEMO_NOTICE)
@@ -363,14 +382,19 @@ def _discard_edits(state: Workspace, route: str, prefix: str) -> None:
     for name in ("medium", "works", "minimum"):
         st.session_state.pop(prefix + name, None)
     if route == ANALYSIS:
-        for key in ("trope_a", "trope_b"):
+        for key in ("trope_a", "trope_b", "evidence_extra"):
             st.session_state.pop(key, None)
+        st.session_state["evidence_extra"] = list(
+            st.session_state.get(EXPANSION_APPLIED, ())
+        )
+    else:
+        st.session_state.pop("dg_manual_tropes", None)
 
 
 def _render_analysis(dataset, analysis, route, state, catalog) -> None:
     st.caption(f"홈 / 분석 / {route}")
     st.header(route)
-    applied = state.applied.get(route, Conditions())
+    applied = state.applied.get(route, Conditions(AnalysisFilters(min_cooccurrence=5)))
     prefix = f"dg_{route}_"
     if st.session_state.pop("dg_analysis_seed", False):
         state.edits.pop(route, None)
@@ -389,16 +413,27 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
         for key, value in state.analysis_widgets.items():
             if key not in st.session_state:
                 st.session_state[key] = value
-    focus = st.toggle("집중 모드", key=prefix + "focus")
-    with (
-        st.container(border=True, key="ta_conditions"),
-        st.expander(
-            "분석 조건 및 세부 설정", expanded=not focus and not bool(applied.tropes)
-        ),
-    ):
-        draft = render_analysis_filters(
-            dataset, prefix=prefix, defaults=state.edits.get(route, applied).filters
+    mode = ""
+    if route == DISCOVERY:
+        mode = (
+            st.segmented_control(
+                "탐색 방식",
+                ("수동 조합 탐색", "자동 유형 후보 탐색"),
+                default="수동 조합 탐색",
+                key="dg_discovery_mode",
+                label_visibility="collapsed",
+            )
+            or "수동 조합 탐색"
         )
+    if route == DISCOVERY and mode == "자동 유형 후보 탐색":
+        st.caption("데이터에서 반복해서 함께 등장하는 트로프 조합을 찾습니다.")
+        size = st.selectbox("조합 크기", (2, 3, 4), key="dg_candidate_size")
+        if size != 2:
+            render_candidate_preview(size)
+            return
+    automatic = None
+    with st.container(border=True, key="ta_conditions"):
+        st.subheader("분석 조건")
         draft_tropes = applied.tropes
         if route == ANALYSIS:
             labels = {key: trope_label(dataset, key) for key in catalog["trope"]}
@@ -425,16 +460,62 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 selected.append(choice)
             state.pair_edits[route] = tuple(selected)
             draft_tropes = tuple(choice for choice in selected if choice is not None)
-            if draft_tropes == applied.tropes[:2]:
-                draft_tropes = applied.tropes
+        elif mode == "수동 조합 탐색":
+            labels = {key: trope_label(dataset, key) for key in catalog["trope"]}
+            draft_tropes = tuple(
+                st.multiselect(
+                    "선택 트로프",
+                    tuple(labels),
+                    default=list(state.edits.get(route, applied).tropes),
+                    format_func=labels.__getitem__,
+                    key="dg_manual_tropes",
+                    max_selections=10,
+                )
+            )
+        draft = render_analysis_filters(
+            dataset,
+            prefix=prefix,
+            defaults=state.edits.get(route, applied).filters,
+            minimum_in_details=route == ANALYSIS or mode == "수동 조합 탐색",
+        )
+        expansion = st.container() if route == ANALYSIS else None
         state.edits[route] = Conditions(draft, draft_tropes)
-        if st.button("조건 적용", key=prefix + "apply"):
-            if draft_tropes != applied.tropes:
+        _, apply_column = st.columns((3, 1))
+        is_auto = route == DISCOVERY and mode == "자동 유형 후보 탐색"
+        apply_clicked = apply_column.button(
+            "범위 적용" if is_auto else "분석 실행",
+            key=prefix + "apply",
+            type="secondary" if is_auto else "primary",
+            width="stretch",
+        )
+        if is_auto:
+            automatic = render_automatic_controls()
+            apply_clicked = apply_clicked or automatic[-1]
+        if apply_clicked:
+            if route == ANALYSIS and draft_tropes != applied.tropes[:2]:
                 evidence_open = st.session_state.get("evidence_open", False)
+                extras = tuple(st.session_state.get("evidence_extra", ()))
+                previous_extras = st.session_state.get(EXPANSION_APPLIED, ())
                 reset_evidence()
+                if extras != previous_extras:
+                    extras = tuple(key for key in extras if key not in draft_tropes)
+                    st.session_state["evidence_extra"] = list(extras)
+                    st.session_state[EXPANSION_APPLIED] = extras
                 st.session_state["evidence_open"] = evidence_open
+            elif route == ANALYSIS:
+                apply_expansion()
             applied = state.edits[route]
             state.applied[route] = applied
+        if expansion is not None:
+            with expansion:
+                if retain_expansion_selection(options):
+                    st.info(TROPE_SELECTION_REMOVED)
+                render_expansion_controls(
+                    dataset,
+                    options,
+                    tuple(selected),
+                    pair_applied=tuple(selected) == applied.tropes[:2],
+                )
         if state.edits[route] != applied:
             st.button(
                 "조건 편집 취소",
@@ -463,7 +544,11 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             }
         )
         retain_work_selection(group, valid, persist=True)
-    center, side = (st.container(), None) if focus else st.columns((3, 1))
+    center, side = (
+        (st.container(), None)
+        if route == ANALYSIS
+        else st.container(key="ta_chart_panel_discovery").columns((3, 1))
+    )
     inspector = None
     if side is not None:
         with side.container(border=True, key="ta_inspector"):
@@ -474,7 +559,7 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                     st.write(trope_label(dataset, key))
             elif route == ANALYSIS:
                 st.caption("적용한 조합 없음")
-            st.caption(f"최소 동시 등장 수 {filters.min_cooccurrence:,}건")
+            st.caption(f"최소 등장 캐릭터 수 {filters.min_cooccurrence:,}명")
     with center, st.container(border=True, key="ta_results"):
         if route == DISCOVERY:
             render_discovery(
@@ -484,6 +569,9 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 analysis=analysis,
                 workspace=state,
                 inspector=inspector,
+                mode=mode,
+                selected=applied.tropes,
+                automatic=automatic,
             )
         else:
             _render_association(
@@ -566,8 +654,6 @@ def _render_association(
         st.info("현재 분석 범위에 해당하는 캐릭터가 없습니다.")
         return
     valid = dataset.trope_id_to_characters
-    if retain_expansion_selection(valid):
-        st.info(TROPE_SELECTION_REMOVED)
     tropes = sorted(valid, key=lambda key: (dataset.trope_display_label(key), key))
     if len(tropes) < 2:
         st.info("분석하려면 서로 다른 트로프가 두 개 이상 필요합니다.")
@@ -580,7 +666,7 @@ def _render_association(
         f"적용한 조합 · {trope_label(dataset, trope_a)} + {trope_label(dataset, trope_b)}"
     )
     if trope_a == trope_b:
-        reset_evidence()
+        reset_evidence(keep_expansion=True)
         st.info("서로 다른 두 트로프를 선택하세요.")
         return
 
@@ -589,45 +675,58 @@ def _render_association(
         if analysis
         else analyze_association(dataset, trope_a, trope_b, scope=scope)
     )
-    if not filters.meets_minimum(result.cooccurrence_count):
-        st.info(
-            f"이 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
+    with st.container(key="ta_core_metrics"):
+        first, second = st.columns(2)
+        with first, st.container(key="ta_metric_core_1", border=True):
+            st.metric(LIFT, _format_metric(result.lift))
+            st.caption("1은 두 트로프가 독립일 때의 기대 수준입니다.")
+            swatches = " · ".join(
+                f'<span style="color:{color}">●</span> {label}'
+                for color, label in zip(
+                    LIFT_COLORS.values(), ("1 미만", "1", "1 초과"), strict=True
+                )
+            )
+            st.html(f'<div style="font-size:13px">{swatches}</div>')
+        with second, st.container(key="ta_metric_core_2", border=True):
+            for column, (direction, value) in zip(
+                st.columns(2),
+                (
+                    ("A → B", result.confidence_a_to_b),
+                    ("B → A", result.confidence_b_to_a),
+                ),
+                strict=True,
+            ):
+                column.metric(
+                    f"{CONFIDENCE} ({direction})",
+                    _format_metric(value, percentage=True),
+                )
+            st.caption("화살표 왼쪽 트로프가 등장한 캐릭터를 각각 분모로 사용합니다.")
+    with st.container(key="ta_metric_support", border=True):
+        st.subheader("등장 통계 및 계산 근거")
+        for column, (label, value) in zip(
+            st.columns(3),
+            (
+                ("동시 등장 수", f"{result.cooccurrence_count:,}"),
+                (EXPECTED, _format_metric(result.expected)),
+                (SUPPORT, _format_metric(result.support, percentage=True)),
+            ),
+            strict=True,
+        ):
+            column.metric(label, value)
+        st.caption(
+            f"분석 범위 캐릭터 수 {result.character_count:,}명 · "
+            f"트로프 A 빈도 {result.count_a:,}명 · 트로프 B 빈도 {result.count_b:,}명"
         )
-    st.caption(
-        "등장 비율과 기대 등장 수는 현재 분석 범위의 캐릭터 수를 기준으로 계산합니다."
-    )
-    metrics = (
-        ("분석 범위 캐릭터 수", f"{result.character_count:,}"),
-        ("트로프 A 빈도", f"{result.count_a:,}"),
-        ("트로프 B 빈도", f"{result.count_b:,}"),
-        ("동시 등장 수", f"{result.cooccurrence_count:,}"),
-        (EXPECTED, _format_metric(result.expected)),
-        (SUPPORT, _format_metric(result.support, percentage=True)),
-        (LIFT, _format_metric(result.lift)),
-        (
-            f"{CONFIDENCE} (A → B)",
-            _format_metric(result.confidence_a_to_b, percentage=True),
-        ),
-        (
-            f"{CONFIDENCE} (B → A)",
-            _format_metric(result.confidence_b_to_a, percentage=True),
-        ),
-    )
-    columns = st.columns(3)
-    for index, (label, value) in enumerate(metrics):
-        columns[index % len(columns)].metric(label, value)
-
-    st.caption(
-        "조건부 등장 비율(Confidence)은 출발 트로프를 가진 캐릭터 중 두 트로프를 모두 가진 비율입니다. "
-        "연관성(lift)은 독립일 때의 기대 횟수 대비 관측 횟수입니다. "
-        "1보다 크면 기대보다 자주, 1보다 작으면 기대보다 드물게 동시 등장합니다. "
-        "인과관계와 통계적 유의성은 별도의 검정이 필요합니다."
-    )
-    render_comparison(dataset, trope_a, trope_b, filters, scope)
+        with st.expander("수식 및 해석"):
+            st.write("기대 등장 수 = A 빈도 × B 빈도 ÷ 분석 범위 캐릭터 수")
+            st.write("등장 비율 = 동시 등장 수 ÷ 분석 범위 캐릭터 수")
+            st.write("연관성(lift) = 동시 등장 수 ÷ 기대 등장 수")
+            st.write("조건부 등장 비율 = 동시 등장 수 ÷ 출발 트로프 빈도")
     selected = render_expansion(
         dataset, (trope_a, trope_b), tropes, filters, scope, analysis=analysis
     )
     render_evidence(dataset, selected, filters, scope)
+    render_comparison(dataset, trope_a, trope_b, filters, scope)
 
 
 def _format_metric(value: float | None, *, percentage: bool = False) -> str:

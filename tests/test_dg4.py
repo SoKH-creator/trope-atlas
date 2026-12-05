@@ -58,7 +58,9 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     assert not app.metric
     assert any("분모 10명" in caption.value for caption in app.caption)
     nav(app, "캐릭터 분포도")
-    assert any("GUI 미리보기 — 실제 분석 결과 아님" == item.value for item in app.info)
+    assert any(
+        "GUI 미리보기 — 실제 분석 결과가 아닙니다." == item.value for item in app.info
+    )
 
 
 def test_preview_routes_use_disabled_controls_and_leave_analysis_state_intact():
@@ -67,7 +69,6 @@ def test_preview_routes_use_disabled_controls_and_leave_analysis_state_intact():
     workspace = app.session_state["dg_workspace"]
     before = (dict(workspace.applied), workspace.selected, workspace.transfer)
     for route, charts in (
-        ("다항목 유형 후보 탐색", 1),
         ("캐릭터 분포도", 2),
         ("시대별 탐색", 3),
     ):
@@ -76,6 +77,28 @@ def test_preview_routes_use_disabled_controls_and_leave_analysis_state_intact():
         assert app.selectbox
         assert all(control.disabled for control in app.selectbox)
         assert any(
-            item.value == "GUI 미리보기 — 실제 분석 결과 아님" for item in app.info
+            item.value == "GUI 미리보기 — 실제 분석 결과가 아닙니다."
+            for item in app.info
         )
         assert (workspace.applied, workspace.selected, workspace.transfer) == before
+
+
+def test_discovery_prototypes_do_not_apply_actual_scope():
+    app = AppTest.from_file(APP_PATH).run()
+    load(app)
+    nav(app, "캐릭터 유형 발견")
+    app.radio(key="dg_캐릭터 유형 발견_medium").set_value("animated").run()
+    app.button(key="dg_캐릭터 유형 발견_apply").click().run()
+    workspace = app.session_state["dg_workspace"]
+    applied = dict(workspace.applied)
+    app.segmented_control(key="dg_discovery_mode").set_value(
+        "자동 유형 후보 탐색"
+    ).run()
+    app.selectbox(key="dg_candidate_size").set_value(3).run()
+    assert app.button(key="dg_prototype_run").disabled
+    assert not any(control.key == "discovery_run" for control in app.button)
+    assert workspace.applied == applied
+    app.selectbox(key="dg_candidate_size").set_value(2).run()
+    assert app.radio(key="dg_캐릭터 유형 발견_medium").value == "animated"
+    assert workspace.applied == applied
+    assert not app.exception

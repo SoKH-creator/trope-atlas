@@ -115,7 +115,7 @@ def _render_character_detail(
         )
 
 
-def _apply_expansion() -> None:
+def apply_expansion() -> None:
     st.session_state[EXPANSION_APPLIED] = tuple(
         st.session_state.get(_EVIDENCE_EXTRA, ())
     )
@@ -124,29 +124,25 @@ def _apply_expansion() -> None:
 def _add_candidate() -> None:
     candidate = st.session_state.pop(_EXPANSION_CANDIDATE, None)
     if candidate is not None:
-        applied = st.session_state.get(EXPANSION_APPLIED, ())
+        applied = st.session_state.get(_EVIDENCE_EXTRA, ())
         selection = tuple(dict.fromkeys((*applied, candidate)))
         st.session_state[_EVIDENCE_EXTRA] = list(selection)
-        st.session_state[EXPANSION_APPLIED] = selection
 
 
-def render_expansion(
+def render_expansion_controls(
     dataset: Dataset,
-    pair: tuple[str, str],
     tropes: list[str],
-    filters: AnalysisFilters,
-    scope: frozenset[str] | None,
+    pair: tuple[str | None, ...],
     *,
-    analysis: StoreAnalysis | None = None,
-) -> tuple[str, ...]:
-    st.subheader("조합 확장")
+    pair_applied: bool,
+) -> None:
     labels = {key: trope_label(dataset, key) for key in tropes}
     additional = st.multiselect(
-        "조합에 추가할 트로프",
+        "조합 확장 · 추가 트로프 선택",
         [trope for trope in tropes if trope not in pair],
         format_func=labels.__getitem__,
         key=_EVIDENCE_EXTRA,
-        disabled=len(tropes) == len(pair),
+        disabled=any(key is None for key in pair),
     )
     applied = tuple(
         key
@@ -155,12 +151,33 @@ def render_expansion(
     )
     st.button(
         "확장 조합 적용",
-        on_click=_apply_expansion,
+        on_click=apply_expansion,
         key="expansion_apply",
-        disabled=tuple(additional) == applied,
+        disabled=not pair_applied or tuple(additional) == applied,
     )
     if tuple(additional) != applied:
         st.info("확장 조합에 미적용 변경이 있습니다.")
+
+
+def render_expansion(
+    dataset: Dataset,
+    pair: tuple[str, ...],
+    tropes: list[str],
+    filters: AnalysisFilters,
+    scope: frozenset[str] | None,
+    *,
+    analysis: StoreAnalysis | None = None,
+    allow_add: bool = True,
+    candidate_limit: int = _EXPANSION_LIMIT,
+    on_candidate=None,
+) -> tuple[str, ...]:
+    st.subheader("조합 확장")
+    labels = {key: trope_label(dataset, key) for key in tropes}
+    applied = tuple(
+        key
+        for key in st.session_state.get(EXPANSION_APPLIED, ())
+        if allow_add and key in labels and key not in pair
+    )
     selected = (*pair, *applied)
     sort_by = st.selectbox(
         "후보 정렬",
@@ -185,8 +202,19 @@ def render_expansion(
         st.info("현재 조합과 필터에 해당하는 추가 후보가 없습니다.")
         return selected
 
-    top = result.candidates[:_EXPANSION_LIMIT]
-    st.caption(f"후보 {len(result.candidates):,}개 중 {len(top):,}개 표시")
+    total = len(result.candidates)
+    if on_candidate and total > candidate_limit:
+        page = st.number_input(
+            "후보 페이지",
+            1,
+            (total + candidate_limit - 1) // candidate_limit,
+            key="dg_manual_candidate_page",
+        )
+    else:
+        page = 1
+    offset = (page - 1) * candidate_limit
+    top = result.candidates[offset : offset + candidate_limit]
+    st.caption(f"후보 {total:,}개 중 {offset + 1:,}–{offset + len(top):,} 표시")
     st.dataframe(
         [
             {
@@ -205,14 +233,18 @@ def render_expansion(
             LIFT: st.column_config.NumberColumn(format="%.3f"),
         },
     )
+    if not allow_add and on_candidate is None:
+        return selected
     candidate = st.selectbox(
         "추가할 후보",
         [dataset.stable_trope_id(item.trope) for item in top],
         format_func=labels.__getitem__,
         index=None,
-        key=_EXPANSION_CANDIDATE,
+        key=_EXPANSION_CANDIDATE if on_candidate is None else "dg_manual_candidate",
     )
-    st.button("후보 추가", disabled=candidate is None, on_click=_add_candidate)
+    st.button(
+        "후보 추가", disabled=candidate is None, on_click=on_candidate or _add_candidate
+    )
     return selected
 
 

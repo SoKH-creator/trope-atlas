@@ -1,11 +1,20 @@
+from dataclasses import replace
 from functools import partial
+from itertools import combinations
 
+import networkx as nx
 import streamlit as st
 
-from trope_atlas.analysis import AnalysisFilters, FrequentPair, FrequentPairSort
+from trope_atlas.analysis import (
+    AnalysisFilters,
+    FrequentPair,
+    FrequentPairSort,
+    analyze_association,
+)
 from trope_atlas.analysis.frequent_pairs import analyze_frequent_pairs
 from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import Dataset
+from trope_atlas.ui.explorer import render_evidence, render_expansion
 from trope_atlas.ui.labels import trope_label
 from trope_atlas.ui.resources import LIFT, SUPPORT
 from trope_atlas.ui.theme import GRAPH_SECONDARY
@@ -56,6 +65,28 @@ def _apply_pair(dataset, pairs, key, filters, workspace) -> None:
         )
 
 
+def render_automatic_controls() -> tuple[float, FrequentPairSort, int, float, bool]:
+    minimum_lift = st.number_input(
+        "최소 연관성(lift)", min_value=0.0, step=0.1, key="dg_minimum_lift"
+    )
+    with st.expander("자동 탐색 세부 설정"):
+        columns = st.columns(3)
+        support_percent = columns[0].number_input(
+            f"최소 {SUPPORT} (%)", 0.0, 100.0, step=0.1, key=_SUPPORT
+        )
+        sort_by = columns[1].selectbox(
+            "조합 정렬",
+            list(_SORT_LABELS),
+            format_func=_SORT_LABELS.__getitem__,
+            key=_SORT,
+        )
+        limit = columns[2].number_input(
+            "최대 결과 개수", 1, 500, 100, step=1, key=_LIMIT
+        )
+    requested = st.button("빈발 조합 탐색", key="discovery_run", type="primary")
+    return support_percent, sort_by, limit, minimum_lift, requested
+
+
 def render_discovery(
     dataset: Dataset,
     filters: AnalysisFilters,
@@ -64,8 +95,16 @@ def render_discovery(
     analysis: StoreAnalysis | None = None,
     workspace: Workspace,
     inspector=None,
+    mode: str,
+    selected: tuple[str, ...],
+    automatic: tuple[float, FrequentPairSort, int, float, bool] | None = None,
 ) -> None:
-    st.subheader("빈발 트로프 조합 탐색")
+    if mode == "수동 조합 탐색":
+        _render_manual(dataset, filters, scope, selected, analysis, inspector)
+        return
+    assert automatic is not None
+    support_percent, sort_by, limit, minimum_lift, requested = automatic
+    st.subheader("빈발 트로프 조합 결과")
     count = len(dataset.characters) if scope is None else len(scope)
     st.caption(f"현재 분석 범위 캐릭터 수 {count:,}명")
     if not count:
@@ -73,14 +112,6 @@ def render_discovery(
         st.info("빈 범위에서는 조합을 탐색할 수 없습니다.")
         return
 
-    columns = st.columns(3)
-    support_percent = columns[0].number_input(
-        f"최소 {SUPPORT} (%)", 0.0, 100.0, step=0.1, key=_SUPPORT
-    )
-    sort_by = columns[1].selectbox(
-        "조합 정렬", list(_SORT_LABELS), format_func=_SORT_LABELS.__getitem__, key=_SORT
-    )
-    limit = columns[2].number_input("최대 결과 개수", 1, 500, 100, step=1, key=_LIMIT)
     context = (
         analysis.fingerprint if analysis else None,
         filters.medium,
@@ -90,6 +121,7 @@ def render_discovery(
         support_percent,
         sort_by,
         limit,
+        minimum_lift,
     )
     cached = st.session_state.get(_RESULT)
     if cached is not None and cached[0][:5] != context[:5]:
@@ -100,7 +132,6 @@ def render_discovery(
             "세부 설정에 미적용 변경이 있습니다. 아래에는 이전 실행 결과가 표시됩니다."
         )
 
-    requested = st.button("빈발 조합 탐색", key="discovery_run")
     if requested:
         _clear_result()
     if not requested and cached is None:
@@ -112,7 +143,7 @@ def render_discovery(
         f"실행 조건 · 최소 등장 비율 {context[5]:g}% · {_SORT_LABELS[context[6]]} 정렬 · 최대 {context[7]:,}개"
     )
     if requested or analysis:
-        _, _, _, _, _, support_percent, sort_by, limit = context
+        _, _, _, _, _, support_percent, sort_by, limit, _ = context
         with st.spinner("빈발 트로프 조합을 계산하는 중…"):
             if analysis:
                 result = analysis.frequent_pairs(
@@ -133,11 +164,32 @@ def render_discovery(
         st.session_state[_RESULT] = (context, None if analysis else result)
     else:
         result = cached[1]
-    if not result.pairs:
+    pairs = tuple(pair for pair in result.pairs if pair.lift >= context[8])
+    if not pairs:
         st.info("현재 범위와 조건에 해당하는 트로프 조합이 없습니다.")
         return
+    st.dataframe(
+        [
+            {
+                "트로프 조합": f"{trope_label(dataset, pair.trope_a)} + {trope_label(dataset, pair.trope_b)}",
+                "등장 캐릭터 수": pair.cooccurrence_count,
+                "등장 작품 수": _pair_work_count(dataset, pair, scope),
+                SUPPORT: pair.support,
+                LIFT: pair.lift,
+            }
+            for pair in pairs
+        ],
+        hide_index=True,
+        column_config={
+            SUPPORT: st.column_config.NumberColumn(format="percent"),
+            LIFT: st.column_config.NumberColumn(format="%.3f"),
+        },
+    )
+    _render_pair_picker(
+        dataset, pairs, "연관성을 분석할 조합", _PAIR, filters, workspace
+    )
     st.subheader("트로프 관계망")
-    maximum = min(MAX_RELATION_LIMIT, len(result.pairs))
+    maximum = min(MAX_RELATION_LIMIT, len(pairs))
     columns = st.columns(2)
     graph_limit = columns[0].number_input(
         "표시할 관계 수",
@@ -161,7 +213,9 @@ def render_discovery(
         "선 중앙에 동시 등장 수와 등장 비율, 연관성(lift)이 표시됩니다. "
         "관계를 선택하면 선이 강조됩니다. 표시 개수와 강조를 바꿔도 분석 분모는 유지됩니다."
     )
-    graph, shown = build_network(result, graph_limit, key=dataset.stable_trope_id)
+    graph, shown = build_network(
+        replace(result, pairs=pairs), graph_limit, key=dataset.stable_trope_id
+    )
     picked = st.session_state.get(_GRAPH_PAIR)
     selected_pair = (
         shown[picked] if picked is not None and picked < len(shown) else None
@@ -201,27 +255,77 @@ def render_discovery(
         dataset, shown, "그래프에서 분석할 관계", _GRAPH_PAIR, filters, workspace
     )
 
-    st.subheader("빈발 조합 결과")
-    st.dataframe(
-        [
-            {
-                "트로프 A": trope_label(dataset, pair.trope_a),
-                "트로프 B": trope_label(dataset, pair.trope_b),
-                "동시 등장 수": pair.cooccurrence_count,
-                SUPPORT: pair.support,
-                LIFT: pair.lift,
-            }
-            for pair in result.pairs
-        ],
-        hide_index=True,
-        column_config={
-            SUPPORT: st.column_config.NumberColumn(format="percent"),
-            LIFT: st.column_config.NumberColumn(format="%.3f"),
-        },
+
+def _pair_work_count(dataset: Dataset, pair: FrequentPair, scope) -> int:
+    members = dataset.trope_postings(pair.trope_a) & dataset.trope_postings(
+        pair.trope_b
     )
-    _render_pair_picker(
-        dataset, result.pairs, "연관성을 분석할 조합", _PAIR, filters, workspace
+    if scope is not None:
+        members &= scope
+    return len({dataset.characters[member].work_key for member in members})
+
+
+def _add_manual_candidate() -> None:
+    candidate = st.session_state.get("dg_manual_candidate")
+    draft = st.session_state.get("dg_manual_tropes", [])
+    if candidate is not None and candidate not in draft and len(draft) < 10:
+        st.session_state["dg_manual_tropes"] = [*draft, candidate]
+
+
+def _render_manual(dataset, filters, scope, selected, analysis, inspector) -> None:
+    st.subheader("트로프 관계망")
+    if not selected:
+        st.info("트로프를 선택하고 분석 실행을 누르세요.")
+        return
+    graph = nx.Graph()
+    for a, b in combinations(selected, 2):
+        result = (
+            analysis.association(a, b, filters=filters)
+            if analysis
+            else analyze_association(dataset, a, b, scope=scope)
+        )
+        if result.lift is not None:
+            graph.add_node(a, frequency=result.count_a)
+            graph.add_node(b, frequency=result.count_b)
+            graph.add_edge(a, b, pair=result)
+    if graph.edges:
+        figure = network_figure(
+            graph,
+            label=partial(trope_label, dataset),
+            node_color=GRAPH_SECONDARY[st.context.theme.type or "light"],
+        )
+        figure.update_layout(height=480)
+        st.plotly_chart(figure, key="dg_manual_graph", config={"displaylogo": False})
+        if st.button("차트 확대", key="dg_enlarge_network"):
+            _enlarge_network(figure)
+    else:
+        st.caption("연관성을 표시할 수 있는 트로프 쌍을 선택하세요.")
+    if inspector is not None:
+        with inspector:
+            st.caption("관계망에서 트로프 쌍을 가리키면 등장 통계를 볼 수 있습니다.")
+    render_expansion(
+        dataset,
+        selected,
+        list(dataset.trope_id_to_characters),
+        filters,
+        scope,
+        analysis=analysis,
+        allow_add=False,
+        candidate_limit=15,
+        on_candidate=_add_manual_candidate,
     )
+    render_evidence(dataset, selected, filters, scope)
+
+
+@st.dialog("차트 확대", width="large")
+def _enlarge_network(figure) -> None:
+    with st.container(key="ta_enlarged_chart"):
+        st.plotly_chart(
+            figure.update_layout(height=675),
+            height=675,
+            key="dg_large_network",
+            config={"displaylogo": False},
+        )
 
 
 def _render_pair_picker(

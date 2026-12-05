@@ -3,9 +3,10 @@ import streamlit as st
 from trope_atlas.analysis import AnalysisFilters
 from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import DataLoadError, Dataset
+from trope_atlas.data.demo import DEMO_SOURCE
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
-from trope_atlas.ui.previews import PREVIEW_ENTRY, render_preview
-from trope_atlas.ui.resources import KIND_LABELS, MEDIA
+from trope_atlas.ui.previews import render_preview
+from trope_atlas.ui.resources import DEMO_NOTICE, KIND_LABELS, MEDIA
 from trope_atlas.ui.workspace import Conditions, Workspace
 
 ANALYSIS = "연관성 분석"
@@ -15,17 +16,15 @@ MANAGEMENT = "데이터 관리"
 SEARCH = "통합 검색"
 ENTRIES = tuple(f"{label} 탐색" for label in KIND_LABELS.values())
 PENDING = ("캐릭터 분포도", "시대별 탐색")
-NAVIGATION = (
-    HOME,
-    SEARCH,
-    *ENTRIES,
-    ANALYSIS,
-    DISCOVERY,
-    *PENDING,
-    PREVIEW_ENTRY,
-    "데이터 현황",
-    "분석 방법",
-    MANAGEMENT,
+MENU_GROUPS = (
+    ("검색 및 탐색", (SEARCH, *ENTRIES), ("search", "person", "movie", "diamond")),
+    ("캐릭터 유형 분석", (ANALYSIS, DISCOVERY), ("query_stats", "hub")),
+    ("분석 결과 시각화", PENDING, ("scatter_plot", "timeline")),
+    (
+        "데이터 및 안내",
+        ("데이터 현황", "분석 방법", MANAGEMENT),
+        ("database", "description", "settings"),
+    ),
 )
 
 
@@ -39,21 +38,27 @@ def render_menu() -> str:
     route = st.session_state.get("dg_route", HOME)
     with st.sidebar, st.container(key="ta_menu"):
         st.header("Trope Atlas")
-        with st.expander("전체 메뉴", expanded=True):
-            for page in NAVIGATION:
-                st.button(
-                    page,
-                    key=f"dg_nav_{page}",
-                    on_click=navigate,
-                    args=(page,),
-                    icon=":material/check:" if route == page else None,
-                    width="stretch",
-                )
-        st.caption("테마 · 오른쪽 위 메뉴의 Theme에서 선택")
+        _nav_button(HOME, "home", route)
+        for title, pages, icons in MENU_GROUPS:
+            st.html(f'<div class="ta-nav-heading">{title}</div>')
+            for page, icon in zip(pages, icons, strict=True):
+                _nav_button(page, icon, route)
     return route
 
 
-def render_portal(state: Workspace, dashboard) -> None:
+def _nav_button(page: str, icon: str, route: str) -> None:
+    with st.container(key=f"ta_icon_{icon}"):
+        st.button(
+            page,
+            key=f"dg_nav_{page}",
+            type="primary" if route == page else "secondary",
+            on_click=navigate,
+            args=(page,),
+            width="stretch",
+        )
+
+
+def render_portal(state: Workspace, dashboard, *, demo: bool) -> None:
     with st.container(key="ta_portal"):
         brand, links = st.columns((2, 3), vertical_alignment="center")
         brand.subheader("Trope Atlas")
@@ -67,14 +72,14 @@ def render_portal(state: Workspace, dashboard) -> None:
                 args=(page,),
                 width="stretch",
             )
+        if demo:
+            st.caption(DEMO_NOTICE)
         with st.container(key="ta_hero"):
             st.html(
                 '<div class="ta-hero-text"><h1>캐릭터 유형을 발견하다</h1>'
                 "<p>트로프 조합으로 캐릭터의 공통점과 변화를 탐색합니다.</p></div>"
             )
-            _, search, _ = st.columns((1, 4, 1))
-            with search:
-                search_form(state, compact=True)
+            search_form(state)
         dashboard(compact=True)
         cards = (
             (ENTRIES[0], "person", "캐릭터와 기록된 특성"),
@@ -84,20 +89,16 @@ def render_portal(state: Workspace, dashboard) -> None:
             (PENDING[0], "scatter_plot", "전체 지도와 X/Y 특성 비교"),
             (PENDING[1], "timeline", "연대기와 캐릭터 유형 변천"),
         )
-        for offset in (0, 3):
-            for column, (page, icon, description) in zip(
-                st.columns(3), cards[offset : offset + 3], strict=True
-            ):
-                with column, st.container(border=True, key=f"ta_card_{icon}"):
+        with st.container(key="ta_home_cards"):
+            for page, icon, description in cards:
+                with st.container(key=f"ta_card_{icon}"):
                     st.button(
-                        page,
+                        f"**{page}**  \n{description}",
                         key=f"dg_home_{page}",
-                        icon=f":material/{icon}:",
                         on_click=navigate,
                         args=(page,),
                         width="stretch",
                     )
-                    st.caption(description)
         with st.expander("프로젝트 소개 · 분석 방법 · 데이터 현황 및 출처"):
             render_methods()
             st.button(
@@ -130,17 +131,21 @@ def render_navigation(
 ) -> None:
     metadata = analysis.cache.store.metadata if analysis else None
     if route == HOME:
-        render_portal(workspace, dashboard)
+        render_portal(
+            workspace,
+            dashboard,
+            demo=any(c.source_id == DEMO_SOURCE for c in dataset.characters.values()),
+        )
     elif route == SEARCH:
-        render_browse(workspace, catalog, metadata=metadata)
+        render_browse(dataset, workspace, catalog, metadata=metadata)
     elif route in ENTRIES:
         kind = tuple(KIND_LABELS)[ENTRIES.index(route)]
-        render_browse(workspace, catalog, kind, metadata=metadata)
+        render_browse(dataset, workspace, catalog, kind, metadata=metadata)
     elif route == "상세":
         render_detail(dataset, workspace, catalog, analysis)
     elif route == "데이터 현황":
         dashboard()
-    elif route in (*PENDING, PREVIEW_ENTRY):
+    elif route in PENDING:
         render_preview(route)
     elif route == "분석 방법":
         st.header(route)

@@ -1,41 +1,193 @@
-"""Slate Blue roles that Streamlit does not expose as independent slots."""
+"""Shared layout and roles beyond Streamlit's native theme slots."""
+
+from urllib.parse import quote
 
 import streamlit as st
 
-ON_PRIMARY = {"light": "#FFFFFF", "dark": "#14233B"}
-GRAPH_SECONDARY = {"light": "#93ACCF", "dark": "#6083B3"}
+ON_PRIMARY = {"light": "#FFFFFF", "dark": "#273211"}
+GRAPH_SECONDARY = {"light": "#A6B385", "dark": "#8EA565"}
 MEDIA_COLORS = {"animated": "#4477AA", "live": "#CC8844", "unknown": "#88919E"}
+LIFT_COLORS = {"below": "#4477AA", "independent": "#B9B9B9", "above": "#CC6677"}
+
+_ICON_PATHS = {
+    "home": "M3 11 12 3l9 8v10h-6v-6H9v6H3z",
+    "search": "M15 15l5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z",
+    "person": "M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+    "movie": "M3 4h18v16H3zM7 4v16m10-16v16M3 9h4m-4 6h4m10-6h4m-4 6h4",
+    "diamond": "m3 9 4-5h10l4 5-9 12zM3 9h18M9 9l3 12 3-12",
+    "query_stats": "M3 4v16h18M6 15l5-5 4 2 5-6",
+    "hub": "M12 8v8M8 11l8 6M16 11l-8 6M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM5 16a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z",
+    "scatter_plot": "M3 3v18h18M8 16h.1M12 11h.1M16 13h.1M19 6h.1",
+    "timeline": "M3 17l5-6 5 2 7-7M4 21h16",
+    "database": "M4 6v12c0 2 4 3 8 3s8-1 8-3V6M4 12c0 2 4 3 8 3s8-1 8-3M20 6c0 2-4 3-8 3S4 8 4 6s4-3 8-3 8 1 8 3Z",
+    "description": "M5 3h10l4 4v14H5zM8 10h8m-8 4h8m-8 4h6",
+    "settings": "m10 3-1 3-3 1-3 3 2 2-1 4 3 3 3-1 2 3 4-2 1-3 4-1v-4l-3-2-1-4-4-1-2 2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+}
 
 
-# st.container(key=...) exposes st-key-* CSS classes as a public API.
+def _icon_styles() -> str:
+    styles = []
+    for name, path in _ICON_PATHS.items():
+        svg = quote(
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{path}" fill="none" stroke="black" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        )
+        styles.append(
+            f'.st-key-ta_icon_{name}, .st-key-ta_card_{name}{{--ta-icon:url("data:image/svg+xml,{svg}")}}'
+        )
+    return "<style>" + "".join(styles) + "</style>"
+
+
 _STYLES = """
 <style>
-.st-key-ta_portal {max-width: 73rem; margin-inline: auto}
-.st-key-ta_portal [class*="st-key-ta_top_"] button {border-color: transparent}
-.st-key-ta_hero {padding: 1.25rem 0 0.2rem}
-.ta-hero-text {text-align: center}
-.ta-hero-text h1 {padding: 0; line-height: 1.2; margin: 0 0 .55rem;
-  font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.045em}
-.ta-hero-text p {margin: 0 0 1rem}
-.st-key-ta_metrics {text-align: center; padding-block: .3rem .7rem}
-[class*="st-key-ta_card_"] {min-height: 6rem}
-[class*="st-key-ta_card_"] button {text-align: left; justify-content: flex-start;
-  font-weight: 650; border-color: transparent}
-[class*="st-key-ta_card_"] p {margin-bottom: 0}
-.st-key-ta_menu button {justify-content: flex-start; text-align: left}
-[class*="st-key-ta_nav_"] button {border-color: transparent}
-.st-key-ta_conditions, .st-key-ta_inspector, .st-key-ta_results,
-.st-key-ta_search_preview, .st-key-ta_detail_summary {
-  background: var(--st-secondary-background-color, transparent)
+[data-testid="stElementContainer"]:has(.ta-layout-marker) {display:none}
+[data-testid="stAppViewContainer"] {
+  --ta-on-primary: #FFFFFF; --ta-selection: #E8ECD9; --ta-muted: #6A715A;
+  --ta-nav-heading: #DCE1CE; --ta-text: #363C2D; --ta-surface: #FFFFFC;
+  --ta-primary: #667342;
 }
-.st-key-ta_detail_summary h2 {padding-top: 0}
-@media (max-width: 640px) {
-  .st-key-ta_hero {padding-top: .65rem}
-  [class*="st-key-ta_card_"] {min-height: auto}
+[data-testid="stAppViewContainer"]:has(.ta-dark) {
+  --ta-on-primary: #273211; --ta-selection: #3A482B; --ta-muted: #B0BE9D;
+  --ta-nav-heading: #B0BE9D; --ta-text: #E8EEDC; --ta-surface: #292F22;
+  --ta-primary: #B9CE89;
+}
+[data-testid="stMainBlockContainer"] {
+  width: calc(100% - 64px); max-width: 960px; padding: 32px 0 48px;
+  container-type: inline-size;
+}
+[data-testid="stMainBlockContainer"]:has(.ta-width-1040) {max-width: 1040px}
+[data-testid="stMainBlockContainer"]:has(.ta-width-1200) {max-width: 1200px}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {gap:24px}
+[data-testid="stHeader"] [data-testid="stAppDeployButton"] {display:none}
+[data-testid="stHeader"] {background: transparent; pointer-events: none}
+[data-testid="stHeader"] button, [data-testid="stHeader"] [role="button"] {pointer-events:auto}
+[data-testid="stMainBlockContainer"] h2 {font-size:28px}
+[data-testid="stMainBlockContainer"] h3 {font-size:20px}
+[data-testid="stMainBlockContainer"] p, [data-testid="stSidebar"] p {font-size: 15px; line-height:1.5}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {opacity:1}
+[data-testid="stCaptionContainer"] p {font-size:13px; color:var(--ta-muted)}
+[data-testid="stSidebar"] {width:224px!important; min-width:224px!important}
+[data-testid="stSidebar"][data-collapsed="true"] {min-width:0!important; width:0!important}
+[data-testid="stSidebarContent"] {padding-inline:0!important}
+[data-testid="stSidebarContent"] > div:has(.st-key-ta_menu) {padding:24px 6px 24px!important}
+[data-testid="stSidebarUserContent"] {padding-inline:16px!important}
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] .st-key-ta_menu {width:100%}
+[data-testid="stSidebarUserContent"] > div {padding-inline:0!important}
+[data-testid="stSidebarHeader"] {padding-inline:16px!important}
+.st-key-ta_menu, .st-key-ta_menu > div, .st-key-ta_menu [data-testid="stVerticalBlock"] {gap:0}
+:is([class*="st-key-ta_icon_"],[class*="st-key-ta_card_"]) button::before {
+  content:""; flex:0 0 16px; height:16px; background:currentColor;
+  mask:var(--ta-icon) center / contain no-repeat;
+}
+[class*="st-key-ta_card_"] button::before {flex-basis:24px;height:24px}
+.st-key-ta_menu h2 {margin-bottom:8px}
+ .st-key-ta_menu .stButton button[data-testid] {height:36px; min-height:36px; justify-content:flex-start; border:0; background:transparent; gap:10px}
+.st-key-ta_menu button p {font-size:14px; white-space:nowrap}
+.st-key-ta_menu button > div, [class*="st-key-ta_card_"] button > div {justify-content:flex-start}
+.st-key-ta_menu button > div p {text-align:left}
+.st-key-ta_menu button span[data-testid="stIconMaterial"] {font-size:16px}
+.st-key-ta_menu .stButton button[data-testid][kind="primary"] {background:var(--ta-primary); color:var(--ta-on-primary)}
+.st-key-ta_menu .stButton button:hover {background:var(--ta-selection); color:var(--ta-text)}
+.ta-nav-heading {margin:20px 0 4px; color:var(--ta-nav-heading); font-size:12px; font-weight:600}
+button[data-testid^="stBaseButton-"] {min-height:36px; border-radius:6px; box-shadow:none}
+button[data-testid^="stBaseButton-"]:hover {background:var(--ta-selection); color:var(--ta-text)}
+button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-primaryFormSubmit"] {
+  min-height:40px; background:var(--ta-primary); color:var(--ta-on-primary);
+}
+[data-testid="stTextInputRootElement"], [data-testid="stSelectbox"] [role="combobox"], [data-testid="stMultiSelect"] [data-baseweb="select"] > div:first-child {
+  min-height:40px; border-radius:6px; background:var(--ta-surface);
+}
+[data-baseweb="tag"] {background:var(--ta-selection); color:var(--ta-text)}
+[role="tab"] {min-height:40px; padding-inline:16px}
+.st-key-dg_kind button, .st-key-dg_discovery_mode button {min-height:40px;border-radius:6px}
+.st-key-dg_discovery_mode button {min-height:44px}
+:is(.st-key-dg_kind,.st-key-dg_discovery_mode) button[aria-checked="true"],
+[role="tab"][aria-selected="true"] {background:var(--ta-selection)!important; color:var(--ta-text)!important}
+[data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"] details {box-shadow:none}
+[data-testid="stVerticalBlock"][overflow] {box-shadow:none}
+:is(.st-key-ta_conditions,.st-key-ta_detail_summary,[class*="st-key-ta_metric_"],[class*="st-key-ta_inspector"],[class*="st-key-ta_preview_controls_"]) {padding:20px}
+.st-key-ta_enlarged_chart {min-height:75vh}
+[data-testid="stDialog"]:has(.st-key-ta_enlarged_chart) [role="dialog"] {width:min(94vw,1600px);max-width:none}
+[data-testid="stForm"]:has(.st-key-dg_search) {max-width:720px}
+.st-key-ta_hero [data-testid="stForm"]:has(.st-key-dg_search) {margin-inline:auto}
+[data-testid="stForm"]:has(.st-key-dg_search) [data-testid="stTextInputRootElement"], [data-testid="stForm"]:has(.st-key-dg_search) button {min-height:44px}
+.ta-hero-text {text-align:center}
+.ta-hero-text h1 {padding:0; margin:0 0 8px; font-size:36px; line-height:1.2}
+.st-key-ta_metrics {text-align:center}
+.st-key-ta_metrics [data-testid="stMetricValue"] * {font-size:28px; color:var(--ta-primary); text-align:center}
+.st-key-ta_metrics [data-testid="stMetricLabel"] p {font-size:13px; color:var(--ta-muted)}
+:is(.st-key-ta_home_cards, .st-key-ta_browse_grid) {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px;
+}
+.st-key-ta_browse_grid [class*="st-key-ta_result_"] {height:100%; padding:20px}
+.st-key-ta_trope_table > [data-testid="stLayoutWrapper"] {border-bottom:1px solid var(--st-border-color, #DCE1CE)}
+.st-key-ta_trope_table p {font-size:14px}
+[class*="st-key-ta_card_"] button {white-space:normal; min-height:96px; padding:20px; text-align:left;
+  justify-content:flex-start; gap:10px; background:var(--ta-surface)}
+[class*="st-key-ta_card_"] button p {font-size:13px; color:var(--ta-muted)}
+[class*="st-key-ta_card_"] button strong {font-size:16px; color:var(--ta-text)}
+[class*="st-key-ta_card_"] button span[data-testid="stIconMaterial"] {font-size:24px}
+[class*="st-key-ta_inspector"], .st-key-ta_conditions, .st-key-ta_detail_summary,
+[class*="st-key-ta_metric_"], [class*="st-key-ta_result_"] {background:var(--ta-surface)}
+.st-key-ta_metric_core_1, .st-key-ta_metric_core_2 {min-height:184px}
+.st-key-ta_metric_core_1 [data-testid="stMetricValue"] * {font-size:36px}
+.st-key-ta_metric_core_2 [data-testid="stMetricValue"] * {font-size:24px}
+.st-key-ta_metric_support [data-testid="stMetricValue"] * {font-size:20px}
+[class*="st-key-ta_result_"] {gap:4px}
+[class*="st-key-ta_result_"] [data-testid="stCaptionContainer"] p {font-size:14px}
+[class*="st-key-ta_result_"] [class*="st-key-dg_open_"] button {
+  padding:0; border:0; background:transparent; color:var(--ta-primary)
+}
+[class*="st-key-ta_result_"] [class*="st-key-dg_open_"] button p {font-size:18px; font-weight:600}
+.st-key-ta_browse_grid [class*="st-key-dg_open_"] button p {font-size:16px}
+[class*="st-key-ta_pages_"] [data-testid="stHorizontalBlock"] {gap:4px; flex-wrap:nowrap}
+[class*="st-key-ta_pages_"] button[data-testid^="stBaseButton-"] {min-height:32px; padding:0; width:32px;height:32px}
+[class*="st-key-ta_chart_panel_"] [data-testid="stHorizontalBlock"] {gap:16px}
+[class*="st-key-ta_chart_panel_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+  flex:0 0 280px; width:280px; min-width:0;
+}
+@container (width < 900px) {
+  [class*="st-key-ta_chart_panel_"] > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  [class*="st-key-ta_chart_panel_"] > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {width:100%!important; flex:auto!important}
+}
+@container (width < 640px) {
+  :is(.st-key-ta_conditions, .st-key-ta_core_metrics) [data-testid="stHorizontalBlock"] {flex-direction:column}
+  :is(.st-key-ta_conditions, .st-key-ta_core_metrics) [data-testid="stColumn"] {width:100%;flex:auto}
+}
+@container (width < 800px) {
+  :is(.st-key-ta_home_cards, .st-key-ta_browse_grid) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (width < 520px) {
+  :is(.st-key-ta_home_cards, .st-key-ta_browse_grid) {grid-template-columns:1fr}
+}
+@media (max-width:768px) {
+  [data-testid="stMainBlockContainer"] {width:calc(100% - 32px)}
+  .st-key-ta_metrics [data-testid="stHorizontalBlock"] {flex-wrap:wrap; flex-direction:row}
+  .st-key-ta_metrics [data-testid="stColumn"] {width:calc((100% - 16px) / 2);flex:0 0 calc((100% - 16px) / 2)}
 }
 </style>
 """
 
 
-def render_styles() -> None:
-    st.html(_STYLES)
+# Streamlit's automatic threshold is narrower than the navigation breakpoint.
+# Use the native button once on first render, leaving the user's subsequent choice intact.
+_NARROW_NAVIGATION = """
+<script>
+requestAnimationFrame(() => {
+  const root = document.documentElement;
+  if (root.dataset.taNavigationReady) return;
+  root.dataset.taNavigationReady = "true";
+  if (matchMedia("(width < 1024px)").matches) {
+    document.querySelector('[data-testid="stSidebar"][data-collapsed="false"] button[aria-label="Collapse sidebar"]')?.click();
+  }
+});
+</script>
+"""
+
+
+def render_styles(width: int = 960, *, navigation: bool = False) -> None:
+    dark = " ta-dark" if st.context.theme.type == "dark" else ""
+    marker = f'<span hidden class="ta-layout-marker ta-width-{width}{dark}"></span>'
+    script = _NARROW_NAVIGATION if navigation else ""
+    st.html(
+        marker + _STYLES + _icon_styles() + script, unsafe_allow_javascript=navigation
+    )

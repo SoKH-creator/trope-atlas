@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -5,6 +6,7 @@ from app_actions import (
     ANALYSIS,
     DISCOVERY,
     apply,
+    auto_discovery,
     click_text,
     load,
     nav,
@@ -26,7 +28,14 @@ def dashboard_metrics(app: AppTest) -> dict[str, str]:
 
 
 def association_metrics(app: AppTest) -> dict[str, str]:
-    return {m.label: m.value for m in app.metric if m.label not in DASHBOARD_LABELS}
+    metrics = {m.label: m.value for m in app.metric if m.label not in DASHBOARD_LABELS}
+    for caption in app.caption:
+        metrics.update(
+            re.findall(
+                r"(분석 범위 캐릭터 수|트로프 [AB] 빈도) ([\d,]+)명", caption.value
+            )
+        )
+    return metrics
 
 
 def trope_id(app: AppTest, name: str) -> str:
@@ -94,11 +103,13 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     app = AppTest.from_file(str(APP_PATH)).run()
     app.radio[0].set_value("합성 예제").run()
     load(app)
-    nav(app, DISCOVERY)
+    auto_discovery(app)
     assert not calls
+    app.number_input(key=f"dg_{DISCOVERY}_minimum").set_value(1).run()
+    apply(app, DISCOVERY)
     app.number_input(key="discovery_support").set_value(20.0).run()
     app.button(key="discovery_run").click().run()
-    assert app.dataframe[-1].value["동시 등장 수"].tolist() == [2, 1, 1]
+    assert app.dataframe[-1].value["등장 캐릭터 수"].tolist() == [2, 1, 1]
     assert calls[0]["min_support"] == 0.2
     assert len(app.get("plotly_chart")) == 1
     assert app.number_input(key="discovery_graph_limit").value == 3
@@ -272,7 +283,7 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     app.number_input(key=f"dg_{ANALYSIS}_minimum").set_value(2).run()
     apply(app)
     assert association_metrics(app) == metrics
-    assert any("2건 미만" in entry.value for entry in app.info)
+    assert any("추가 후보가 없습니다" in entry.value for entry in app.info)
     nav(app, "통합 검색")
     search(app, "Alex", "캐릭터")
     assert "전체 일치 3개" in [entry.value for entry in app.caption]
@@ -284,10 +295,10 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "2"
     assert association_metrics(app)["동시 등장 수"] == "0"
     assert association_metrics(app)["연관성(lift)"] == "0"
-    click_text(app, "분석 필터 초기화")
+    click_text(app, "초기화")
     apply(app)
     assert app.radio(key=f"dg_{ANALYSIS}_medium").value is None
-    assert app.number_input(key=f"dg_{ANALYSIS}_minimum").value == 1
+    assert app.number_input(key=f"dg_{ANALYSIS}_minimum").value == 5
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "3"
 
     app.radio(key=f"dg_{ANALYSIS}_medium").set_value("live").run()
@@ -346,11 +357,7 @@ def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
     load(app)
     search(app, "LE", "캐릭터")
     assert "전체 일치 2개" in [item.value for item in app.caption]
-    preview = app.selectbox(key="dg_preview_character")
-    assert any("Arc II" in item for item in preview.options)
-    preview.set_value(
-        preview.options and list(app.session_state["dg_catalog"][2]["character"])[1]
-    ).run()
+    assert any("Arc II" in item.value for item in app.caption)
     next(
         button for button in app.button if button.label.startswith("Alex · Arc II")
     ).click().run()
@@ -358,16 +365,16 @@ def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
     assert any("Hero [A]+" == button.label for button in app.button)
     click_text(app, "뒤로")
     assert app.text_input(key="dg_search").value == "LE"
-    assert app.selectbox(key="dg_preview_character").value is not None
-    app.radio(key="dg_kind").set_value("작품").run()
+    assert any("Arc II" in item.value for item in app.caption)
+    app.segmented_control(key="dg_kind").set_value("작품").run()
     assert "검색 결과가 없습니다." in [item.value for item in app.info]
     search(app, "arc", "작품")
     assert "전체 일치 2개" in [item.value for item in app.caption]
     search(app, "[a]+", "트로프")
-    assert app.dataframe[-1].value["캐릭터 수"].tolist() == [2]
+    assert any("캐릭터 2명" in item.value for item in app.caption)
     click_text(app, "+ 선택")
     assert app.session_state["dg_workspace"].selected == (trope_id(app, "Hero [A]+"),)
-    assert app.radio(key="dg_kind").value == "트로프"
+    assert app.segmented_control(key="dg_kind").value == "트로프"
     next(
         button for button in app.button if button.label.startswith("Hero [A]+ ·")
     ).click().run()
@@ -396,15 +403,16 @@ def test_explorer_paginates_results_and_details(tmp_path, monkeypatch) -> None:
     search(app, "character", "캐릭터")
     assert "전체 일치 105개" in [c.value for c in app.caption]
     buttons = [button for button in app.button if button.label.startswith("Character ")]
-    assert len(buttons) == 12
-    app.number_input(key="dg_page_browse_character").set_value(2).run()
-    assert any(button.label.startswith("Character 012") for button in app.button)
+    assert len(buttons) == 10
+    app.button(key="dg_page_browse_character_bottom_2").click().run()
+    assert app.button(key="dg_page_browse_character_top_2").proto.type == "primary"
+    assert any(button.label.startswith("Character 010") for button in app.button)
     assert all(not button.label.startswith("Character 000") for button in app.button)
     next(
-        button for button in app.button if button.label.startswith("Character 012")
+        button for button in app.button if button.label.startswith("Character 010")
     ).click().run()
     click_text(app, "뒤로")
-    assert app.number_input(key="dg_page_browse_character").value == 2
+    assert app.button(key="dg_page_browse_character_bottom_2").proto.type == "primary"
     search(app, "common", "트로프")
     next(
         button for button in app.button if button.label.startswith("Common ·")
@@ -517,12 +525,16 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
     app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
     app.selectbox(key="trope_b").set_value(trope_id(app, "B")).run()
     apply(app)
+    app.number_input(key=f"dg_{ANALYSIS}_minimum").set_value(1).run()
+    apply(app)
     assert len(app.dataframe[-1].value) == 50
     assert app.selectbox(key="expansion_sort").value == "lift"
     app.selectbox(key="expansion_sort").set_value("confidence").run()
     app.selectbox(key="expansion_candidate").set_value(trope_id(app, "C")).run()
     next(button for button in app.button if button.label == "후보 추가").click().run()
     assert app.multiselect(key="evidence_extra").value == [trope_id(app, "C")]
+    assert len(app.dataframe[-1].value) == 50
+    app.button(key="expansion_apply").click().run()
     assert app.dataframe[-1].value["트로프"].tolist() == ["D"]
 
     app.checkbox(key="evidence_open").check().run()
@@ -597,8 +609,11 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
 
     app.selectbox(key="trope_b").set_value(trope_id(app, "Only A")).run()
     apply(app)
+    app.number_input(key=f"dg_{ANALYSIS}_minimum").set_value(1).run()
+    apply(app)
     app.selectbox(key="expansion_candidate").set_value(trope_id(app, "Extra")).run()
     next(button for button in app.button if button.label == "후보 추가").click().run()
+    app.button(key="expansion_apply").click().run()
     app.checkbox(key="evidence_open").check().run()
     assert association_metrics(app)["동시 등장 수"] == "1"
     assert "근거 캐릭터 전체 일치 1명" in [caption.value for caption in app.caption]
@@ -607,7 +622,9 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
     assert app.selectbox(key="trope_a").value == first_id
     assert app.multiselect(key="evidence_extra").value == [trope_id(app, "Extra")]
 
-    nav(app, DISCOVERY)
+    auto_discovery(app)
+    app.number_input(key="dg_캐릭터 유형 발견_minimum").set_value(1).run()
+    apply(app, "캐릭터 유형 발견")
     app.button(key="discovery_run").click().run()
     graph = app.selectbox(key="discovery_graph_pair")
     second_pair = next(

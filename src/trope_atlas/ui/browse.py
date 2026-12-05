@@ -19,16 +19,11 @@ _PAGE_SIZE = 12
 def _search_submit(state: Workspace, route: str) -> None:
     state.query = st.session_state["dg_search"]
     state.tabs.clear()
-    state.previews.clear()
-    for key in list(st.session_state):
-        if key.startswith(("dg_page_browse", "dg_preview_")) or key == "dg_kind":
-            del st.session_state[key]
+    st.session_state.pop("dg_kind", None)
     st.session_state["dg_route"] = route
 
 
-def search_form(
-    state: Workspace, route: str = "통합 검색", *, compact: bool = False
-) -> None:
+def search_form(state: Workspace, route: str = "통합 검색") -> None:
     with st.form("dg_search_form", border=False):
         field, submit = st.columns((5, 1), vertical_alignment="bottom")
         field.text_input(
@@ -36,10 +31,11 @@ def search_form(
             value=state.query,
             key="dg_search",
             placeholder="캐릭터 · 작품 · 트로프 검색",
-            label_visibility="collapsed" if compact else "visible",
+            label_visibility="collapsed",
         )
         submit.form_submit_button(
             "검색",
+            type="primary",
             on_click=_search_submit,
             args=(state, route),
             width="stretch",
@@ -124,13 +120,11 @@ def _link(state: Workspace, entry: Entry, scope: str, label: str | None = None) 
 
 
 def _filter_changed(state: Workspace) -> None:
+    tab = state.tabs.get("kind", 0)
     state.tabs.clear()
-    state.previews.clear()
+    state.tabs["kind"] = tab
     state.medium = st.session_state["dg_browse_medium"]
     state.sort = st.session_state["dg_browse_sort"]
-    for key in list(st.session_state):
-        if key.startswith(("dg_page_browse", "dg_preview_")):
-            del st.session_state[key]
 
 
 def _matches(kind, catalog, state, metadata):
@@ -166,6 +160,7 @@ def _matches(kind, catalog, state, metadata):
 
 
 def render_browse(
+    dataset: Dataset,
     state: Workspace,
     catalog,
     kind: Kind | None = None,
@@ -174,6 +169,19 @@ def render_browse(
 ) -> None:
     st.header("통합 검색" if kind is None else f"{KIND_LABELS[kind]} 탐색")
     search_form(state, "통합 검색" if kind is None else f"{KIND_LABELS[kind]} 탐색")
+    if kind is None:
+        kinds = ("전체", *KIND_LABELS.values())
+        tab = (
+            st.segmented_control(
+                "검색 유형",
+                kinds,
+                default=kinds[state.tabs.get("kind", 0)],
+                key="dg_kind",
+                label_visibility="collapsed",
+            )
+            or "전체"
+        )
+        state.tabs["kind"] = kinds.index(tab)
     columns = st.columns(2)
     with columns[0]:
         media = tuple(MEDIA)
@@ -189,7 +197,7 @@ def render_browse(
     with columns[1]:
         st.selectbox(
             "정렬",
-            ("이름", "빈도"),
+            ("관련도", "빈도"),
             index=int(state.sort == "빈도"),
             key="dg_browse_sort",
             on_change=_filter_changed,
@@ -200,39 +208,39 @@ def render_browse(
             st.info("캐릭터, 작품, 트로프 이름을 검색하세요.")
             return
         groups = {kind_: _matches(kind_, catalog, state, metadata) for kind_ in catalog}
-        tab = st.radio(
-            "검색 유형",
-            ("전체", *KIND_LABELS.values()),
-            horizontal=True,
-            key="dg_kind",
-            index=state.tabs.get("kind", 0),
-        )
-        state.tabs["kind"] = ("전체", *KIND_LABELS.values()).index(tab)
         if tab == "전체":
-            for column, (candidate, (rows, _)) in zip(
-                st.columns(3), groups.items(), strict=True
-            ):
-                with column, st.container(border=True):
-                    st.subheader(KIND_LABELS[candidate])
-                    st.caption(f"전체 일치 {len(rows):,}개")
-                    for entry in rows[:3]:
-                        _link(state, entry, "group")
-                    if rows:
-                        st.button(
-                            f"{KIND_LABELS[candidate]} 전체 보기",
-                            key=f"dg_all_{candidate}",
-                            on_click=_select_kind,
-                            args=(state, candidate),
-                        )
+            for candidate, (rows, reviewed) in groups.items():
+                if not rows:
+                    continue
+                st.subheader(KIND_LABELS[candidate])
+                st.caption(f"전체 일치 {len(rows):,}개")
+                for entry in rows[:3]:
+                    _inline_result(dataset, state, entry, catalog, "group", reviewed)
+                st.button(
+                    f"{KIND_LABELS[candidate]} 전체 보기",
+                    key=f"dg_all_{candidate}",
+                    on_click=_select_kind,
+                    args=(state, candidate),
+                )
         else:
             candidate = next(key for key, title in KIND_LABELS.items() if title == tab)
             rows, reviewed = groups[candidate]
-            _results(state, catalog, candidate, rows, preview=True, reviewed=reviewed)
+            _results(
+                dataset, state, catalog, candidate, rows, search=True, reviewed=reviewed
+            )
         if not any(rows for rows, _ in groups.values()):
             st.info(SEARCH_EMPTY)
         return
     rows, reviewed = _matches(kind, catalog, state, metadata)
-    _results(state, catalog, kind, rows, preview=False, reviewed=reviewed)
+    _results(
+        dataset,
+        state,
+        catalog,
+        kind,
+        rows,
+        search=bool(state.query.strip()),
+        reviewed=reviewed,
+    )
 
 
 def _select_kind(state: Workspace, kind: Kind) -> None:
@@ -240,59 +248,96 @@ def _select_kind(state: Workspace, kind: Kind) -> None:
     state.tabs["kind"] = list(KIND_LABELS).index(kind) + 1
 
 
-def _results(
-    state: Workspace, catalog, kind: Kind, rows, *, preview: bool, reviewed: dict
+def _pagination(state, name, current, pages, position) -> None:
+    if pages < 2:
+        return
+    first = max(1, min(current - 2, pages - 4))
+    numbers = range(first, min(first + 5, pages + 1))
+    controls = [("‹", current - 1), *((str(n), n) for n in numbers), ("›", current + 1)]
+    with st.container(key=f"ta_pages_{name}_{position}", width="content"):
+        for column, (title, target) in zip(
+            st.columns(len(controls)), controls, strict=True
+        ):
+            column.button(
+                title,
+                key=f"dg_page_{name}_{position}_{title}",
+                type="primary" if target == current else "secondary",
+                disabled=target < 1 or target > pages,
+                on_click=state.tabs.__setitem__,
+                args=(name, target),
+                help="이전 페이지"
+                if title == "‹"
+                else "다음 페이지"
+                if title == "›"
+                else f"{title}페이지",
+            )
+
+
+def _inline_result(
+    dataset, state, entry, catalog, scope, reviewed, *, card=False
 ) -> None:
+    with st.container(border=card, key=f"ta_result_{scope}_{entry.key}"):
+        _link(state, entry, scope, entry.korean or _result_label(entry, catalog))
+        lines = [entry.original] if entry.korean else []
+        lines.append(_description(entry, catalog, len(catalog["character"])))
+        if not card:
+            characters, tropes = _related(dataset, entry, catalog)
+            if entry.kind == "character" and tropes:
+                lines.append(
+                    "트로프 미리보기 · " + " · ".join(e.label for e in tropes[:5])
+                )
+            elif characters:
+                lines.append(
+                    "캐릭터 미리보기 · " + " · ".join(e.label for e in characters[:3])
+                )
+        st.caption("  \n".join(lines))
+        if entry.key in reviewed:
+            match = reviewed[entry.key]
+            st.caption(f"일치 명칭 · {match.matched_label} · 출처 {match.source_id}")
+
+
+def _results(dataset, state, catalog, kind, rows, *, search, reviewed) -> None:
     st.caption(f"전체 일치 {len(rows):,}개")
-    page = _page(rows, f"browse_{kind}", state)
-    if not page:
+    if not rows:
         st.info(SEARCH_EMPTY)
         return
-    population = len(catalog["character"])
-    results, inspector = st.columns((3, 2)) if preview else (st.container(), None)
-    if preview:
-        with inspector.container(border=True, key="ta_search_preview"):
-            labels = {entry.key: _result_label(entry, catalog) for entry in page}
-            keys = list(labels)
-            previous = state.previews.get(kind)
-            selected = st.selectbox(
-                "상세 미리보기",
-                keys,
-                index=keys.index(previous) if previous in labels else None,
-                format_func=labels.__getitem__,
-                key=f"dg_preview_{kind}",
-            )
-            state.previews[kind] = selected
-            if selected is not None:
-                st.info(_description(catalog[kind][selected], catalog, population))
-    with results:
-        if kind == "trope":
-            st.dataframe(
-                [
-                    {
-                        "트로프": e.label,
-                        "캐릭터 수": e.characters,
-                        "작품 수": e.works,
-                        "등장 비율": e.characters / population,
-                    }
-                    for e in page
-                ],
-                hide_index=True,
-                column_config={
-                    "등장 비율": st.column_config.NumberColumn(format="percent")
-                },
-            )
-            st.caption(f"등장 비율 분모 · 전체 캐릭터 {population:,}명")
+    size = 10 if search else 20 if kind == "trope" else 12
+    name = f"browse_{kind}"
+    pages = (len(rows) + size - 1) // size
+    current = min(state.tabs.get(name, 1), pages)
+    start = (current - 1) * size
+    page = rows[start : start + size]
+    _pagination(state, name, current, pages, "top")
+    if search:
         for entry in page:
-            with st.container(border=kind != "trope"):
-                _link(state, entry, "results", _result_label(entry, catalog))
-                if entry.key in reviewed:
-                    match = reviewed[entry.key]
-                    st.caption(
-                        f"일치 명칭 · {match.matched_label} · 출처 {match.source_id}"
-                    )
-                if kind != "trope":
-                    st.caption(_description(entry, catalog, population))
+            _inline_result(dataset, state, entry, catalog, "results", reviewed)
+    elif kind == "trope":
+        population = len(catalog["character"])
+        with st.container(key="ta_trope_table", border=True):
+            headings = st.columns((4, 1, 1, 1))
+            for column, label in zip(
+                headings, ("트로프", "캐릭터", "작품", "등장 비율"), strict=True
+            ):
+                column.markdown(f"**{label}**")
+            for entry in page:
+                title, characters, works, support = st.columns(
+                    (4, 1, 1, 1), vertical_alignment="center"
+                )
+                with title:
+                    _link(state, entry, "results")
+                characters.write(entry.characters)
+                works.write(entry.works)
+                support.write(
+                    f"{entry.characters / population:.1%}" if population else "—"
+                )
+        st.caption(f"등장 비율 분모 · 전체 캐릭터 {population:,}명")
+    else:
+        with st.container(key="ta_browse_grid"):
+            for entry in page:
+                _inline_result(
+                    dataset, state, entry, catalog, "results", reviewed, card=True
+                )
+    _pagination(state, name, current, pages, "bottom")
 
 
 def _result_label(entry: Entry, catalog) -> str:
@@ -349,7 +394,9 @@ def render_detail(
     st.button("뒤로", on_click=_back, args=(state,))
     with st.container(border=True, key="ta_detail_summary"):
         st.caption(f"데이터 탐색 / {KIND_LABELS[kind]}")
-        st.header(entry.label)
+        st.header(entry.korean or entry.original)
+        if entry.korean:
+            st.caption(entry.original)
         st.caption(_description(entry, catalog, len(dataset.characters)))
     characters, tropes = _related(dataset, entry, catalog)
     overview, related, combination = st.tabs(("개요", "관련 데이터", "조합 탐색"))

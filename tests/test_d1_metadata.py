@@ -293,7 +293,7 @@ def test_app_sqlite_search_exposes_reviewed_label_only(database, monkeypatch):
     assert any(
         "별   항해자" in item.value and SOURCE in item.value for item in app.caption
     )
-    assert app.selectbox(key="dg_preview_character").options[0].startswith("Mira")
+    assert any(button.label.startswith("Mira") for button in app.button)
     next(
         button for button in app.button if button.label.startswith("Mira ·")
     ).click().run()
