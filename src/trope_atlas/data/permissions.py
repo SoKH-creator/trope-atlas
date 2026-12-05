@@ -186,5 +186,8 @@ def require_current(grants: tuple[Grant, ...]) -> None:
             != grant
         ):
             raise DataLoadError("SOURCE_PERMISSION_BLOCKED: reload a permitted source.")
-        if grant.confirmation_registry is not None or grant.source_id == DEMO_V2_SOURCE:
+        if grant.confirmation_registry is not None or grant.source_id in (
+            DEMO_SOURCE,
+            DEMO_V2_SOURCE,
+        ):
             _csv_bytes(grant, DEFAULT_MAX_CSV_BYTES)
