@@ -2,6 +2,7 @@ import json
 import runpy
 from pathlib import Path
 
+from app_actions import ANALYSIS, apply, load, nav
 from streamlit.testing.v1 import AppTest
 
 from trope_atlas.analysis import analyze_association
@@ -81,11 +82,14 @@ def test_demo_reproduction_and_patterns(tmp_path):
 
 def test_default_demo_app():
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
-    app.button[0].click().run()
+    load(app)
+    assert {m.value for m in app.metric} == {"1,200", "120", "100", "12,000"}
+    nav(app, ANALYSIS)
     assert not app.exception
     dataset = app.session_state["d1_synthetic_dataset"]
     app.selectbox(key="trope_a").set_value(dataset.stable_trope_id("Silver Wake"))
     app.selectbox(key="trope_b").set_value(dataset.stable_trope_id("Ochre Flag")).run()
+    apply(app)
     assert not app.exception
     assert any("가상 시연 데이터" in item.value for item in app.caption)
     assert any(

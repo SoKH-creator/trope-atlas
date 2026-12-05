@@ -15,9 +15,9 @@ LAYOUT_ALGORITHM = "networkx.spring_layout"
 type EdgeMetric = Literal["Count", "Lift"]
 
 _LIFT_STYLES = {
-    -1: ("Lift < 1", "#0072B2"),
-    0: ("Lift = 1", "#777777"),
-    1: ("Lift > 1", "#D55E00"),
+    -1: ("Lift < 1", "#4477AA", "dash"),
+    0: ("Lift = 1", "#B9B9B9", "dot"),
+    1: ("Lift > 1", "#CC6677", "solid"),
 }
 
 
@@ -70,6 +70,8 @@ def network_figure(
     *,
     label: Callable[[str], str] = str,
     positions: Mapping[str, tuple[float, float]] | None = None,
+    node_color: str = "#009E73",
+    highlight: frozenset[str] | None = None,
 ) -> go.Figure:
     if positions is None:
         positions = layout_positions(graph)
@@ -86,7 +88,8 @@ def network_figure(
     hover_x, hover_y, hover_text = [], [], []
     for (a, b, pair), width in zip(edges, widths, strict=True):
         category = (pair.lift > 1) - (pair.lift < 1)
-        _, color = _LIFT_STYLES[category]
+        _, color, dash = _LIFT_STYLES[category]
+        selected = highlight == frozenset((a, b))
         ax, ay = positions[a]
         bx, by = positions[b]
         traces.append(
@@ -94,7 +97,10 @@ def network_figure(
                 x=[ax, bx],
                 y=[ay, by],
                 mode="lines",
-                line=dict(color=color, width=width),
+                line=dict(
+                    color=color, width=width + 2 if selected else width, dash=dash
+                ),
+                opacity=1 if highlight is None or selected else 0.28,
                 hoverinfo="skip",
                 showlegend=False,
             )
@@ -118,14 +124,14 @@ def network_figure(
                 showlegend=False,
             )
         )
-        for legend_label, color in _LIFT_STYLES.values():
+        for legend_label, color, dash in _LIFT_STYLES.values():
             traces.append(
                 go.Scatter(
                     x=[None],
                     y=[None],
                     mode="lines",
                     name=legend_label,
-                    line=dict(color=color, width=3),
+                    line=dict(color=color, width=3, dash=dash),
                     hoverinfo="skip",
                 )
             )
@@ -140,7 +146,7 @@ def network_figure(
                 customdata=frequencies,
                 marker=dict(
                     size=_scale(frequencies, 12, 36),
-                    color="#009E73",
+                    color=node_color,
                     line=dict(color="white", width=1),
                 ),
                 hovertemplate="%{text}<br>등장 캐릭터 %{customdata:,}명<extra></extra>",

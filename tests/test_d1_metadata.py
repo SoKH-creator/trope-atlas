@@ -3,6 +3,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
+from app_actions import load, search
 from streamlit.testing.v1 import AppTest
 from synthetic_inputs import register_synthetic
 
@@ -281,20 +282,22 @@ def test_app_sqlite_search_exposes_reviewed_label_only(database, monkeypatch):
     monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(store.directory.parent))
     app = AppTest.from_file(Path(__file__).resolve().parents[1] / "app.py").run()
     app.radio[0].set_value("로컬 SQLite").run()
-    app.button[0].click().run()
-    app.text_input(key="explorer_query").set_value("별 항해자").run()
+    load(app)
+    search(app, "별 항해자", "캐릭터")
     assert any(notice.value == "검색 결과가 없습니다." for notice in app.info)
     repo.review("label", label, "reviewed", "reader", evidence_ids=proofs)
     app.run()
-    row = app.dataframe[-1].value.iloc[0]
-    assert (row["원문"], row["일치 명칭"], row["명칭 출처"], row["안정 ID"]) == (
-        "Mira",
-        "별   항해자",
-        SOURCE,
-        entity_id,
+    assert not app.error, [item.value for item in app.error]
+    # The snapshot is revalidated and old search state is discarded.
+    search(app, "별 항해자", "캐릭터")
+    assert any(
+        "별   항해자" in item.value and SOURCE in item.value for item in app.caption
     )
-    app.selectbox(key="explorer_selection").set_value(entity_id).run()
-    assert app.dataframe[-2].value.iloc[0]["캐릭터"] == "Mira"
+    assert app.selectbox(key="dg_preview_character").options[0].startswith("Mira")
+    next(
+        button for button in app.button if button.label.startswith("Mira ·")
+    ).click().run()
+    assert any(item.value == "Mira" for item in app.header)
     assert not app.exception
 
 

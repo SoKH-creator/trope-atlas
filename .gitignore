@@ -21,6 +21,7 @@
 .env
 .env.*
 .streamlit/secrets.toml
+**/.trope-atlas-start.json
 __pycache__/
 *.py[cod]
 *.egg-info/

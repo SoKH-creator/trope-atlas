@@ -2,6 +2,7 @@ from pathlib import Path
 from uuid import UUID
 
 import pytest
+from app_actions import ANALYSIS, apply, load, nav, reload
 from streamlit.testing.v1 import AppTest
 from synthetic_inputs import register_synthetic
 
@@ -199,7 +200,7 @@ def test_resolver_precedence_and_local_paths(monkeypatch, tmp_path):
             resolve_data_dir(path)
 
 
-def test_reload_retains_valid_work_keys_and_reports_pruned_keys(monkeypatch, tmp_path):
+def test_reload_invalidates_applied_work_keys_and_comparison(monkeypatch, tmp_path):
     path = make_csv(
         monkeypatch,
         tmp_path / "fixture.csv",
@@ -209,37 +210,37 @@ def test_reload_retains_valid_work_keys_and_reports_pruned_keys(monkeypatch, tmp
     keep, remove = data.resolve_work("Keep"), data.resolve_work("Remove")
     monkeypatch.setattr(home, "_load_dataset", lambda source: load_csv(path))
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py")).run()
-    app.button[0].click().run()
-    app.multiselect(key="analysis_works").set_value([keep, remove]).run()
-    app.selectbox(key="trope_a").set_value("A")
-    app.selectbox(key="trope_b").set_value("B").run()
+    load(app)
+    nav(app, ANALYSIS)
+    app.multiselect(key=f"dg_{ANALYSIS}_works").set_value([keep, remove]).run()
+    app.selectbox(key="trope_a").set_value(data.stable_trope_id("A"))
+    app.selectbox(key="trope_b").set_value(data.stable_trope_id("B")).run()
+    apply(app)
     app.checkbox(key="comparison_open").check().run()
     app.multiselect(key="작품 집합 1").set_value([keep, remove]).run()
     make_csv(monkeypatch, path, ["A,1,Keep,Mira\n", "B,1,Keep,Mira\n"])
-    app.button[0].click().run()
+    reload(app)
+    nav(app, ANALYSIS)
     assert not app.exception
-    assert app.multiselect(key="analysis_works").value == [keep]
-    assert any("없는 작품을 해제" in caption.value for caption in app.caption)
-    app.selectbox(key="trope_a").set_value("A")
-    app.selectbox(key="trope_b").set_value("B").run()
-    app.checkbox(key="comparison_open").check().run()
-    assert app.multiselect(key="작품 집합 1").value == [keep]
+    assert app.multiselect(key=f"dg_{ANALYSIS}_works").value == []
+    assert app.multiselect(key=f"dg_{ANALYSIS}_works").options == ["미확인 · Keep"]
+    assert app.selectbox(key="trope_a").value is None
+    assert not app.metric
 
 
 def test_bundled_media_demo_in_app():
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py")).run()
     app.radio[0].set_value("매체 비교 합성 예제").run()
-    app.button[0].click().run()
+    load(app)
+    nav(app, ANALYSIS)
     assert not app.exception
     dataset = app.session_state["d1_synthetic_dataset"]
     assert len(dataset.characters) == 6
     animated = dataset.resolve_work("Glass Harbor", medium="animated")
     live = dataset.resolve_work("Glass Harbor", medium="live")
-    app.multiselect(key="analysis_works").set_value([animated]).run()
-    assert any(
-        "현재 분석 범위 캐릭터 수 2명" in caption.value for caption in app.caption
-    )
-    app.multiselect(key="analysis_works").set_value([live]).run()
-    assert any(
-        "현재 분석 범위 캐릭터 수 1명" in caption.value for caption in app.caption
-    )
+    app.multiselect(key=f"dg_{ANALYSIS}_works").set_value([animated]).run()
+    apply(app)
+    assert any("분모 2명" in caption.value for caption in app.caption)
+    app.multiselect(key=f"dg_{ANALYSIS}_works").set_value([live]).run()
+    apply(app)
+    assert any("분모 1명" in caption.value for caption in app.caption)

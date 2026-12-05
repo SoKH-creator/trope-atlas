@@ -22,6 +22,7 @@ class Entry:
     year: int | None = None
     work: WorkKey | None = None
     medium: Medium | None = None
+    media: frozenset[Medium] = frozenset()
     characters: int = 0
     works: int = 0
     tropes: int = 0
@@ -98,6 +99,7 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
             korean=entry.get("name_ko", ""),
             characters=len(ids),
             works=len({dataset.characters[id_].work_key for id_ in ids}),
+            media=frozenset(dataset.characters[id_].medium for id_ in ids),
         )
     return catalog
 

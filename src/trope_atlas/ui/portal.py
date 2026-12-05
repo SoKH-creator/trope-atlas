@@ -1,0 +1,194 @@
+import streamlit as st
+
+from trope_atlas.data import DataLoadError, Dataset
+from trope_atlas.ui.browse import render_browse, render_detail, search_form
+from trope_atlas.ui.resources import KIND_LABELS
+from trope_atlas.ui.workspace import Conditions, Workspace
+
+ANALYSIS = "연관성 분석"
+DISCOVERY = "캐릭터 유형 발견"
+HOME = "홈"
+MANAGEMENT = "데이터 관리"
+SEARCH = "통합 검색"
+ENTRIES = tuple(f"{label} 탐색" for label in KIND_LABELS.values())
+PENDING = ("캐릭터 분포도", "시대별 탐색")
+NAVIGATION = (
+    HOME,
+    SEARCH,
+    *ENTRIES,
+    ANALYSIS,
+    DISCOVERY,
+    *PENDING,
+    "데이터 현황",
+    "분석 방법",
+    MANAGEMENT,
+)
+
+
+def navigate(route: str) -> None:
+    if route == MANAGEMENT:
+        st.session_state["dg_return_route"] = st.session_state.get("dg_route", HOME)
+    st.session_state["dg_route"] = route
+
+
+def render_menu() -> str:
+    route = st.session_state.get("dg_route", HOME)
+    with st.sidebar:
+        st.header("Trope Atlas")
+        with st.expander("전체 메뉴", expanded=True):
+            for page in NAVIGATION:
+                st.button(
+                    page,
+                    key=f"dg_nav_{page}",
+                    on_click=navigate,
+                    args=(page,),
+                    icon=":material/check:" if route == page else None,
+                    width="stretch",
+                )
+        st.caption("테마 · 오른쪽 위 메뉴의 Theme에서 선택")
+    return route
+
+
+def render_portal(dataset: Dataset, state: Workspace, catalog, dashboard) -> None:
+    st.header(HOME)
+    st.write(
+        "캐릭터와 작품에서 반복되는 트로프를 찾고, 함께 등장하는 조합을 비교하세요."
+    )
+    st.caption(
+        "예시 · ‘정의의 나침반’을 검색한 뒤 트로프 상세에서 관련 작품과 조합을 확인하세요."
+    )
+    search_form(state)
+    with st.container(border=True):
+        dashboard()
+    for offset in (0, 3):
+        for column, page in zip(
+            st.columns(3),
+            (*ENTRIES, DISCOVERY, *PENDING)[offset : offset + 3],
+            strict=True,
+        ):
+            with column:
+                st.button(
+                    page,
+                    key=f"dg_home_{page}",
+                    on_click=navigate,
+                    args=(page,),
+                    width="stretch",
+                )
+    st.caption("캐릭터 분포도와 시대별 탐색은 준비 중입니다.")
+    with st.expander("소개와 분석 방법"):
+        render_methods()
+
+
+def render_methods() -> None:
+    st.write(
+        "등장 비율(Support)은 분석 범위에서 트로프 또는 조합이 등장하는 캐릭터의 비율입니다."
+    )
+    st.write(
+        "연관성(lift)은 관측 동시 등장 수를 독립일 때의 기대 등장 수로 나눈 값입니다."
+    )
+    st.write(
+        "조건부 등장 비율(Confidence, A → B)은 A를 가진 캐릭터 중 B도 가진 비율입니다."
+    )
+
+
+def render_navigation(
+    route: str,
+    dataset: Dataset,
+    workspace: Workspace,
+    catalog,
+    dashboard,
+    metadata=None,
+) -> None:
+    if route == HOME:
+        render_portal(dataset, workspace, catalog, dashboard)
+    elif route == SEARCH:
+        render_browse(workspace, catalog, metadata=metadata)
+    elif route in ENTRIES:
+        kind = tuple(KIND_LABELS)[ENTRIES.index(route)]
+        render_browse(workspace, catalog, kind, metadata=metadata)
+    elif route == "상세":
+        render_detail(dataset, workspace, catalog)
+    elif route == "데이터 현황":
+        dashboard()
+    elif route in PENDING:
+        st.header(route)
+        st.info(
+            "캐릭터 특성 비교와 캐릭터 분포도를 준비 중입니다."
+            if route == PENDING[0]
+            else "연대기, 등장 추세, 캐릭터 유형 변천을 준비 중입니다."
+        )
+    elif route == "분석 방법":
+        st.header(route)
+        render_methods()
+
+
+@st.dialog("분석 조건 전달", on_dismiss="ignore")
+def confirm_transfer(
+    workspace: Workspace, catalog, validate, trope_labels, work_labels
+) -> None:
+    try:
+        validate()
+    except (OSError, DataLoadError, RuntimeError):
+        workspace.transfer = None
+        workspace.transfer_target = None
+        st.rerun()
+    pending = workspace.transfer
+    if pending is None:
+        return
+    labels = catalog["trope"]
+    works = catalog["work"]
+    target = workspace.transfer_target or ANALYSIS
+    st.caption(f"선택한 조건을 {target}에 적용합니다.")
+    tropes = []
+    if target == ANALYSIS:
+        tropes = st.multiselect(
+            "조합",
+            tuple(labels),
+            default=list(pending.tropes),
+            format_func=trope_labels.__getitem__,
+            key="dg_transfer_tropes",
+        )
+    else:
+        st.caption(
+            "유형 발견은 선택한 특정 조합 대신 범위 안의 빈발 조합을 계산합니다."
+        )
+    work_keys = st.multiselect(
+        "작품 범위",
+        tuple(works),
+        default=list(pending.filters.work_keys or ()),
+        format_func=work_labels.__getitem__,
+        key="dg_transfer_works",
+    )
+    from trope_atlas.ui.resources import MEDIA
+
+    media = tuple(MEDIA)
+    medium = st.selectbox(
+        "매체 범위",
+        media,
+        index=media.index(pending.filters.medium),
+        format_func=MEDIA.__getitem__,
+        key="dg_transfer_medium",
+    )
+    cancel, confirm = st.columns(2)
+    if cancel.button("취소", key="dg_transfer_cancel"):
+        workspace.transfer = None
+        workspace.transfer_target = None
+        st.rerun()
+    if confirm.button("보내기", key="dg_transfer_confirm"):
+        try:
+            validate()
+        except (OSError, DataLoadError, RuntimeError):
+            workspace.transfer = None
+            workspace.transfer_target = None
+            st.rerun()
+        from trope_atlas.analysis import AnalysisFilters
+
+        workspace.applied[target] = Conditions(
+            AnalysisFilters(medium=medium, work_keys=tuple(work_keys) or None),
+            tuple(tropes),
+        )
+        st.session_state["dg_analysis_seed"] = True
+        workspace.transfer = None
+        workspace.transfer_target = None
+        navigate(target)
+        st.rerun()

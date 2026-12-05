@@ -777,6 +777,21 @@ class MetadataRepository:
     ) -> NamePage:
         if kind not in _ORIGINAL or offset < 0 or not 1 <= limit <= 100:
             raise ValueError("Supply a valid entity kind and page.")
+        page = []
+        total = 0
+        for match in self._iter_name_matches(kind, query):
+            if offset <= total < offset + limit:
+                page.append(match)
+            total += 1
+        return NamePage(tuple(page), total)
+
+    def name_matches(self, kind: EntityKind, query: str) -> tuple[NameMatch, ...]:
+        """Resolve all reviewed matches in one authorized read for ranked UI search."""
+        return tuple(self._iter_name_matches(kind, query))
+
+    def _iter_name_matches(self, kind: EntityKind, query: str):
+        if kind not in _ORIGINAL:
+            raise ValueError("Supply a valid entity kind.")
         key = search_key(query)
         original_column = _ORIGINAL[kind]
         search_column = "title_search_key" if kind == "work" else "name_search_key"
@@ -794,8 +809,6 @@ class MetadataRepository:
             """,
                 (key, kind, key),
             )
-            matches = []
-            seen = 0
             for entity_id, original, source, normalized in rows:
                 if key in normalized:
                     match = NameMatch(kind, entity_id, original, original, source)
@@ -818,10 +831,7 @@ class MetadataRepository:
                         None,
                     )
                 if match is not None:
-                    if offset <= seen < offset + limit:
-                        matches.append(match)
-                    seen += 1
-            return NamePage(tuple(matches), seen)
+                    yield match
 
     def digests(self) -> tuple[str, str]:
         """Return deterministic (metadata, current metadata rights) SHA-256 digests."""
