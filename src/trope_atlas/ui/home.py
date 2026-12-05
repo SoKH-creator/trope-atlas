@@ -59,10 +59,10 @@ from trope_atlas.ui.portal import (
     ANALYSIS,
     DISCOVERY,
     ENTRIES,
+    ERAS,
     HOME,
     MANAGEMENT,
     MAP,
-    PENDING,
     SEARCH,
     confirm_transfer,
     render_menu,
@@ -116,7 +116,7 @@ def render_home() -> None:
     route = render_menu() if active else HOME
     width = (
         1200
-        if route in (ANALYSIS, DISCOVERY, MAP, *PENDING)
+        if route in (ANALYSIS, DISCOVERY, MAP, ERAS)
         else (1040 if route in (SEARCH, *ENTRIES, "상세") else 960)
     )
     render_styles(width, navigation=active)
@@ -320,7 +320,7 @@ def _reset_workspace() -> None:
             key.startswith("dg_")
             and not key.startswith("dg_nav_")
             and key not in {"dg_source", "dg_remember"}
-        ) or key.startswith("d5_"):
+        ) or key.startswith(("d5_", "d6_")):
             st.session_state.pop(key, None)
 
 

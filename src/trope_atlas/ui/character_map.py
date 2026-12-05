@@ -19,7 +19,7 @@ from trope_atlas.data.demo import DEMO_V2_SOURCE
 
 from .browse import open_detail
 from .resources import MEDIA
-from .workspace import Workspace
+from .workspace import Conditions, Workspace
 
 MAP = "캐릭터 분포도"
 HIGHLIGHT, DISPLAY, POPULATION = "강조", "표시만 제한", "분석 범위"
@@ -175,6 +175,14 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
 
     st.header(MAP)
     _conditions(state, catalog)
+    if st.button("시대별 탐색으로 조건 전달", key="d6_map_transfer"):
+        from .eras import ERAS
+
+        workspace.transfer = Conditions(
+            state.conditions.filters, state.conditions.tropes
+        )
+        workspace.transfer_target = ERAS
+        workspace.transfer_scope_only = True
     population, visible, highlighted = _partition(dataset, state)
     st.caption(
         f"분석 범위 {len(population):,}명 · 표시 조건 통과 {len(visible):,}명"

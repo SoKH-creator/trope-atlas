@@ -12,7 +12,7 @@ from trope_atlas.data.demo import (
 from trope_atlas.ui.analysis_filters import DEFAULT_CANDIDATE_MINIMUM
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
 from trope_atlas.ui.character_map import DISPLAY, HIGHLIGHT, MAP, POPULATION, render_map
-from trope_atlas.ui.previews import render_preview
+from trope_atlas.ui.eras import ERAS, render_eras
 from trope_atlas.ui.resources import (
     DEMO_NOTICE,
     DEMO_V2_DETAILS,
@@ -28,11 +28,10 @@ HOME = "홈"
 MANAGEMENT = "데이터 관리"
 SEARCH = "통합 검색"
 ENTRIES = tuple(f"{label} 탐색" for label in KIND_LABELS.values())
-PENDING = ("시대별 탐색",)
 MENU_GROUPS = (
     ("검색 및 탐색", (SEARCH, *ENTRIES), ("search", "person", "movie", "diamond")),
     ("캐릭터 유형 분석", (ANALYSIS, DISCOVERY), ("query_stats", "hub")),
-    ("분석 결과 시각화", (MAP, *PENDING), ("scatter_plot", "timeline")),
+    ("분석 결과 시각화", (MAP, ERAS), ("scatter_plot", "timeline")),
     (
         "데이터 및 안내",
         ("데이터 현황", "분석 방법", MANAGEMENT),
@@ -104,7 +103,7 @@ def render_portal(
             (ENTRIES[2], "diamond", "서사 요소와 특성"),
             (DISCOVERY, "hub", "반복되는 트로프 조합"),
             (MAP, "scatter_plot", "전체 지도와 X/Y 특성 비교"),
-            (PENDING[0], "timeline", "연대기와 캐릭터 유형 변천"),
+            (ERAS, "timeline", "연대기와 캐릭터 유형 변천"),
         )
         with st.container(key="ta_home_cards"):
             for page, icon, description in cards:
@@ -172,8 +171,8 @@ def render_navigation(
             st.write(DEMO_V2_DETAILS)
     elif route == MAP:
         render_map(dataset, workspace, catalog, analysis)
-    elif route in PENDING:
-        render_preview(route)
+    elif route == ERAS:
+        render_eras(dataset, workspace, catalog, analysis)
     elif route == "분석 방법":
         st.header(route)
         render_methods(DEMO_V2_SOURCE in sources)
@@ -189,6 +188,7 @@ def confirm_transfer(
         workspace.transfer = None
         workspace.transfer_target = None
         workspace.transfer_has_edits = False
+        workspace.transfer_scope_only = False
         st.rerun()
     pending = workspace.transfer
     if pending is None:
@@ -202,15 +202,23 @@ def confirm_transfer(
     if target == MAP and workspace.character_map:
         current = workspace.character_map.conditions
         retained = Conditions(current.filters, current.tropes)
+    elif target == ERAS and workspace.eras:
+        retained = workspace.eras.conditions
     if workspace.transfer_has_edits:
         st.caption(
             "현재 적용된 분석 조건을 전달합니다. 미적용 편집 내용은 포함되지 않습니다."
+        )
+    if target == ERAS and workspace.transfer_scope_only:
+        st.caption(
+            "기본 전달 범위는 매체와 작품입니다. 지도 AND 조건을 기준 조합으로 적용하려면 조합 전달을 선택하세요. 시대별 분모는 매체와 작품으로 계산합니다."
         )
     st.caption(
         "해제한 조건은 대상 화면의 기존 편집값, 적용값 또는 기본값을 유지합니다."
     )
     include_tropes = st.checkbox(
-        "트로프 조합 전달", value=True, key="dg_transfer_include_tropes"
+        "트로프 조합 전달",
+        value=not workspace.transfer_scope_only,
+        key="dg_transfer_include_tropes",
     )
     tropes = st.multiselect(
         "조합",
@@ -266,6 +274,8 @@ def confirm_transfer(
             help="매체와 작품은 분석 범위에 적용합니다. X/Y축 구성은 별도로 설정합니다.",
         )
         include_minimum = False
+    elif target == ERAS:
+        include_minimum = False
     else:
         include_minimum = st.checkbox(
             f"최소 등장 캐릭터 수 전달 · {minimum:,}명",
@@ -277,6 +287,7 @@ def confirm_transfer(
         workspace.transfer = None
         workspace.transfer_target = None
         workspace.transfer_has_edits = False
+        workspace.transfer_scope_only = False
         st.rerun()
     if confirm.button(
         "보내기", key="dg_transfer_confirm", disabled=target == MAP and mode is None
@@ -286,6 +297,7 @@ def confirm_transfer(
         except (OSError, DataLoadError, RuntimeError):
             workspace.transfer = None
             workspace.transfer_target = None
+            workspace.transfer_scope_only = False
             st.rerun()
         selected_keys = None if all_works and not work_keys else tuple(work_keys)
         chosen = Conditions(
@@ -303,7 +315,7 @@ def confirm_transfer(
         )
         if target == MAP:
             workspace.map_incoming = (chosen, mode)
-        elif target == DISCOVERY:
+        elif target in (DISCOVERY, ERAS):
             workspace.incoming[target] = chosen
         else:
             workspace.applied[target] = chosen
@@ -311,5 +323,6 @@ def confirm_transfer(
         workspace.transfer = None
         workspace.transfer_target = None
         workspace.transfer_has_edits = False
+        workspace.transfer_scope_only = False
         navigate(target)
         st.rerun()

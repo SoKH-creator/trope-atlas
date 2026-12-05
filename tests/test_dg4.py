@@ -65,18 +65,18 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     assert app.button(key="d5_fit_map")
 
 
-def test_timeline_preview_uses_disabled_controls_and_leaves_analysis_state_intact():
+def test_era_navigation_leaves_other_analysis_state_intact():
     app = AppTest.from_file(APP_PATH).run()
     load(app)
     workspace = app.session_state["dg_workspace"]
     before = (dict(workspace.applied), workspace.selected, workspace.transfer)
     nav(app, "시대별 탐색")
-    assert len(app.get("plotly_chart")) == 3
-    assert app.selectbox
-    assert all(control.disabled for control in app.selectbox)
-    assert any(
-        item.value == "GUI 미리보기 — 실제 분석 결과가 아닙니다." for item in app.info
-    )
+    assert [tab.label for tab in app.tabs] == [
+        "연대기",
+        "등장 추세",
+        "캐릭터 유형 변천",
+    ]
+    assert len(app.get("plotly_chart")) == 1
     assert (workspace.applied, workspace.selected, workspace.transfer) == before
 
 

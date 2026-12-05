@@ -498,9 +498,15 @@ def _render_candidate_details(
         target = DISCOVERY
     if not pair and st.button("전체 조합을 분포도로 전달", key="d5_auto_transfer"):
         target = MAP
+    from .eras import ERAS
+
+    if not pair and st.button(
+        "전체 조합을 시대별 탐색으로 전달", key="d6_auto_transfer"
+    ):
+        target = ERAS
     if target is not None:
         workspace.transfer = Conditions(
-            filters, candidate.tropes if target == MAP else keys
+            filters, candidate.tropes if target in (MAP, ERAS) else keys
         )
         workspace.transfer_target = target
         st.rerun()
@@ -726,6 +732,12 @@ def _render_manual(
     if st.button("분포도로 조건 전달", key="d5_manual_transfer"):
         workspace.transfer = Conditions(filters, selected)
         workspace.transfer_target = MAP
+        st.rerun()
+    if st.button("시대별 탐색으로 조건 전달", key="d6_manual_transfer"):
+        from .eras import ERAS
+
+        workspace.transfer = Conditions(filters, selected)
+        workspace.transfer_target = ERAS
         st.rerun()
     validate_panel(validate)
 

@@ -237,19 +237,19 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_enlarged_network > [data-testid="stElementContainer"] {
   height:100%!important;min-height:0;flex:none!important;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] {
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {
   gap:16px;align-items:start;flex-wrap:nowrap;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
   flex:1 1 0;min-width:0;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
   flex:0 0 280px;width:280px;min-width:0;overflow-wrap:anywhere;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
 @container (width < 900px) {
-  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
-  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
     width:100%!important;flex:auto!important;
   }
 }

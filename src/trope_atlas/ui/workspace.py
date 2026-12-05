@@ -9,6 +9,7 @@ from trope_atlas.analysis import AnalysisFilters
 
 if TYPE_CHECKING:
     from .character_map import MapState
+    from .eras import EraState
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,3 +49,5 @@ class Workspace:
     transfer_target: str | None = None
     character_map: MapState | None = None
     map_incoming: tuple[Conditions, str] | None = None
+    eras: EraState | None = None
+    transfer_scope_only: bool = False
