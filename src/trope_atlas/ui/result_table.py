@@ -1,6 +1,7 @@
 """Sorting and stable selection shared by paginated results."""
 
 from collections.abc import Callable, Hashable, Sequence
+from unicodedata import normalize
 
 import streamlit as st
 
@@ -86,31 +87,52 @@ def render_selectable_results(
     pages,
     selections,
     widths=None,
+    search_text=None,
+    max_height=None,
 ):
     selected = retain_selection(selections, name, {identity(row) for row in rows})
+    if search_text is not None:
+        search = st.text_input(
+            "목록 검색",
+            key=f"dg_list_search_{name}",
+            on_change=pages.__setitem__,
+            args=(name, 1),
+        )
+        query = normalize("NFKC", search).casefold().strip()
+        if query:
+            rows = [
+                row
+                for row in rows
+                if query in normalize("NFKC", search_text(row)).casefold()
+            ]
+        if not rows:
+            st.caption("검색 조건에 맞는 항목이 없습니다.")
     if not rows:
         return selected
     ordered = ordered_rows(rows, columns, identity, sorts.get(name))
     page, current, count = page_slice(ordered, pages, name, size)
     render_page_numbers(pages, name, current, count, "top")
     render_sort_headers(columns, sorts, pages, name, widths)
-    for row in page:
-        key = identity(row)
-        active = key == selected
-        with st.container(key=f"ta_result_row_{name}_{key}", border=active):
-            cells = st.columns(
-                widths or len(columns), gap="small", vertical_alignment="center"
-            )
-            first, *rest = values(row)
-            cells[0].button(
-                f"{'☑' if active else '☐'} {first}",
-                key=f"dg_row_{name}_{key}",
-                width="stretch",
-                type="primary" if active else "secondary",
-                on_click=toggle_selection,
-                args=(selections, name, key),
-            )
-            for cell, value in zip(cells[1:], rest, strict=True):
-                cell.write(value)
+    with st.container(
+        key=f"ta_result_body_{name}", height=max_height or "content", border=False
+    ):
+        for row in page:
+            key = identity(row)
+            active = key == selected
+            with st.container(key=f"ta_result_row_{name}_{key}", border=active):
+                cells = st.columns(
+                    widths or len(columns), gap="small", vertical_alignment="center"
+                )
+                first, *rest = values(row)
+                cells[0].button(
+                    f"{'☑' if active else '☐'} {first}",
+                    key=f"dg_row_{name}_{key}",
+                    width="stretch",
+                    type="primary" if active else "secondary",
+                    on_click=toggle_selection,
+                    args=(selections, name, key),
+                )
+                for cell, value in zip(cells[1:], rest, strict=True):
+                    cell.text(str(value))
     render_page_numbers(pages, name, current, count, "bottom")
     return selected

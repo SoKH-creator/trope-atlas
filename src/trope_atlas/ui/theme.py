@@ -44,7 +44,8 @@ _STYLES = """
 [data-testid="stApp"] {
   --ta-on-primary: light-dark(#FFFFFF, #273211);
   --ta-selection: light-dark(#E8ECD9, #3A482B);
-  --ta-muted: light-dark(#6A715A, #B0BE9D);
+  --ta-muted: light-dark(#6F765F, #B0BE9D);
+  --ta-selection-outline: light-dark(#B96930, #E5A266);
   --ta-nav-heading: light-dark(#DCE1CE, #B0BE9D);
   --ta-text: light-dark(#363C2D, #E8EEDC);
   --ta-surface: light-dark(#FFFFFC, #292F22);
@@ -230,6 +231,9 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 [data-testid="stDialog"]:has(.st-key-ta_enlarged_network) [role="dialog"] {
   width:min(92vw,1200px);max-width:none;max-height:85dvh;overflow-y:auto;
 }
+[data-testid="stDialog"]:has(.st-key-ta_enlarged_network) [role="dialog"] {
+  padding-bottom:24px;
+}
 .st-key-ta_enlarged_network {
   box-sizing:border-box;height:min(72.2222dvh,650px)!important;min-height:0;
   flex:none!important;border:1px solid var(--ta-border, light-dark(#DCE1CE,#454E36))!important;border-radius:8px;
@@ -237,33 +241,77 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_enlarged_network > [data-testid="stElementContainer"] {
   height:100%!important;min-height:0;flex:none!important;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {
   gap:16px;align-items:start;flex-wrap:nowrap;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
   flex:1 1 0;min-width:0;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
   flex:0 0 280px;width:280px;min-width:0;overflow-wrap:anywhere;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
 @container (width < 900px) {
-  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
-  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_trend,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
     width:100%!important;flex:auto!important;
   }
 }
 .st-key-ta_detail_work_card {padding:20px;background:var(--ta-surface);border-color:var(--ta-border)}
-:is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns,.st-key-ta_detail_related_columns)
-  > div > [data-testid="stHorizontalBlock"] {gap:16px;align-items:start}
-@container (width < 800px) {
-  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns,.st-key-ta_detail_related_columns)
-    > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
-  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns,.st-key-ta_detail_related_columns)
-    > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
-    width:100%;flex:auto;min-width:0;
+
+/* Render the chart, detail and optional list in that order in the DOM. */
+:is([class*="st-key-ta_analysis_two_"], [class*="st-key-ta_analysis_three_"])
+  > div > [data-testid="stHorizontalBlock"] {
+  display:grid; grid-template-columns:minmax(0,68fr) minmax(0,32fr);
+  align-items:start; gap:16px;
+}
+:is([class*="st-key-ta_analysis_two_"], [class*="st-key-ta_analysis_three_"], [class*="st-key-ta_detail_two_"])
+  > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+  width:auto; min-width:0; overflow-wrap:anywhere;
+}
+[class*="st-key-ta_analysis_three_"] > div > [data-testid="stHorizontalBlock"] {
+  grid-template-areas:"chart detail" "list detail";
+}
+[class*="st-key-ta_analysis_three_"] > div > [data-testid="stHorizontalBlock"] > :nth-child(1) {grid-area:chart}
+[class*="st-key-ta_analysis_three_"] > div > [data-testid="stHorizontalBlock"] > :nth-child(2) {grid-area:detail}
+[class*="st-key-ta_analysis_three_"] > div > [data-testid="stHorizontalBlock"] > :nth-child(3) {grid-area:list}
+@container (width >= 1120px) {
+  [class*="st-key-ta_analysis_three_"] > div > [data-testid="stHorizontalBlock"] {
+    grid-template-columns:var(--ta-list-width,176px) minmax(0,1fr) 320px;
+    grid-template-areas:"list chart detail";
+  }
+  [class*="st-key-ta_analysis_three_evolution_"] {--ta-list-width:240px}
+}
+@container (width >= 1200px) {
+  [class*="st-key-ta_analysis_two_"] > div > [data-testid="stHorizontalBlock"] {
+    grid-template-columns:minmax(0,1fr) 320px;
   }
 }
+@container (width < 900px) {
+  :is([class*="st-key-ta_analysis_two_"], [class*="st-key-ta_analysis_three_"])
+    > div > [data-testid="stHorizontalBlock"] {grid-template-columns:minmax(0,1fr)}
+  [class*="st-key-ta_analysis_three_"] > div > [data-testid="stHorizontalBlock"] {
+    grid-template-areas:"chart" "detail" "list";
+  }
+}
+[class*="st-key-ta_detail_two_"] > div > [data-testid="stHorizontalBlock"] {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px;
+}
+@container (width < 800px) {
+  [class*="st-key-ta_detail_two_"] > div > [data-testid="stHorizontalBlock"] {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+[class*="st-key-ta_result_row_"] {position:relative; min-height:36px; justify-content:center}
+[class*="st-key-ta_result_row_"] button {position:static; text-align:start; justify-content:flex-start}
+[class*="st-key-ta_result_row_"] button::after {content:""; position:absolute; inset:0; cursor:pointer}
+[class*="st-key-ta_result_row_"]:has(button[kind="primary"]) {border-color:var(--ta-selection-outline)}
+[class*="st-key-ta_result_row_"] :is(button p, [data-testid="stText"]) {
+  font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+[class*="st-key-ta_candidate_selected_"] {box-shadow:inset 3px 0 var(--ta-selection-outline)}
+.st-key-ta_candidate_list button p {overflow-wrap:anywhere}
+[class*="st-key-ta_card_"] button {min-height:56px}
 </style>
 """
 

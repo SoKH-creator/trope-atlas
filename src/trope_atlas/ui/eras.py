@@ -235,7 +235,16 @@ def render_eras(dataset, workspace, catalog, analysis=None):
                 _timeline(dataset, workspace, catalog, state, matched, guarded)
         if tabs[1].open:
             with tabs[1]:
-                _trends(dataset, workspace, catalog, state, series, combos, guarded)
+                _trends(
+                    dataset,
+                    workspace,
+                    catalog,
+                    state,
+                    series,
+                    combos,
+                    identity,
+                    guarded,
+                )
         if tabs[2].open:
             with tabs[2]:
                 _evolution(
@@ -246,21 +255,24 @@ def render_eras(dataset, workspace, catalog, analysis=None):
     validate()
 
 
-def _chart(figure, state, name, validate):
+def _chart(figure, state, name, validate, *, revision=None, selectable=None):
     figure.update_layout(
         height=520,
         margin=dict(l=24, r=24, t=24, b=32),
         clickmode="event+select",
         dragmode="pan",
-        uirevision=name,
+        uirevision=revision if revision is not None else name,
     )
     chart_key = f"d6_chart_{name}"
 
     def picked():
         validate_panel(validate)
         points = st.session_state[chart_key].selection.points
-        if points:
-            state.selection[name] = points[-1]["customdata"]
+        if not points:
+            return
+        value = points[-1].get("customdata")
+        if value is not None and (selectable is None or value in selectable):
+            state.selection[name] = value
 
     validate_panel(validate)
     st.plotly_chart(
@@ -399,7 +411,7 @@ def _timeline(dataset, workspace, catalog, state, matched, validate):
     )
 
 
-def _trends(dataset, workspace, catalog, state, series, combos, validate):
+def _trends(dataset, workspace, catalog, state, series, combos, identity, validate):
     metric = st.segmented_control(
         "지표", tuple(METRICS), default=state.metric, key="d6_metric"
     )
@@ -426,16 +438,26 @@ def _trends(dataset, workspace, catalog, state, series, combos, validate):
             line=dict(color=("#718347", "#B96930")[index]),
             connectgaps=False,
         )
+    figure.update_layout(hovermode="closest")
     figure.update_yaxes(
-        title=metric, tickformat=".0%" if attr != "count" else ",d", rangemode="tozero"
+        title=state.metric,
+        tickformat=".0%" if attr != "count" else ",d",
+        rangemode="tozero",
     )
     st.caption(
         "작은 표본과 특정 작품 편중은 추세 해석에 영향을 줍니다. 기록 범위의 관측값입니다."
     )
-    with st.container(key="ta_d6_trend"):
+    with st.container(key="ta_analysis_two_trend"):
         chart, detail = st.columns((3, 1))
         with chart:
-            _chart(figure, state, name, validate)
+            _chart(
+                figure,
+                state,
+                name,
+                validate,
+                revision=str((identity, combos, attr)),
+                selectable=by_id,
+            )
         with detail:
             st.markdown("**시대별 근거**")
             if selected:

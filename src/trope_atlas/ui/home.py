@@ -53,6 +53,7 @@ from trope_atlas.ui.explorer import (
     render_expansion_controls,
     reset_evidence,
     retain_expansion_selection,
+    validate_panel,
 )
 from trope_atlas.ui.labels import trope_label
 from trope_atlas.ui.portal import (
@@ -736,6 +737,8 @@ def _render_association(
         st.info("서로 다른 두 트로프를 선택하세요.")
         return
 
+    validate = analysis.validate if analysis else dataset.require_current_permission
+    validate_panel(validate)
     cached = st.session_state.get("dg_association_result")
     context = (
         trope_a,
@@ -810,14 +813,17 @@ def _render_association(
         analysis=analysis,
         excluded=tuple(key for key in draft_pair if key is not None),
     )
-    validate = analysis.validate if analysis else dataset.require_current_permission
+    preview = selected
+    if tuple(draft_pair) == (trope_a, trope_b):
+        preview = (trope_a, trope_b, *st.session_state.get("evidence_extra", ()))
     render_evidence(
         dataset,
-        selected,
+        preview,
         filters,
         scope,
         open_character=open_character,
         validate=validate,
+        preview=preview != selected,
     )
     render_comparison(dataset, trope_a, trope_b, filters, scope, validate=validate)
     return selected

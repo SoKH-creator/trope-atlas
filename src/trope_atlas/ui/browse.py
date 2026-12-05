@@ -532,7 +532,7 @@ def _render_detail_tabs(dataset, state, catalog, entry, analysis):
                         )
         else:
             if kind == "work":
-                with st.container(key="ta_detail_work_columns"):
+                with st.container(key="ta_detail_two_work"):
                     ranked_column, members_column = st.columns(2)
                     with ranked_column:
                         st.subheader("기록된 트로프가 많은 캐릭터")
@@ -564,9 +564,7 @@ def _render_detail_tabs(dataset, state, catalog, entry, analysis):
                             f"전체 {trope.characters:,}/{len(dataset.characters):,}명"
                         )
             else:
-                with _page(tropes, f"overview_{key}", state) as page:
-                    for trope in page:
-                        _link(state, trope, "overview", detail=True)
+                _render_trope_links(state, tropes, f"overview_{key}", "overview")
         with st.expander("출처 및 근거"):
             st.write(
                 "소금유리 연대기 가상 설정"
@@ -585,7 +583,7 @@ def _render_detail_tabs(dataset, state, catalog, entry, analysis):
     with related:
         if kind == "character":
             work = catalog["work"][entry.work]
-            with st.container(key="ta_detail_character_columns"):
+            with st.container(key="ta_detail_two_character"):
                 work_column, people_column = st.columns(2)
                 with work_column, st.container(border=True, key="ta_detail_work_card"):
                     st.subheader("소속 작품")
@@ -598,7 +596,7 @@ def _render_detail_tabs(dataset, state, catalog, entry, analysis):
                     st.subheader("같은 작품의 캐릭터")
                     _character_links(state, characters, catalog, key, "related_chars")
         elif kind == "trope":
-            with st.container(key="ta_detail_related_columns"):
+            with st.container(key="ta_detail_two_related"):
                 works_column, characters_column = st.columns(2)
                 with works_column:
                     st.subheader("등장 작품")
@@ -616,14 +614,19 @@ def _render_detail_tabs(dataset, state, catalog, entry, analysis):
                     _character_links(state, characters, catalog, key, "related_chars")
         else:
             st.subheader("작품 트로프")
-            with _page(tropes, f"work_tropes_{key}", state) as page:
-                for trope in page:
-                    _link(state, trope, "related_tropes", detail=True)
+            _render_trope_links(state, tropes, f"work_tropes_{key}", "related_tropes")
             st.subheader(f"작품 캐릭터 · {len(characters):,}명")
             _character_links(state, characters, catalog, key, "related_chars")
     with combination:
         _render_detail_combination(state, entry, catalog, tropes, combination.open)
     validate_panel(validate)
+
+
+def _render_trope_links(state, tropes, name, link_scope):
+    with _page(tropes, name, state) as page:
+        with st.container(height=280 if len(page) > 6 else "content", border=False):
+            for trope in page:
+                _link(state, trope, link_scope, detail=True)
 
 
 def _render_detail_combination(state, entry, catalog, tropes, active):

@@ -3,6 +3,7 @@ from functools import partial
 from itertools import combinations
 
 import networkx as nx
+import plotly.graph_objects as go
 import streamlit as st
 
 from trope_atlas.analysis import (
@@ -480,14 +481,17 @@ def _render_candidate_details(
                 st.write(_candidate_label(dataset, row.tropes))
     with st.expander("작품별 근거 분포"):
         labels = work_labels(dataset, distribution)
-        st.table(
-            [
-                {"작품": labels[key], "캐릭터 수": distribution[key]}
-                for key in sorted(
-                    distribution, key=lambda key: (-distribution[key], key)
-                )
-            ]
-        )
+        with st.container(
+            height=320 if len(distribution) > 8 else "content", border=False
+        ):
+            st.table(
+                [
+                    {"작품": labels[key], "캐릭터 수": distribution[key]}
+                    for key in sorted(
+                        distribution, key=lambda key: (-distribution[key], key)
+                    )
+                ]
+            )
     if pair:
         st.caption("조건을 전달하면 선택한 개별 쌍이 적용됩니다.")
     action, manual = st.columns(2)
@@ -742,11 +746,11 @@ def _render_manual(
     validate_panel(validate)
 
 
-@st.dialog("차트 확대", width="large", on_dismiss="rerun")
+@st.dialog("차트 확대", width="large")
 def _enlarge_network(figure, name, validate) -> None:
     validate_panel(validate)
     with st.container(key="ta_enlarged_network"):
-        figure = figure.update_layout(
+        figure = go.Figure(figure).update_layout(
             height=None, autosize=True, margin=dict(l=20, r=20, t=40, b=20)
         )
         st.plotly_chart(
@@ -755,3 +759,7 @@ def _enlarge_network(figure, name, validate) -> None:
             key=f"dg_large_network_{name}",
             config={"displaylogo": False, "displayModeBar": True, "scrollZoom": True},
         )
+    st.caption(
+        "확대 화면에서는 보기와 이동을 지원합니다. 항목은 원래 차트나 목록에서 선택하세요."
+    )
+    validate_panel(validate)

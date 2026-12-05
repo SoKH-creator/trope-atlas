@@ -117,6 +117,19 @@ def test_light_controls_reuse_association_and_expansion(monkeypatch):
     ).click().run()
     app.checkbox(key="comparison_open").check().run()
     assert counts == {"association": 1, "expansion": 1}
+    candidate = next(
+        button
+        for button in app.button
+        if (button.key or "").startswith("candidate_evidence_extra_")
+    )
+    candidate.click().run()
+    assert app.button(key=candidate.key).label.startswith("☑")
+    assert any("미리보기입니다." in item.value for item in app.caption)
+    app.text_input(key="dg_list_search_evidence").set_value("no-match-d7").run()
+    assert any(
+        "검색 조건에 맞는 항목이 없습니다." in item.value for item in app.caption
+    )
+    assert counts == {"association": 1, "expansion": 1}
     assert not app.exception
 
 

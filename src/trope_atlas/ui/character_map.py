@@ -199,10 +199,14 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
         on_change="rerun",
     )
     state.tab = st.session_state["d5_tab"]
-    with main:
-        _overall(state, workspace, catalog, population, visible, highlighted, validate)
-    with axes:
-        _axes(state, workspace, catalog, population, visible, highlighted, validate)
+    if main.open:
+        with main:
+            _overall(
+                state, workspace, catalog, population, visible, highlighted, validate
+            )
+    if axes.open:
+        with axes:
+            _axes(state, workspace, catalog, population, visible, highlighted, validate)
     validate()
 
 

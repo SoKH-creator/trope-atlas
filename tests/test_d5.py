@@ -151,6 +151,10 @@ def test_gui_axes_filter_transfer_and_no_map_refit(monkeypatch, tmp_path):
     app.button(key="d5_fit_map").click().run()
     app.button(key="d5_fit_map").click().run()
     assert fit.call_count == 1
+    assert not any(button.key == "d5_example" for button in app.button)
+    app.session_state["d5_tab"] = "캐릭터 특성 비교"
+    app.run()
+    assert not any(button.key == "d5_fit_map" for button in app.button)
     app.button(key="d5_example").click().run()
     assert any("표시 823명" in item.value for item in app.caption)
     app.selectbox(key="d5_group").select_index(1).run()
@@ -161,6 +165,8 @@ def test_gui_axes_filter_transfer_and_no_map_refit(monkeypatch, tmp_path):
     app.selectbox(key="d5_cond_medium").set_value("animated")
     click_text(app, "범위 적용")
     assert any("분석 범위 600명" in item.value for item in app.caption)
+    app.session_state["d5_tab"] = "전체 캐릭터 지도"
+    app.run()
     app.button(key="d5_fit_map").click().run()
     assert fit.call_count == 1
     nav(app, DISCOVERY)

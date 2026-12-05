@@ -193,6 +193,32 @@ def render_expansion(
         st.info("현재 조합과 필터에 해당하는 추가 후보가 없습니다.")
         return selected
 
+    validate = analysis.validate if analysis else dataset.require_current_permission
+    _render_expansion_page(
+        dataset,
+        result,
+        labels,
+        candidate_limit,
+        draft_widget,
+        draft_limit,
+        excluded,
+        validate,
+    )
+    return selected
+
+
+@st.fragment
+def _render_expansion_page(
+    dataset,
+    result,
+    labels,
+    candidate_limit,
+    draft_widget,
+    draft_limit,
+    excluded,
+    validate,
+):
+    validate_panel(validate)
     candidates = [
         (dataset.stable_trope_id(item.trope), item) for item in result.candidates
     ]
@@ -240,7 +266,7 @@ def render_expansion(
             )
             stats = "".join(f"<span>{value}</span>" for value in values)
             with st.container(key=f"ta_candidate_{state}_{draft_widget}_{stable_id}"):
-                st.button(
+                changed = st.button(
                     f"{'☑' if checked else '☐'}  {labels[stable_id]}",
                     key=f"candidate_{draft_widget}_{stable_id}",
                     on_click=_toggle_candidate,
@@ -254,8 +280,10 @@ def render_expansion(
                     width="stretch",
                 )
                 st.html(f'<div class="ta-candidate-stats">{stats}</div>')
+                if changed and draft_widget == _EVIDENCE_EXTRA:
+                    st.rerun()
     render_page_numbers(page_state, page_name, page, pages, "bottom")
-    return selected
+    validate_panel(validate)
 
 
 @st.fragment
@@ -268,6 +296,7 @@ def render_evidence(
     name: str = "evidence",
     open_character=None,
     validate=None,
+    preview: bool = False,
 ) -> None:
     validate_panel(validate)
     st.subheader("근거 캐릭터·작품")
@@ -275,6 +304,8 @@ def render_evidence(
     if not st.checkbox("근거 캐릭터 보기", key=open_key):
         return
 
+    if preview:
+        st.caption("편집 중인 확장 후보의 등장 목록 미리보기입니다.")
     context = (
         frozenset(selected),
         filters.medium,
@@ -342,6 +373,7 @@ def render_evidence(
         pages=pages,
         selections=selection,
         widths=(2, 2, 1),
+        search_text=lambda row: " ".join(labels[row.internal_id].values()),
     )
     if not matches.total:
         st.info("조건을 모두 만족하는 캐릭터가 없습니다.")
