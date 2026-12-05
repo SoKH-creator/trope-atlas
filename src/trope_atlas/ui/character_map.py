@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from hashlib import sha256
 from html import escape
+from operator import attrgetter, itemgetter
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -16,9 +17,13 @@ from trope_atlas.analysis.character_map import (
 )
 from trope_atlas.analysis.filters import AnalysisFilters
 from trope_atlas.data.demo import DEMO_V2_SOURCE
+from trope_atlas.data.text import search_key
 
 from .browse import open_detail
+from .explorer import validate_panel
 from .resources import MEDIA
+from .result_table import render_selectable_results, retain_selection
+from .theme import GRAPH_SECONDARY, PRIMARY, SELECTION_OUTLINE
 from .workspace import Conditions, Workspace
 
 MAP = "캐릭터 분포도"
@@ -46,37 +51,15 @@ class MapState:
     map_cache: tuple[tuple, Embedding] | None = None
     subset_cache: tuple[tuple, Embedding] | None = None
     axis_cache: tuple[tuple, tuple[AxisGroup, ...]] | None = None
+    similarity_cache: tuple[tuple, tuple] | None = None
     selections: dict = field(default_factory=dict)
     show_zero: bool = False
     projection: str = "UMAP"
     tab: str = "전체 캐릭터 지도"
 
 
-def _remember(target, key, widget):
-    target[key] = st.session_state[widget]
-
-
 def _remember_attr(state, attr, widget):
     setattr(state, attr, st.session_state[widget])
-
-
-def _select(label, options, target, key, *, format_func=str):
-    widget = f"d5_{key}"
-    current = target.get(key)
-    if current not in options:
-        current = None
-        target.pop(key, None)
-    st.session_state[widget] = current
-    return st.selectbox(
-        label,
-        options,
-        index=None,
-        key=widget,
-        format_func=format_func,
-        placeholder="항목을 선택하세요",
-        on_change=_remember,
-        args=(target, key, widget),
-    )
 
 
 def _set_draft(target, conditions):
@@ -244,14 +227,20 @@ def _overall(state, workspace, catalog, population, visible, highlighted, valida
     )
     identity = state.vectors.map_identity(workspace.fingerprint)
     if projection == "UMAP":
+        st.caption("첫 UMAP 계산은 JIT 준비로 시간이 걸릴 수 있습니다.")
         run = st.button("전체 지도 계산", key="d5_fit_map", type="primary")
         embedding = _cached_fit(
             state, "map_cache", identity, state.vectors.fit_map, validate, run=run
         )
     else:
         st.caption(
-            f"현재 분석 범위에서 최대 {TSNE_LIMIT}명까지 원본 cosine 거리로 계산합니다. 별도의 좌표계입니다."
+            f"현재 분석 범위 {len(population):,}명 · 최대 {TSNE_LIMIT}명 · 원본 cosine 거리 · 별도 좌표계"
         )
+        if len(population) > TSNE_LIMIT:
+            st.info(
+                "분석 범위를 250명 이하로 줄이세요. 상단 범위 및 표시 조건에서 작품 등을 선택한 뒤 "
+                "조건을 적용하세요. 표시만 제한하는 것은 분석 범위를 줄이지 않습니다."
+            )
         run = st.button(
             "부분집합 계산", key="d5_fit_subset", disabled=len(population) > TSNE_LIMIT
         )
@@ -264,22 +253,38 @@ def _overall(state, workspace, catalog, population, visible, highlighted, valida
             run=run,
         )
 
-    def panel():
-        key = _select(
-            "캐릭터 선택",
-            visible,
-            state.selections,
-            "character",
-            format_func=lambda key: _character_label(catalog, key),
-        )
-        if key is not None:
-            _similarity(state, workspace, catalog, key, population)
+    _overall_results(
+        state,
+        workspace,
+        catalog,
+        population,
+        visible,
+        highlighted,
+        validate,
+        embedding,
+        projection,
+    )
 
-    with st.container(key="ta_d5_map_grid"):
+
+@st.fragment
+def _overall_results(
+    state,
+    workspace,
+    catalog,
+    population,
+    visible,
+    highlighted,
+    validate,
+    embedding,
+    projection,
+):
+    validate_panel(validate)
+    key = retain_selection(state.selections, "character", visible)
+    with st.container(key="ta_analysis_two_map"):
         chart, details = st.columns((3, 1))
         with chart:
             if embedding is None:
-                st.info("좌표 계산을 실행하거나 캐릭터 목록에서 선택하세요.")
+                st.info("좌표 계산을 실행하거나 캐릭터 검색에서 선택하세요.")
             elif embedding.reason:
                 st.info(embedding.reason)
             else:
@@ -298,11 +303,46 @@ def _overall(state, workspace, catalog, population, visible, highlighted, valida
                     f"{len(points):,}점 · 좌표 계산에서 제외 {embedding.excluded:,}명 · {params} · seed {SEED}"
                 )
                 if points:
-                    _chart(points, state, "character", projection, validate)
+                    _chart(
+                        points,
+                        state,
+                        "character",
+                        projection,
+                        validate,
+                        coordinates=embedding.points,
+                    )
                 else:
                     st.info("표시 조건에 맞는 좌표가 없습니다.")
-        with details:
-            panel()
+        with details, st.container(border=True, key="ta_inspector_map"):
+            _character_search(state, catalog, visible)
+            if key is None:
+                st.caption("검색 결과나 지도에서 캐릭터를 선택하세요.")
+            else:
+                _entity(workspace, catalog, key, "map")
+    if key is not None:
+        _similarity(state, workspace, catalog, key, population, validate)
+    validate_panel(validate)
+
+
+def _character_search(state, catalog, visible):
+    query = search_key(st.text_input("캐릭터 검색", key="d5_character_query"))
+    if not query:
+        return
+    characters = catalog["character"]
+    matches = [(characters[key].rank(query), key) for key in visible]
+    matches = sorted((rank, key) for rank, key in matches if rank < 3)[:8]
+    if not matches:
+        st.caption("표시 범위에서 일치하는 캐릭터가 없습니다.")
+    for _, key in matches:
+        entry = characters[key]
+        st.button(
+            f"{_character_label(catalog, key)} · {MEDIA[entry.work.medium]}",
+            key=f"d5_search_result_{key}",
+            width="stretch",
+            type="primary" if state.selections.get("character") == key else "secondary",
+            on_click=state.selections.__setitem__,
+            args=("character", key),
+        )
 
 
 def _character_label(catalog, key):
@@ -313,67 +353,102 @@ def _character_label(catalog, key):
 def _entity(workspace, catalog, key, prefix):
     entry = catalog["character"][key]
     work = catalog["work"][entry.work]
-    st.subheader(entry.label)
+    st.markdown(f"**{escape(entry.korean or entry.original)}**")
+    if entry.korean:
+        st.caption(entry.original)
     st.caption(f"{work.label} · {MEDIA[work.medium]}")
-    st.button(
-        "캐릭터 상세",
-        key=f"d5_{prefix}_detail",
-        on_click=open_detail,
-        args=(workspace, entry),
-    )
-    st.button(
-        "작품 상세",
-        key=f"d5_{prefix}_work",
-        on_click=open_detail,
-        args=(workspace, work),
-    )
+    if st.button("캐릭터 상세", key=f"d5_{prefix}_detail"):
+        open_detail(workspace, entry)
+        st.rerun()
+    if st.button("작품 상세", key=f"d5_{prefix}_work"):
+        open_detail(workspace, work)
+        st.rerun()
 
 
-def _evidence(catalog, keys):
+def _evidence(catalog, keys, *, max_height=280):
     if not keys:
         st.caption("기록된 일치 트로프 0개")
         return
-    with st.container(height=120, border=False):
+    with st.container(
+        height=max_height if len(keys) > max_height // 36 else "content",
+        border=False,
+    ):
         for key in keys:
             st.text(catalog["trope"][key].label)
 
 
-def _similarity(state, workspace, catalog, key, population):
-    _entity(workspace, catalog, key, "map")
-    rows = state.vectors.similar(key, population)
-    st.caption(
-        f"분석 범위 {len(population):,}명 중 자신을 제외한 {len(rows):,}명 · cosine 정렬, 이후 Jaccard와 안정 ID"
-    )
-    st.caption(
-        "Cosine은 공통 수 ÷ 두 기록 수의 기하평균, Jaccard는 공통 수 ÷ 합집합 수입니다. 분모가 0이면 미정입니다."
-    )
-    lookup = {row.character_id: row for row in rows}
+def _character_search_text(catalog, key):
+    entry = catalog["character"][key]
+    work = catalog["work"][entry.work]
+    return " ".join((entry.label, *entry.aliases, work.label, *work.aliases))
 
-    def label(other):
-        row = lookup[other]
-        cosine = "미정" if row.cosine is None else f"{row.cosine:.3f}"
-        jaccard = "미정" if row.jaccard is None else f"{row.jaccard:.3f}"
-        return (
-            f"{_character_label(catalog, other)} · cosine {cosine} · Jaccard {jaccard}"
-        )
 
-    choice = _select(
-        "유사 캐릭터 및 공통 트로프",
-        tuple(lookup),
-        state.selections,
-        "similar",
-        format_func=label,
+def _score(value):
+    return "미정" if value is None else f"{value:.3f}"
+
+
+@st.fragment
+def _similarity(state, workspace, catalog, key, population, validate):
+    validate_panel(validate)
+    st.subheader("유사 캐릭터 탐색")
+    st.caption(f"기준 캐릭터 · {_character_label(catalog, key)}")
+    cache_key = (workspace.fingerprint, population, key)
+    if state.similarity_cache is None or state.similarity_cache[0] != cache_key:
+        state.similarity_cache = (cache_key, state.vectors.similar(key, population))
+        state.selections.pop("d5_similarity", None)
+        workspace.tabs["d5_similarity"] = 1
+    rows = state.similarity_cache[1]
+    st.caption(
+        f"분석 범위 {len(population):,}명 · 자신을 제외한 {len(rows):,}명 · "
+        "기본 순서 Cosine, Jaccard, 안정 ID"
     )
-    if choice:
-        row = lookup[choice]
-        st.caption(f"공통 트로프 {len(row.shared)}개")
-        _evidence(catalog, row.shared)
-        st.button(
-            "유사 캐릭터 상세",
-            key="d5_similar_detail",
-            on_click=open_detail,
-            args=(workspace, catalog["character"][choice]),
-        )
+    st.caption(
+        "Cosine은 공통 수 ÷ 두 기록 수의 기하평균, Jaccard는 공통 수 ÷ 합집합 수입니다. "
+        "분모가 0이면 미정입니다. 두 지표는 원본 트로프 기록에서 계산합니다."
+    )
+    columns = (
+        (
+            "이름 / 작품",
+            lambda row: _character_label(catalog, row.character_id).casefold(),
+            False,
+        ),
+        ("Cosine", attrgetter("cosine"), True),
+        ("Jaccard", attrgetter("jaccard"), True),
+        ("공통 수", lambda row: len(row.shared), True),
+    )
+    with st.container(key="ta_analysis_two_similarity"):
+        listing, details = st.columns((2, 1))
+        with listing:
+            choice = render_selectable_results(
+                rows,
+                columns,
+                attrgetter("character_id"),
+                lambda row: (
+                    _character_label(catalog, row.character_id),
+                    _score(row.cosine),
+                    _score(row.jaccard),
+                    len(row.shared),
+                ),
+                name="d5_similarity",
+                size=10,
+                sorts=workspace.sorts,
+                pages=workspace.tabs,
+                selections=state.selections,
+                widths=(46, 18, 18, 18),
+                search_text=lambda row: _character_search_text(
+                    catalog, row.character_id
+                ),
+            )
+        with details, st.container(border=True, key="ta_inspector_similarity"):
+            st.subheader("비교 대상")
+            if choice is None:
+                st.caption("목록에서 비교할 캐릭터를 선택하세요.")
+            else:
+                row = next(row for row in rows if row.character_id == choice)
+                _entity(workspace, catalog, choice, "similar")
+                st.caption(f"공통 트로프 {len(row.shared)}개")
+                _evidence(catalog, row.shared)
+    validate_panel(validate)
 
 
 def _axis_title(name, labels):
@@ -419,19 +494,20 @@ def _axes(state, workspace, catalog, population, visible, highlighted, validate)
         for index, axis in enumerate(("x", "y")):
             st.session_state.setdefault(f"d5_axis_{axis}", list(state.axes[index]))
             st.session_state.setdefault(f"d5_name_{axis}", state.names[index])
-        x, y = st.columns(2)
-        inputs = [
-            (
-                col.multiselect(
-                    f"{axis.upper()}축 트로프",
-                    tuple(catalog["trope"]),
-                    format_func=lambda key: catalog["trope"][key].label,
-                    key=f"d5_axis_{axis}",
-                ),
-                col.text_input(f"{axis.upper()}축 이름", key=f"d5_name_{axis}"),
-            )
-            for col, axis in ((x, "x"), (y, "y"))
-        ]
+        with st.container(key="ta_d5_axis_inputs"):
+            x, y = st.columns(2)
+            inputs = [
+                (
+                    col.multiselect(
+                        f"{axis.upper()}축 트로프",
+                        tuple(catalog["trope"]),
+                        format_func=lambda key: catalog["trope"][key].label,
+                        key=f"d5_axis_{axis}",
+                    ),
+                    col.text_input(f"{axis.upper()}축 이름", key=f"d5_name_{axis}"),
+                )
+                for col, axis in ((x, "x"), (y, "y"))
+            ]
         if st.form_submit_button("축 적용", type="primary"):
             state.axes = tuple(tuple(dict.fromkeys(keys)) for keys, _ in inputs)
             state.names = tuple(name.strip() for _, name in inputs)
@@ -447,6 +523,16 @@ def _axes(state, workspace, catalog, population, visible, highlighted, validate)
         for axis, name, names in zip(("X", "Y"), titles, labels, strict=True):
             st.markdown(f"**{axis}축 · {name} · 분모 {len(names)}개**")
             _evidence(catalog, state.axes[0 if axis == "X" else 1])
+    _axis_results(
+        state, workspace, catalog, population, visible, highlighted, validate, titles
+    )
+
+
+@st.fragment
+def _axis_results(
+    state, workspace, catalog, population, visible, highlighted, validate, titles
+):
+    validate_panel(validate)
     axis_key = (population, *state.axes)
     if state.axis_cache is None or state.axis_cache[0] != axis_key:
         state.axis_cache = (axis_key, state.vectors.compare(population, *state.axes))
@@ -472,7 +558,7 @@ def _axes(state, workspace, catalog, population, visible, highlighted, validate)
             continue
         if not members:
             continue
-        nx, ny = len(state.axes[0]), len(state.axes[1])
+        nx, ny = map(len, state.axes)
         key = f"{int(group.x * nx)}/{nx} · {int(group.y * ny)}/{ny}"
         choices[key] = (members, len(group.members))
         points.append(
@@ -489,49 +575,112 @@ def _axes(state, workspace, catalog, population, visible, highlighted, validate)
     st.caption(
         f"분석 범위 {len(population):,}명 · 양축 0점 {zero_count:,}명 · 0점 표시 제외 {zero_hidden:,}명 · 표시 {count:,}명"
     )
-    with st.container(key="ta_d5_axes_grid"):
+    active = retain_selection(state.selections, "group", choices)
+    with st.container(key="ta_analysis_two_axes"):
         chart, details = st.columns((3, 1))
         with chart:
             if points:
-                _chart(points, state, "group", "axes", validate, axes=titles)
+                _chart(
+                    points,
+                    state,
+                    "group",
+                    "axes",
+                    validate,
+                    axes=titles,
+                    coordinates=state.axes,
+                )
             else:
                 st.info("표시 조건에 맞는 좌표가 없습니다.")
-        with details:
-            group = _select(
-                "동점 좌표 선택 (X · Y)",
-                tuple(choices),
-                state.selections,
-                "group",
-                format_func=lambda key: f"{key} · {len(choices[key][0])}명",
-            )
-            if group:
-                members, total = choices[group]
+        with details, st.container(border=True, key="ta_inspector_axes"):
+            st.subheader("선택 좌표")
+            if active is None:
+                st.caption("차트나 좌표 목록에서 점을 선택하세요.")
+            else:
+                members, total = choices[active]
                 st.caption(f"해당 좌표 {total:,}명 · 표시 {len(members):,}명")
-                member = _select(
-                    "동점 캐릭터",
-                    members,
-                    state.selections,
-                    "member",
-                    format_func=lambda key: _character_label(catalog, key),
+                for axis, score in zip(("X", "Y"), active.split(" · "), strict=True):
+                    numerator, denominator = map(int, score.split("/"))
+                    st.progress(numerator / denominator, text=f"{axis}축 · {score}")
+                st.caption(
+                    "각 막대는 일치 트로프 비율입니다. 동점 캐릭터의 구성은 다를 수 있습니다."
                 )
-                if member:
-                    _entity(workspace, catalog, member, "axes")
-                    for axis, keys in zip(("X", "Y"), state.axes, strict=True):
-                        evidence = tuple(
-                            key for key in keys if key in state.vectors.tropes[member]
-                        )
-                        st.caption(f"{axis}축 근거 · {len(evidence)}/{len(keys)}")
-                        _evidence(catalog, evidence)
+            with st.expander("좌표 목록 보기"):
+                columns = (
+                    ("X축", lambda row: row[1], True),
+                    ("Y축", lambda row: row[2], True),
+                    ("표시 인원", lambda row: row[4], True),
+                )
+                render_selectable_results(
+                    points,
+                    columns,
+                    itemgetter(0),
+                    lambda row: (*row[0].split(" · "), f"{row[4]:,}명"),
+                    name="group",
+                    size=10,
+                    sorts=workspace.sorts,
+                    pages=workspace.tabs,
+                    selections=state.selections,
+                )
+    members = choices[active][0] if active is not None else ()
+    _axis_members(state, workspace, catalog, members, active, validate)
+    validate_panel(validate)
 
 
-def _chart_selected(state, selection_key, chart_key):
+@st.fragment
+def _axis_members(state, workspace, catalog, members, group, validate):
+    validate_panel(validate)
+    previous = state.selections.get("d5_member")
+    member = retain_selection(state.selections, "d5_member", members)
+    if previous is not None and member is None:
+        st.caption("이전에 선택한 캐릭터가 현재 좌표에 없어 선택을 해제했습니다.")
+    if group is None:
+        return
+    st.subheader(f"해당 캐릭터 · 표시 {len(members):,}명")
+    x_score, y_score = group.split(" · ")
+    columns = (
+        ("이름 / 작품", lambda key: _character_label(catalog, key).casefold(), False),
+        ("X축", lambda _: x_score, True),
+        ("Y축", lambda _: y_score, True),
+    )
+    with st.container(key="ta_analysis_two_axis_members"):
+        listing, details = st.columns((3, 1))
+        with listing:
+            member = render_selectable_results(
+                members,
+                columns,
+                str,
+                lambda key: (_character_label(catalog, key), x_score, y_score),
+                name="d5_member",
+                size=10,
+                sorts=workspace.sorts,
+                pages=workspace.tabs,
+                selections=state.selections,
+                widths=(60, 20, 20),
+                search_text=lambda key: _character_search_text(catalog, key),
+            )
+        with details, st.container(border=True, key="ta_inspector_axis_member"):
+            if member is None:
+                st.caption("목록에서 캐릭터를 선택하세요.")
+            else:
+                _entity(workspace, catalog, member, "axes")
+                for axis, keys in zip(("X", "Y"), state.axes, strict=True):
+                    evidence = tuple(
+                        key for key in keys if key in state.vectors.tropes[member]
+                    )
+                    st.caption(f"{axis}축 일치 트로프 · {len(evidence)}/{len(keys)}")
+                    _evidence(catalog, evidence)
+    validate_panel(validate)
+
+
+def _chart_selected(state, selection_key, chart_key, allowed):
     points = st.session_state[chart_key]["selection"]["points"]
-    if points:
-        state.selections[selection_key] = points[0]["customdata"]
+    if points and (key := points[0].get("customdata")) in allowed:
+        state.selections[selection_key] = key
 
 
-def _chart(points, state, selection_key, name, validate, *, axes=None):
+def _chart(points, state, selection_key, name, validate, *, coordinates, axes=None):
     active = state.selections.get(selection_key)
+    theme = st.context.theme.type or "light"
     figure = go.Figure()
     for highlighted in (False, True):
         subset = [
@@ -554,21 +703,19 @@ def _chart(points, state, selection_key, name, validate, *, axes=None):
             hovertemplate="%{text}<extra></extra>",
             marker=dict(
                 size=[
-                    (min(30, 8 + count**0.5) if axes else 9)
-                    + (4 if key == active else 0)
+                    min(28, max(8, 3 * count**0.5))
+                    if axes
+                    else (13 if key == active else 9)
                     for key, _, _, _, count in subset
                 ],
-                color=[
-                    "#F0A025"
-                    if key == active
-                    else ("#C97B27" if highlighted else "#718347")
-                    for key, *_ in subset
-                ],
+                color=PRIMARY[theme] if highlighted else GRAPH_SECONDARY[theme],
+                line=dict(
+                    width=[3 if key == active else 0 for key, *_ in subset],
+                    color=SELECTION_OUTLINE[theme],
+                ),
             ),
         )
-    revision = sha256(
-        repr((name, axes, tuple(key for key, *_ in points))).encode()
-    ).hexdigest()[:14]
+    revision = sha256(repr((name, coordinates)).encode()).hexdigest()[:14]
     figure.update_layout(
         height=520,
         margin=dict(l=24, r=24, t=24, b=32),
@@ -578,16 +725,21 @@ def _chart(points, state, selection_key, name, validate, *, axes=None):
         showlegend=any(point[-1] for point in points),
     )
     if axes:
-        figure.update_xaxes(title=axes[0], range=[-0.06, 1.06])
-        figure.update_yaxes(title=axes[1], range=[-0.06, 1.06])
+        figure.update_xaxes(
+            title=escape(axes[0]).replace(" · ", "<br>"), range=[-0.06, 1.06]
+        )
+        figure.update_yaxes(
+            title=escape(axes[1]).replace(" · ", "<br>"), range=[-0.06, 1.06]
+        )
     else:
         figure.update_xaxes(showticklabels=False)
         figure.update_yaxes(showticklabels=False)
     chart_key = f"d5_plot_{name}_{revision}"
+    allowed = frozenset(key for key, *_ in points)
     st.plotly_chart(
         figure,
         key=chart_key,
-        on_select=lambda: _chart_selected(state, selection_key, chart_key),
+        on_select=lambda: _chart_selected(state, selection_key, chart_key, allowed),
         selection_mode="points",
         config={"displaylogo": False, "displayModeBar": True, "scrollZoom": True},
     )

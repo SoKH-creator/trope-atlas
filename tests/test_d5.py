@@ -148,6 +148,29 @@ def test_gui_axes_filter_transfer_and_no_map_refit(monkeypatch, tmp_path):
     nav(app, MAP)
     assert [tab.label for tab in app.tabs] == ["전체 캐릭터 지도", "캐릭터 특성 비교"]
     assert not fit.call_count
+    app.radio(key="d5_projection").set_value("부분집합 t-SNE").run()
+    assert app.button(key="d5_fit_subset").disabled
+    assert any("표시만 제한하는 것은" in item.value for item in app.info)
+    app.radio(key="d5_projection").set_value("UMAP").run()
+    state = app.session_state["dg_workspace"].character_map
+    entry = state.vectors.dataset.characters[state.vectors.keys[state.vectors.ids[0]]]
+    app.text_input(key="d5_character_query").set_value(entry.char_name).run()
+    app.button(key=f"d5_search_result_{entry.internal_id}").click().run()
+    assert state.selections["character"] == entry.internal_id
+    assert not fit.call_count
+    similar = [
+        b for b in app.button if (b.key or "").startswith("dg_row_d5_similarity_")
+    ]
+    assert len(similar) == 10
+    similar[0].click().run()
+    assert state.selections["d5_similarity"] != entry.internal_id
+    assert state.selections["character"] == entry.internal_id
+    original = state.similarity_cache
+    app.button(key="dg_sort_d5_similarity_Jaccard").click().run()
+    assert state.similarity_cache is original
+    app.button(key="d5_similar_work").click().run()
+    assert app.session_state["dg_route"] == "상세"
+    nav(app, MAP)
     app.button(key="d5_fit_map").click().run()
     app.button(key="d5_fit_map").click().run()
     assert fit.call_count == 1
@@ -157,8 +180,15 @@ def test_gui_axes_filter_transfer_and_no_map_refit(monkeypatch, tmp_path):
     assert not any(button.key == "d5_fit_map" for button in app.button)
     app.button(key="d5_example").click().run()
     assert any("표시 823명" in item.value for item in app.caption)
-    app.selectbox(key="d5_group").select_index(1).run()
-    app.selectbox(key="d5_member").select_index(1).run()
+    assert any("양축 0점 377명" in item.value for item in app.caption)
+    app.button(key="dg_sort_group_표시 인원").click().run()
+    app.button(key="dg_row_group_2/3 · 2/3").click().run()
+    assert any("해당 좌표 56명 · 표시 56명" in item.value for item in app.caption)
+    members = [b for b in app.button if (b.key or "").startswith("dg_row_d5_member_")]
+    assert len(members) == 10
+    members[0].click().run()
+    assert state.selections["group"] == "2/3 · 2/3"
+    assert any("X축 일치 트로프 · 2/3" == item.value for item in app.caption)
     assert app.button(key="d5_axes_detail")
     app.checkbox(key="d5_zero").check().run()
     assert any("표시 1,200명" in item.value for item in app.caption)

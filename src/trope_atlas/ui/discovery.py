@@ -264,7 +264,6 @@ def _render_automatic_results(dataset, workspace, applied, validate, open_charac
         ("작품 수", lambda row: row.work_count, True),
         (SUPPORT, lambda row: row.support, True),
         (LIFT, lambda row: row.lift, True),
-        ("최대 편중", lambda row: row.max_work_share, True),
     )
     active = render_selectable_results(
         rows,
@@ -276,14 +275,13 @@ def _render_automatic_results(dataset, workspace, applied, validate, open_charac
             row.work_count,
             f"{row.support:.2%}",
             f"{row.lift:.3f}",
-            f"{row.max_work_share:.2%}",
         ),
         name=_AUTO,
         size=15,
         sorts=workspace.sorts,
         pages=workspace.tabs,
         selections=relationship,
-        widths=(44, 12, 10, 12, 10, 12),
+        widths=(44, 14, 12, 14, 16),
     )
     if relationship.get("candidate") != active:
         relationship["candidate"] = active
@@ -312,12 +310,12 @@ def _project_pairs(rows, active):
     return tuple(pairs)
 
 
-def _select_graph_edge(relationship, allowed):
-    selection = st.session_state[_GRAPH_WIDGET]["selection"]
+def _select_graph_edge(relationship, allowed, name, widget):
+    selection = st.session_state[widget]["selection"]
     for point in selection["points"]:
         payload = point.get("customdata")
         if isinstance(payload, list) and tuple(payload) in allowed:
-            relationship["automatic_pair"] = tuple(payload)
+            relationship[name] = tuple(payload)
             relationship["reveal_pair"] = tuple(payload)
             return
 
@@ -423,13 +421,19 @@ def _render_candidate_network(
         st.caption(
             f"반환 후보의 쌍 관계 {len(keys):,}개 중 {limit:,}개 표시 · {len(keys) - limit:,}개 생략"
         )
-    with st.container(key=f"ta_chart_panel_{_AUTO}"):
+    with st.container(key=f"ta_analysis_two_discovery_{_AUTO}"):
         chart, inspector = st.columns((3, 1))
         with chart:
             st.plotly_chart(
                 figure,
                 key=_GRAPH_WIDGET,
-                on_select=partial(_select_graph_edge, relationship, shown),
+                on_select=partial(
+                    _select_graph_edge,
+                    relationship,
+                    shown,
+                    "automatic_pair",
+                    _GRAPH_WIDGET,
+                ),
                 selection_mode="points",
                 config={"scrollZoom": True, "displaylogo": False},
             )
@@ -479,7 +483,7 @@ def _render_candidate_details(
             )
             for row in equivalents:
                 st.write(_candidate_label(dataset, row.tropes))
-    with st.expander("작품별 근거 분포"):
+    with st.expander("작품별 등장 분포"):
         labels = work_labels(dataset, distribution)
         with st.container(
             height=320 if len(distribution) > 8 else "content", border=False
@@ -571,6 +575,7 @@ def _render_network(
     workspace,
     *,
     name,
+    selection,
     metric="Count",
     analysis=None,
     limit=None,
@@ -583,7 +588,7 @@ def _render_network(
     st.caption(
         f"연결선 굵기 · {legend} / 노드 크기 · 등장 캐릭터 수 / 선택 관계 · 선과 양 끝 노드 강조"
     )
-    with st.container(key=f"ta_chart_panel_{name}"):
+    with st.container(key=f"ta_analysis_two_discovery_{name}"):
         chart, inspector = st.columns((3, 1))
         with chart:
             layouts = st.session_state.setdefault(_GRAPH_LAYOUTS, {})
@@ -609,11 +614,23 @@ def _render_network(
                 highlight=frozenset(active) if visible else None,
                 highlight_color=PRIMARY[st.context.theme.type or "light"],
                 positions=layouts[name][1],
+                selectable_edges=True,
             )
-            figure.update_layout(height=480, uirevision=str(shape))
+            figure.update_layout(
+                height=480, uirevision=str(shape), clickmode="event+select"
+            )
+            widget = f"dg_graph_{name}"
             st.plotly_chart(
                 figure,
-                key=f"dg_graph_{name}",
+                key=widget,
+                on_select=partial(
+                    _select_graph_edge,
+                    selection,
+                    tuple(_pair_id(dataset, pair) for pair in shown),
+                    name,
+                    widget,
+                ),
+                selection_mode="points",
                 config={"scrollZoom": True, "displaylogo": False},
             )
             if st.button("차트 확대", key=f"dg_enlarge_{name}"):
@@ -705,10 +722,25 @@ def _render_manual(
             "각 관계의 지표는 두 트로프의 통계입니다. 전체 수동 조합의 AND 근거는 아래에 표시됩니다."
         )
         active = _render_relationship_rows(
-            dataset, pairs, scope, workspace, name, selection
+            dataset,
+            pairs,
+            scope,
+            workspace,
+            name,
+            selection,
+            reveal=selection.pop("reveal_pair", None),
         )
         _render_network(
-            dataset, graph, pairs, pairs, active, filters, scope, workspace, name=name
+            dataset,
+            graph,
+            pairs,
+            pairs,
+            active,
+            filters,
+            scope,
+            workspace,
+            name=name,
+            selection=selection,
         )
     else:
         retain_selection(selection, name, ())

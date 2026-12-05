@@ -616,7 +616,7 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
     def open_character(key):
         open_detail(state, catalog["character"][key])
 
-    with st.container(border=True, key="ta_results"):
+    with st.container(border=route != DISCOVERY, key="ta_results"):
         if route == DISCOVERY:
             render_discovery(
                 dataset,

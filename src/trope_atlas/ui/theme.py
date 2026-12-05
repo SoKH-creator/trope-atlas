@@ -6,6 +6,7 @@ import streamlit as st
 
 PRIMARY = {"light": "#667342", "dark": "#B9CE89"}
 ON_PRIMARY = {"light": "#FFFFFF", "dark": "#273211"}
+SELECTION_OUTLINE = {"light": "#B96930", "dark": "#E5A266"}
 GRAPH_SECONDARY = {"light": "#A6B385", "dark": "#8EA565"}
 MEDIA_COLORS = {"animated": "#4477AA", "live": "#CC8844", "unknown": "#88919E"}
 LIFT_COLORS = {"below": "#4477AA", "independent": "#B9B9B9", "above": "#CC6677"}
@@ -45,7 +46,7 @@ _STYLES = """
   --ta-on-primary: light-dark(#FFFFFF, #273211);
   --ta-selection: light-dark(#E8ECD9, #3A482B);
   --ta-muted: light-dark(#6F765F, #B0BE9D);
-  --ta-selection-outline: light-dark(#B96930, #E5A266);
+  --ta-selection-outline: light-dark(__TA_SELECTION_OUTLINE_LIGHT__, __TA_SELECTION_OUTLINE_DARK__);
   --ta-nav-heading: light-dark(#DCE1CE, #B0BE9D);
   --ta-text: light-dark(#363C2D, #E8EEDC);
   --ta-surface: light-dark(#FFFFFC, #292F22);
@@ -143,17 +144,6 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_browse_grid [class*="st-key-dg_open_"] button p {font-size:16px}
 [class*="st-key-ta_pages_"] [data-testid="stHorizontalBlock"] {gap:4px; flex-wrap:nowrap}
 [class*="st-key-ta_pages_"] button[data-testid^="stBaseButton-"] {min-height:32px; padding:0; width:32px;height:32px}
-[class*="st-key-ta_chart_panel_"] [data-testid="stHorizontalBlock"] {gap:16px}
-[class*="st-key-ta_chart_panel_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
-  flex:1 1 0; width:auto; min-width:0;
-}
-[class*="st-key-ta_chart_panel_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
-  flex:0 0 280px; width:280px; min-width:0;
-}
-@container (width < 900px) {
-  [class*="st-key-ta_chart_panel_"] > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
-  [class*="st-key-ta_chart_panel_"] > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {width:100%!important; flex:auto!important}
-}
 @container (width < 640px) {
   :is(.st-key-ta_conditions,.st-key-ta_conditions_association, .st-key-ta_core_metrics) [data-testid="stHorizontalBlock"] {flex-direction:column}
   :is(.st-key-ta_conditions,.st-key-ta_conditions_association, .st-key-ta_core_metrics) [data-testid="stColumn"] {width:100%;flex:auto}
@@ -241,19 +231,19 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_enlarged_network > [data-testid="stElementContainer"] {
   height:100%!important;min-height:0;flex:none!important;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {
+:is(.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {
   gap:16px;align-items:start;flex-wrap:nowrap;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+:is(.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
   flex:1 1 0;min-width:0;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+:is(.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
   flex:0 0 280px;width:280px;min-width:0;overflow-wrap:anywhere;
 }
-:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
+:is(.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
 @container (width < 900px) {
-  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
-  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid,.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+  :is(.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  :is(.st-key-ta_d6_timeline,.st-key-ta_d6_evolution) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
     width:100%!important;flex:auto!important;
   }
 }
@@ -287,6 +277,23 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
     grid-template-columns:minmax(0,1fr) 320px;
   }
 }
+@container (width >= 900px) {
+  .st-key-ta_analysis_two_similarity > div > [data-testid="stHorizontalBlock"] {
+    grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+  }
+}
+@container (width >= 1200px) {
+  .st-key-ta_analysis_two_similarity > div > [data-testid="stHorizontalBlock"] {
+    grid-template-columns:minmax(0,1fr) 400px;
+  }
+}
+.st-key-ta_d5_axis_inputs > div > [data-testid="stHorizontalBlock"] {gap:16px}
+@container (width < 900px) {
+  .st-key-ta_d5_axis_inputs > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  .st-key-ta_d5_axis_inputs > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width:100%;flex:auto;
+  }
+}
 @container (width < 900px) {
   :is([class*="st-key-ta_analysis_two_"], [class*="st-key-ta_analysis_three_"])
     > div > [data-testid="stHorizontalBlock"] {grid-template-columns:minmax(0,1fr)}
@@ -313,7 +320,9 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_candidate_list button p {overflow-wrap:anywhere}
 [class*="st-key-ta_card_"] button {min-height:56px}
 </style>
-"""
+""".replace("__TA_SELECTION_OUTLINE_LIGHT__", SELECTION_OUTLINE["light"]).replace(
+    "__TA_SELECTION_OUTLINE_DARK__", SELECTION_OUTLINE["dark"]
+)
 
 
 # Streamlit's automatic threshold is narrower than the navigation breakpoint.
