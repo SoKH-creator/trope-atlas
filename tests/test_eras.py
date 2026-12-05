@@ -168,7 +168,21 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
     load(app)
     nav(app, eras.ERAS)
     assert any("기간 내 연도 확인 1,100명" in item.value for item in app.caption)
+    state = app.session_state["dg_workspace"].eras
+    _, chronology_result, _, _ = state.timeline_cache
+    assert chronology_result.population == 1200
+    assert len(chronology_result.unknown) == 100
+    assert [era.label for era in chronology_result.eras][-1] == "2020–2026"
+    assert [(len(era.members), era.works) for era in chronology_result.eras] == [
+        (220, 22)
+    ] * 5
     app.button(key="dg_row_timeline_work_1980").click().run()
+    app.text_input(key="d6_year_query_work").set_value("202").run()
+    assert state.selection["timeline_work"] == 1980
+    assert not any(button.key == "dg_row_timeline_work_1980" for button in app.button)
+    app.segmented_control(key="d6_mode").set_value("캐릭터").run()
+    assert any(button.key == "dg_row_timeline_character_1980" for button in app.button)
+    app.segmented_control(key="d6_mode").set_value("작품").run()
     work = next(
         button
         for button in app.button
@@ -194,7 +208,19 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
     ).click().run()
     assert not app.exception
     assert discover.call_count == 1
+    assert any("조건 충족 581 · 표시 160" in item.value for item in app.caption)
+    app.selectbox(key="d6_edge_limit").set_value(20).run()
+    assert any("조건 충족 581 · 표시 20" in item.value for item in app.caption)
+    app.segmented_control(key="d6_rows").set_value("관계").run()
+    app.selectbox(key="d6_edge_rows_sort").set_value("구성 유사도 낮은 순").run()
+    edge = next(
+        button for button in app.button if (button.key or "").startswith("d6_row_e:")
+    )
+    edge.click().run()
+    assert any("표시 한도 안에 우선 포함" in item.value for item in app.caption)
     app.select_slider(key="d6_threshold").set_value("1 · 100%").run()
+    assert any("조건 충족 53 · 표시 20" in item.value for item in app.caption)
+    assert any("선택을 해제" in item.value for item in app.info)
     assert not app.exception
     assert discover.call_count == 1
     assert app.session_state["dg_workspace"].eras.timeline_cache is timeline
@@ -214,6 +240,17 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
     app.button(key="dg_transfer_confirm").click().run()
     assert not app.exception
     assert set(app.session_state["dg_workspace"].eras.conditions.tropes) == set(keys)
+    comparison = [
+        dataset.stable_trope_id(name)
+        for name in ("Justice Driven", "Independent Judgment", "Strict Enforcement")
+    ]
+    app.multiselect(key="d6_extra").set_value(comparison)
+    next(button for button in app.button if button.label == "조건 적용").click().run()
+    main, compare = state.timeline_cache[2]
+    assert [row.count for row in main] == [30, 26, 16, 8, 4]
+    assert [row.works for row in main] == [17, 17, 8, 6, 4]
+    assert [row.count for row in compare] == [4, 12, 24, 28, 18]
+    assert [row.era for row in main] == [row.era for row in compare]
     app.checkbox(key="d6_period").check()
     app.number_input(key="d6_start").set_value(2020)
     app.number_input(key="d6_end").set_value(2022)
@@ -223,6 +260,24 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
         era.label
         for era in app.session_state["dg_workspace"].eras.timeline_cache[1].eras
     ] == ["2020–2022"]
+
+    timeline = state.timeline_cache[1]
+    assert (
+        sum(map(len, timeline.by_year.values())),
+        len(timeline.unknown),
+        len(timeline.outside),
+    ) == (120, 100, 980)
+    app.checkbox(key="d6_all").uncheck()
+    next(button for button in app.button if button.label == "조건 적용").click().run()
+    assert state.conditions.filters.work_keys == ()
+    next(button for button in app.button if button.label == "초기화").click().run()
+    assert state.conditions.filters.work_keys == ()
+    assert app.checkbox(key="d6_all").value
+    next(
+        button for button in app.button if button.label == "조건 편집 취소"
+    ).click().run()
+    assert not app.checkbox(key="d6_all").value
+    assert state.period == (2020, 2022)
 
 
 @pytest.mark.parametrize("mutation", ["permission", "file", "seal"])

@@ -249,6 +249,22 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 }
 .st-key-ta_detail_work_card {padding:20px;background:var(--ta-surface);border-color:var(--ta-border)}
 
+[data-testid="stForm"]:has(.st-key-ta_d6_period) {padding:20px;border:0}
+[data-testid="stForm"]:has(.st-key-ta_d6_period) [data-testid="stVerticalBlock"] {gap:12px}
+[data-testid="stForm"]:has(.st-key-ta_d6_period) [data-testid="stHorizontalBlock"] {gap:16px}
+.st-key-ta_d6_period:not(:has(input:checked)) [data-testid="stColumn"]:not(:first-child) {display:none}
+.st-key-ta_d6_period:not(:has(input:checked)) [data-testid="stColumn"]:first-child {width:100%}
+:is([class*="st-key-ta_pages_timeline_"], [class*="st-key-ta_pages_d6_"]) {
+  max-width:100%; overflow-x:auto;
+}
+[class*="st-key-ta_d6_list_"] button {min-height:56px;text-align:start;justify-content:flex-start}
+[class*="st-key-ta_d6_list_"] button p {overflow-wrap:anywhere}
+[class*="st-key-ta_analysis_three_"] button[kind="primary"] {border-color:var(--ta-selection-outline)}
+@container (width < 600px) {
+  [data-testid="stForm"]:has(.st-key-ta_d6_period) [data-testid="stHorizontalBlock"] {flex-direction:column}
+  [data-testid="stForm"]:has(.st-key-ta_d6_period) [data-testid="stColumn"] {width:100%;flex:auto}
+}
+
 /* Render the chart, detail and optional list in that order in the DOM. */
 :is([class*="st-key-ta_analysis_two_"], [class*="st-key-ta_analysis_three_"])
   > div > [data-testid="stHorizontalBlock"] {

@@ -31,6 +31,7 @@ from .result_table import (
     retain_selection,
     toggle_selection,
 )
+from .theme import GRAPH_SECONDARY, PRIMARY, SELECTION_OUTLINE
 from .workspace import Conditions
 
 ERAS = "시대별 탐색"
@@ -61,6 +62,8 @@ class EraState:
     tab: str = TABS[0]
     mode: str = "작품"
     metric: str = "등장 수"
+    edge_limit: int = 160
+    row_kind: str = "후보"
     threshold: str = "1/3 · 33⅓%"
 
 
@@ -79,8 +82,34 @@ def _controls(state, catalog, coverage, incoming):
             st.session_state.pop(f"d6_{key}", None)
     current = incoming or state.conditions
     filters = current.filters
+
+    def restore(reset=False):
+        for key in (
+            "medium",
+            "works",
+            "all",
+            "combo",
+            "extra",
+            "period",
+            "start",
+            "end",
+        ):
+            st.session_state.pop(f"d6_{key}", None)
+        if reset:
+            start, end = coverage or (1980, 2026)
+            st.session_state.update(
+                d6_medium=AnalysisFilters().medium,
+                d6_works=[],
+                d6_all=True,
+                d6_combo=[],
+                d6_extra=[],
+                d6_period=False,
+                d6_start=start,
+                d6_end=end,
+            )
+
     with st.expander("범위 및 조합"):
-        with st.form("d6_conditions"):
+        with st.form("ta_d6_conditions"):
             left, right = st.columns(2)
             medium = left.selectbox(
                 "매체",
@@ -95,18 +124,21 @@ def _controls(state, catalog, coverage, incoming):
                 default=filters.work_keys or (),
                 format_func=lambda key: _label(catalog, "work", key),
                 key="d6_works",
+                placeholder="작품을 선택하세요",
             )
             all_works = right.checkbox(
                 "작품 미선택 시 전체 적용",
                 value=filters.work_keys is None,
                 key="d6_all",
             )
+            left, right = st.columns(2)
             combo = left.multiselect(
                 "기준 조합 (전체 AND)",
                 tuple(catalog["trope"]),
                 default=current.tropes,
                 format_func=lambda key: _label(catalog, "trope", key),
                 key="d6_combo",
+                placeholder="기준 트로프를 선택하세요",
             )
             extra = right.multiselect(
                 "비교 조합 (전체 AND, 선택 사항)",
@@ -114,14 +146,23 @@ def _controls(state, catalog, coverage, incoming):
                 default=state.extra,
                 format_func=lambda key: _label(catalog, "trope", key),
                 key="d6_extra",
+                placeholder="비교 트로프를 선택하세요",
             )
-            limit = left.checkbox(
-                "연도 범위 지정", value=state.period is not None, key="d6_period"
-            )
-            start, end = state.period or coverage or (1980, 2026)
-            first = left.number_input("시작 연도", 1000, 9999, start, key="d6_start")
-            last = right.number_input("끝 연도", 1000, 9999, end, key="d6_end")
-            if st.form_submit_button("조건 적용", type="primary"):
+            with st.container(key="ta_d6_period"):
+                period, left, right = st.columns(3, vertical_alignment="bottom")
+                limit = period.checkbox(
+                    "연도 범위 지정", value=state.period is not None, key="d6_period"
+                )
+                start, end = state.period or coverage or (1980, 2026)
+                first = left.number_input(
+                    "시작 연도", 1000, 9999, start, key="d6_start"
+                )
+                last = right.number_input("끝 연도", 1000, 9999, end, key="d6_end")
+            apply, reset, cancel = st.columns(3)
+            submitted = apply.form_submit_button("조건 적용", type="primary")
+            reset.form_submit_button("초기화", on_click=restore, args=(True,))
+            cancel.form_submit_button("조건 편집 취소", on_click=restore)
+            if submitted:
                 if limit and first > last:
                     st.error("시작 연도는 끝 연도 이하여야 합니다.")
                     return
@@ -201,6 +242,8 @@ def render_eras(dataset, workspace, catalog, analysis=None):
         f"연도 미확인 {len(timeline.unknown):,}명 ({unknown_works:,}작품) · 기간 밖 {len(timeline.outside):,}명"
     )
     st.caption(f"기준 AND · {_combo(catalog, combos[0])}")
+    if len(combos) > 1:
+        st.caption(f"비교 AND · {_combo(catalog, combos[1])}")
     st.caption("캐릭터의 위치는 소속 작품 시작 연도를 기준으로 배치합니다.")
     if coverage:
         st.caption("가상 작품 시작 연도 · 1980–2026 관측 범위 · 마지막 시대 2020–2026")
@@ -232,7 +275,16 @@ def render_eras(dataset, workspace, catalog, analysis=None):
         validate_panel(guarded)
         if tabs[0].open:
             with tabs[0]:
-                _timeline(dataset, workspace, catalog, state, matched, guarded)
+                _timeline(
+                    dataset,
+                    workspace,
+                    catalog,
+                    state,
+                    timeline,
+                    matched,
+                    (identity, combos[0]),
+                    guarded,
+                )
         if tabs[1].open:
             with tabs[1]:
                 _trends(
@@ -299,6 +351,7 @@ def _table(rows, columns, identity, values, workspace, state, name):
         sorts=workspace.sorts,
         pages=workspace.tabs,
         selections=state.selection,
+        max_height=320,
     )
 
 
@@ -307,108 +360,170 @@ def _evidence(dataset, workspace, catalog, members, name, validate):
     if not members:
         st.caption("일치 사례가 없습니다.")
         return
-    entries = [
-        catalog["character"][dataset.characters[key].internal_id] for key in members
-    ]
-    entries.sort(key=lambda item: (item.label.casefold(), item.key))
-    with st.container(height=265, border=False):
-        search = (
-            st.text_input("근거 검색", key=f"d6_evidence_{name}").strip().casefold()
+    _detail_entries(
+        workspace,
+        catalog,
+        [catalog["character"][dataset.characters[key].internal_id] for key in members],
+        f"evidence_{name}",
+        validate,
+    )
+
+
+def _detail_entries(workspace, catalog, entries, name, validate):
+    @st.fragment
+    def listing():
+        validate_panel(validate)
+        query = (
+            st.text_input(
+                "등장 대상 검색",
+                key=f"d6_query_{name}",
+                on_change=workspace.tabs.__setitem__,
+                args=(name, 1),
+                placeholder="이름으로 검색하세요",
+            )
+            .strip()
+            .casefold()
         )
         matches = []
         for entry in entries:
-            work = catalog["work"][entry.work]
-            if not search or search in f"{entry.label} {work.label}".casefold():
-                matches.append((entry, work))
-        page_name = f"d6_evidence_{name}"
-        page, current, pages = page_slice(matches, workspace.tabs, page_name, 12)
-        for entry, work in page:
-            if st.button(
-                f"{entry.label} · {work.label}",
-                key=f"d6_e_{name}_{entry.key}",
-            ):
-                validate_panel(validate)
-                open_detail(workspace, entry)
-                st.rerun()
+            work = catalog["work"][entry.work] if entry.kind == "character" else entry
+            label = (
+                f"{entry.label} · {work.label}"
+                if entry.kind == "character"
+                else entry.label
+            )
+            label = f"{label} · {MEDIA[work.key.medium]}"
+            if query in label.casefold():
+                matches.append((label, entry))
+        matches.sort(key=lambda item: (item[0].casefold(), item[1].key))
+        page, current, pages = page_slice(matches, workspace.tabs, name, 12)
         if not matches:
-            st.caption("검색에 일치하는 근거가 없습니다.")
-        render_page_numbers(workspace.tabs, page_name, current, pages, "bottom")
+            st.caption("검색에 일치하는 항목이 없습니다.")
+        with st.container(height=320 if page else "content", border=False):
+            for label, entry in page:
+                if st.button(label, key=f"d6_{name}_{entry.key}", width="stretch"):
+                    validate_panel(validate)
+                    open_detail(workspace, entry)
+                    st.rerun()
+        render_page_numbers(workspace.tabs, name, current, pages, "bottom")
+        validate_panel(validate)
+
+    listing()
 
 
-def _timeline(dataset, workspace, catalog, state, matched, validate):
+def _timeline(
+    dataset, workspace, catalog, state, timeline, matched, identity, validate
+):
     mode = st.segmented_control(
         "표시", ("작품", "캐릭터"), default=state.mode, key="d6_mode"
     )
     state.mode = mode or state.mode
-    kind = "character" if mode == "캐릭터" else "work"
+    kind = "character" if state.mode == "캐릭터" else "work"
     rows = {}
     for year, members in matched.items():
         for member in members:
             character = dataset.characters[member]
             key = character.internal_id if kind == "character" else character.work_key
             rows.setdefault(year, {})[key] = catalog[kind][key]
-    years = [year for year, entries in rows.items() if entries]
-    selected = retain_selection(state.selection, f"timeline_{kind}", years)
+    years = sorted(rows)
     name = f"timeline_{kind}"
+    selected = retain_selection(state.selection, name, years)
+    counts = [len(rows[year]) for year in years]
+    maximum = max(counts, default=1)
+    offsets = [
+        (24, 46, 68)[index % 3] * (-1 if index % 2 else 1)
+        for index in range(len(years))
+    ]
+    theme = st.context.theme.type or "light"
+    unit = "명" if kind == "character" else "작품"
     figure = go.Figure(
         go.Scatter(
             x=years,
-            y=[len(rows[year]) for year in years],
+            y=offsets,
             mode="markers",
             customdata=years,
+            text=counts,
             marker=dict(
-                size=[15 if year == selected else 9 for year in years], color="#718347"
+                size=[max(8, 20 * (count / maximum) ** 0.5) for count in counts],
+                color=PRIMARY[theme],
+                line=dict(
+                    width=[3 if year == selected else 0 for year in years],
+                    color=SELECTION_OUTLINE[theme],
+                ),
             ),
-            hovertemplate="%{x}년 · %{y}<extra></extra>",
+            hovertemplate=f"%{{x}}년 · %{{text}}{unit}<extra></extra>",
         )
     )
-    figure.update_xaxes(title="작품 시작 연도", tickformat="d")
-    figure.update_yaxes(title=f"일치 {mode} 수", rangemode="tozero")
-    with st.container(key="ta_d6_timeline"):
-        chart, detail = st.columns((3, 1))
+    figure.add_hline(y=0, line_width=2, line_color=GRAPH_SECONDARY[theme])
+    for year, offset in zip(years, offsets, strict=True):
+        figure.add_shape(
+            type="line",
+            x0=year,
+            x1=year,
+            y0=0,
+            y1=offset,
+            layer="below",
+            line=dict(width=1, color=GRAPH_SECONDARY[theme]),
+        )
+    bounds = (timeline.eras[0].start, timeline.eras[-1].end) if timeline.eras else None
+    figure.update_xaxes(
+        title="작품 시작 연도",
+        tickformat="d",
+        range=[bounds[0] - 0.5, bounds[1] + 0.5] if bounds else None,
+    )
+    figure.update_yaxes(visible=False, range=[-150, 150], fixedrange=True)
+    with st.container(key="ta_analysis_three_timeline_years"):
+        chart, detail, listing = st.columns(3)
         with chart:
-            _chart(figure, state, name, validate)
+            _chart(
+                figure,
+                state,
+                name,
+                validate,
+                revision=str((identity, kind)),
+                selectable=rows,
+            )
+            st.caption(
+                "시간축 · 점 크기는 해당 연도 등장 수 · 위아래 위치에는 의미가 없습니다."
+            )
+            if not years:
+                st.info("연도와 현재 AND 조건이 일치하는 사례가 없습니다.")
         with detail:
-            st.markdown("**선택 연도**")
+            st.markdown("#### 선택 연도")
             if selected is None:
                 st.caption("차트 또는 연도 목록에서 선택하세요.")
             else:
                 people = matched[selected]
                 works = work_distribution(dataset, people)
-                st.write(f"{selected}년 · {len(people)}명 · {len(works)}작품")
-                query = (
-                    st.text_input(f"{mode} 검색", key="d6_timeline_query")
-                    .strip()
-                    .casefold()
+                st.markdown(f"## {selected}년")
+                st.write(f"해당 캐릭터 {len(people):,}명 · 해당 작품 {len(works):,}개")
+                _detail_entries(
+                    workspace, catalog, rows[selected].values(), "timeline", validate
                 )
-                with st.container(height=320, border=False):
-                    entries = sorted(
-                        rows[selected].values(),
-                        key=lambda entry: (entry.label, entry.key),
+        with listing:
+            st.markdown("#### 연도 탐색")
+            query = st.text_input(
+                "연도 검색",
+                key=f"d6_year_query_{kind}",
+                placeholder="연도 입력",
+                on_change=workspace.tabs.__setitem__,
+                args=(name, 1),
+            ).strip()
+            filtered = [year for year in years if query in str(year)]
+            page, current, pages = page_slice(filtered, workspace.tabs, name, 10)
+            if not filtered:
+                st.caption("표시할 연도가 없습니다.")
+            with st.container(height=420 if page else "content", border=False):
+                for year in page:
+                    st.button(
+                        f"{'✓ ' if year == selected else ''}{year}년 · {len(rows[year]):,}{unit}",
+                        key=f"dg_row_{name}_{year}",
+                        width="stretch",
+                        type="primary" if year == selected else "secondary",
+                        on_click=toggle_selection,
+                        args=(state.selection, name, year),
                     )
-                    for entry in entries:
-                        if query in entry.label.casefold():
-                            work = entry.work if kind == "character" else entry.key
-                            year = state.years[work]
-                            evidence = "가상 연도" if year.fictional else "검증된 연도"
-                            if st.button(
-                                f"{_label(catalog, kind, entry.key)} · {evidence}",
-                                key=f"d6_timeline_{entry.key}",
-                            ):
-                                validate_panel(validate)
-                                open_detail(workspace, entry)
-                                st.rerun()
-    if not years:
-        st.info("연도와 현재 AND 조건이 일치하는 사례가 없습니다.")
-    _table(
-        years,
-        (("연도", int, False), (f"{mode} 수", lambda y: len(rows[y]), True)),
-        int,
-        lambda y: (f"{y}년", len(rows[y])),
-        workspace,
-        state,
-        name,
-    )
+            render_page_numbers(workspace.tabs, name, current, pages, "bottom")
 
 
 def _trends(dataset, workspace, catalog, state, series, combos, identity, validate):
@@ -459,10 +574,13 @@ def _trends(dataset, workspace, catalog, state, series, combos, identity, valida
                 selectable=by_id,
             )
         with detail:
-            st.markdown("**시대별 근거**")
+            st.markdown("**시대별 상세 정보**")
             if selected:
                 index, row = by_id[selected]
                 st.write(f"{row.era.label} · {_combo(catalog, combos[index])}")
+                people = "미정" if row.count is None else f"{row.count:,}명"
+                works = f"{row.works:,}개" if row.era.works else "미정"
+                st.caption(f"등장 캐릭터 {people} · 등장 작품 {works}")
                 _evidence(dataset, workspace, catalog, row.members, selected, validate)
             else:
                 st.caption("차트 또는 표에서 시대를 선택하세요.")
@@ -546,20 +664,28 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
         st.info("적용 범위의 유형 후보와 관계를 보려면 시대별 후보 탐색을 실행하세요.")
         return
     _, bounded, results, relations, nodes = cached
-    threshold = st.select_slider(
+    controls, display = st.columns(2)
+    threshold = controls.select_slider(
         "유형 연결 조건", tuple(CONNECTIONS), value=state.threshold, key="d6_threshold"
     )
     state.threshold = threshold
-    total, edges = relations.select(CONNECTIONS[threshold])
-    st.caption(
-        f"비교 가능한 쌍 {relations.pairs:,} · 양의 유사도 {relations.positive:,} · 조건 충족 {total:,} · 표시 {len(edges):,}"
+    state.edge_limit = display.selectbox(
+        "표시 관계 수",
+        (20, 40, 80, 160),
+        index=(20, 40, 80, 160).index(state.edge_limit),
+        key="d6_edge_limit",
     )
+    eligible = [
+        edge for edge in relations.edges if edge.similarity >= CONNECTIONS[threshold]
+    ]
+    total = len(eligible)
     st.caption(
         f"후보 순위는 등장 수 내림차순 및 안정 ID 순입니다. 시대당 방문 예산 {bounded.visit_limit:,}, "
-        f"후보 최대 {bounded.result_limit}개. 관계는 유사도 내림차순, 동률은 시대와 조합 ID 순입니다."
+        f"후보 최대 {bounded.result_limit}개. 전체 방문 예산 200,000회 · 최대 40시대. "
+        "관계는 유사도 내림차순, 동률은 시대와 조합 ID 순입니다."
     )
     st.caption(
-        "시간 순서에 따른 구성 유사도입니다. 탐색에서 후보가 발견되지 않은 시대에도 그 유형이 존재할 수 있습니다."
+        "관계 방향은 시대의 선후를 나타냅니다. 구성 유사도로 인과나 영향을 판단할 수 없습니다. 탐색에서 후보가 발견되지 않은 시대에도 그 유형이 존재할 수 있습니다."
     )
     eras = {era.decade: era for era in timeline.eras}
     diagnostics = [
@@ -578,22 +704,52 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
     with st.expander("시대별 탐색 범위 및 생략 후보"):
         st.dataframe(diagnostics, hide_index=True)
     node_ids = {node: f"n:{node[0]}:{','.join(node[1])}" for node in nodes}
-    edge_ids = [
-        (f"e:{node_ids[edge.earlier]}:{node_ids[edge.later]}", edge) for edge in edges
-    ]
+    by_edge = {
+        f"e:{node_ids[edge.earlier]}:{node_ids[edge.later]}": edge for edge in eligible
+    }
     by_node = {key: node for node, key in node_ids.items()}
-    by_edge = dict(edge_ids)
     name = "evolution"
+    previous_selection = state.selection.get(name)
     selected = retain_selection(state.selection, name, by_node.keys() | by_edge.keys())
+    if previous_selection and selected is None:
+        st.info(
+            "현재 조건에서 선택한 후보 또는 관계를 표시할 수 없어 선택을 해제했습니다."
+        )
+    edge_ids = list(by_edge)[: state.edge_limit]
+    promoted = selected in by_edge and selected not in edge_ids
+    if promoted:
+        edge_ids[-1] = selected
+    st.caption(
+        f"비교 가능한 쌍 {relations.pairs:,} · 양의 유사도 {relations.positive:,} · "
+        f"조건 충족 {total:,} · 표시 {len(edge_ids):,} · 차트 생략 {total - len(edge_ids):,}"
+    )
+    if promoted:
+        st.caption("선택한 관계 1개를 표시 한도 안에 우선 포함했습니다.")
+    selected_edge = by_edge.get(selected)
+    selected_node = by_node.get(selected)
+    highlighted = {selected_node} if selected_node else set()
+    if selected_edge:
+        highlighted.update((selected_edge.earlier, selected_edge.later))
+    theme = st.context.theme.type or "light"
     figure = go.Figure()
+    groups = {}
+    for key in edge_ids:
+        edge = by_edge[key]
+        active = key == selected or selected_node in (edge.earlier, edge.later)
+        style = (2.5, 1.0) if active else (1, 0.12 if selected else 0.35)
+        groups.setdefault((edge.similarity == 1, style), []).append((key, edge))
+
     for persistent, label, color in (
         (True, "동일 조합 지속", "#778846"),
-        (False, "구성 차이", "#B87545"),
+        (False, "구성 변화", "#B87545"),
     ):
-        x, y = [], []
         centers = []
-        for key, edge in edge_ids:
-            if (edge.similarity == 1) == persistent:
+        legend = True
+        for (same, (width, opacity)), group in sorted(groups.items()):
+            if same != persistent:
+                continue
+            x, y = [], []
+            for key, edge in group:
                 left, right = edge.earlier[0], edge.later[0]
                 low, high = nodes[edge.earlier][0], nodes[edge.later][0]
                 x.extend((left, right, None))
@@ -601,15 +757,20 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
                 centers.append(
                     ((left + right) / 2, (low + high) / 2, key, str(edge.similarity))
                 )
-        if centers:
             figure.add_scatter(
                 x=x,
                 y=y,
                 mode="lines",
                 name=label,
-                line=dict(color=color),
+                legendgroup=label,
+                line=dict(color=color, width=width),
+                opacity=opacity,
                 hoverinfo="skip",
+                showlegend=legend,
             )
+            legend = False
+        if centers:
+            centers.sort(key=lambda point: point[2] == selected)
             figure.add_scatter(
                 x=[point[0] for point in centers],
                 y=[point[1] for point in centers],
@@ -620,8 +781,13 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
                 marker=dict(
                     color=color,
                     symbol="diamond",
-                    size=[12 if point[2] == selected else 7 for point in centers],
+                    size=[16 if point[2] == selected else 11 for point in centers],
+                    line=dict(
+                        width=[2 if point[2] == selected else 0 for point in centers],
+                        color=SELECTION_OUTLINE[theme],
+                    ),
                 ),
+                legendgroup=label,
                 showlegend=False,
             )
     figure.add_scatter(
@@ -633,28 +799,43 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
         text=[escape(_combo(catalog, node[1])) for node in nodes],
         hovertemplate="%{text}<extra></extra>",
         marker=dict(
-            color="#536339",
-            size=[15 if key == selected else 9 for key in node_ids.values()],
+            color=PRIMARY[theme],
+            size=[16 if node in highlighted else 11 for node in nodes],
+            line=dict(
+                width=[2 if node in highlighted else 0 for node in nodes],
+                color=SELECTION_OUTLINE[theme],
+            ),
         ),
     )
     figure.update_xaxes(
         tickvals=list(eras), ticktext=[era.label for era in eras.values()]
     )
     figure.update_yaxes(showticklabels=False)
-    with st.container(key="ta_d6_evolution"):
-        chart, detail = st.columns((3, 1))
+    with st.container(key="ta_analysis_three_evolution_types"):
+        chart, detail, listing = st.columns(3)
         with chart:
-            _chart(figure, state, name, validate)
+            _chart(
+                figure,
+                state,
+                name,
+                validate,
+                revision=str(cached[0]),
+                selectable=by_node.keys() | set(edge_ids),
+            )
         with detail:
-            st.markdown("**유형 변천 상세**")
+            st.markdown("#### 선택 정보")
             chosen = ()
             if selected in by_node:
                 chosen = (by_node[selected],)
             elif selected in by_edge:
                 edge = by_edge[selected]
-                st.write(
-                    f"구성 유사도 {edge.similarity} · {float(edge.similarity):.1%}"
-                )
+                st.caption("동일 조합 지속" if edge.similarity == 1 else "구성 변화")
+                st.markdown(f"## {float(edge.similarity):.1%}")
+                st.caption(f"구성 유사도 · 정확한 비율 {edge.similarity}")
+                for side, node in (("이전", edge.earlier), ("이후", edge.later)):
+                    st.write(
+                        f"{side} · {eras[node[0]].label} · {_combo(catalog, node[1])}"
+                    )
                 for label, keys in (
                     ("공통", edge.common),
                     ("이전 시대 조합에만", edge.earlier_only),
@@ -669,64 +850,97 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
                 candidate = nodes[node][1]
                 st.write(f"{era.label} · {_combo(catalog, node[1])}")
                 st.caption(
-                    f"{candidate.count}명 · support {candidate.support:.1%} · lift {candidate.lift:.2f} · "
+                    f"{candidate.count:,}/{len(era.members):,}명 · 등장 비율 {candidate.support:.1%} · lift {candidate.lift:.2f} · "
                     f"{candidate.work_count}작품 · 최대 작품 편중 {candidate.max_work_share:.1%}"
                 )
                 members = dataset.matching_characters(node[1], scope=era.members)
                 _evidence(
                     dataset, workspace, catalog, members, f"node_{index}", validate
                 )
+        with listing:
+            st.markdown("#### 유형 탐색")
+            kind = st.segmented_control(
+                "목록", ("후보", "관계"), default=state.row_kind, key="d6_rows"
+            )
+            state.row_kind = kind or state.row_kind
+            if state.row_kind == "관계":
+                st.markdown("**시대 간 관계**")
+                st.caption("연결 조건을 충족한 전체 관계를 탐색할 수 있습니다.")
+                labels = [
+                    (
+                        key,
+                        f"{eras[edge.earlier[0]].label} {_combo(catalog, edge.earlier[1])} → "
+                        f"{eras[edge.later[0]].label} {_combo(catalog, edge.later[1])}",
+                        edge.similarity,
+                    )
+                    for key, edge in by_edge.items()
+                ]
+            else:
+                st.markdown("**시대별 유형 후보**")
+                labels = [
+                    (
+                        key,
+                        f"{eras[node[0]].label} · {_combo(catalog, node[1])}",
+                        nodes[node][1].count,
+                    )
+                    for node, key in node_ids.items()
+                ]
+            _evolution_list(labels, state.row_kind, workspace, state)
     if not nodes:
         st.info("탐색 조건을 충족한 후보가 없습니다.")
-    else:
-        kind = st.segmented_control(
-            "목록", ("후보", "관계"), default="후보", key="d6_rows"
-        )
-        if kind == "관계":
-            labels = [
-                (
-                    key,
-                    f"{eras[edge.earlier[0]].label} {_combo(catalog, edge.earlier[1])} → "
-                    f"{eras[edge.later[0]].label} {_combo(catalog, edge.later[1])}",
-                    float(edge.similarity),
-                )
-                for key, edge in edge_ids
-            ]
-        else:
-            labels = [
-                (
-                    key,
-                    f"{eras[node[0]].label} · {_combo(catalog, node[1])}",
-                    nodes[node][1].count,
-                )
-                for node, key in node_ids.items()
-            ]
-        _evolution_list(labels, kind, workspace, state)
 
 
 def _evolution_list(rows, kind, workspace, state):
-    query = st.text_input("목록 검색", key="d6_evo_search").casefold().strip()
+    name = "d6_edge_rows" if kind == "관계" else "d6_node_rows"
+    query = (
+        st.text_input(
+            "목록 검색",
+            key=f"{name}_query",
+            placeholder="시대 또는 조합 검색",
+            on_change=workspace.tabs.__setitem__,
+            args=(name, 1),
+        )
+        .casefold()
+        .strip()
+    )
     metric = "구성 유사도" if kind == "관계" else "등장 수"
-    sort = st.segmented_control(
+    sort = st.selectbox(
         "정렬",
-        ("기본 순서", f"{metric} 높은 순"),
-        default="기본 순서",
-        key="d6_evo_sort",
+        (
+            "기본 순서",
+            f"{metric} 높은 순",
+            f"{metric} 낮은 순",
+            "이름 오름차순",
+            "이름 내림차순",
+        ),
+        key=f"{name}_sort",
+        on_change=workspace.tabs.__setitem__,
+        args=(name, 1),
     )
     filtered = [row for row in rows if query in row[1].casefold()]
-    if sort and sort != "기본 순서":
-        filtered.sort(key=lambda row: -row[2])
-    name = "d6_edge_rows" if kind == "관계" else "d6_node_rows"
-    page, current, pages = page_slice(filtered, workspace.tabs, name, 8)
-    for key, label, value in page:
-        st.button(
-            f"{label} · {value:.1%}" if kind == "관계" else f"{label} · {value}명",
-            key=f"d6_row_{key}",
-            type="primary" if state.selection.get("evolution") == key else "secondary",
-            on_click=toggle_selection,
-            args=(state.selection, "evolution", key),
-            width="stretch",
+    if sort != "기본 순서":
+        alphabetical = sort.startswith("이름")
+        filtered.sort(key=lambda row: row[0])
+        filtered.sort(
+            key=lambda row: row[1].casefold() if alphabetical else row[2],
+            reverse=sort.endswith(("높은 순", "내림차순")),
         )
+    st.caption(f"검색 {len(filtered):,}건 / 전체 {len(rows):,}건")
+    page, current, pages = page_slice(filtered, workspace.tabs, name, 8)
+    with st.container(
+        key=f"ta_d6_list_{name}", height=420 if page else "content", border=False
+    ):
+        for key, label, value in page:
+            active = state.selection.get("evolution") == key
+            metric_label = f"{float(value):.1%}" if kind == "관계" else f"{value:,}명"
+            st.button(
+                f"{'✓ ' if active else ''}{label} · {metric_label}",
+                key=f"d6_row_{key}",
+                type="primary" if active else "secondary",
+                on_click=toggle_selection,
+                args=(state.selection, "evolution", key),
+                width="stretch",
+            )
     if not filtered:
         st.caption("표시할 항목이 없습니다.")
     render_page_numbers(workspace.tabs, name, current, pages, "bottom")
