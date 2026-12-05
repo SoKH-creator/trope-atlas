@@ -449,11 +449,11 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 st.session_state[key] = value
     mode = ""
     if route == DISCOVERY:
+        st.session_state.setdefault("dg_discovery_mode", "수동 조합 탐색")
         mode = (
             st.segmented_control(
                 "탐색 방식",
                 ("수동 조합 탐색", "자동 유형 후보 탐색"),
-                default="수동 조합 탐색",
                 key="dg_discovery_mode",
                 label_visibility="collapsed",
             )
