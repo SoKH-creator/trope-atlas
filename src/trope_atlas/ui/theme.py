@@ -186,12 +186,12 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
   position:relative;border-bottom:1px solid var(--st-border-color);gap:0;
 }
 [class*="st-key-ta_candidate_selected_"] button {background:var(--ta-selection)!important;color:var(--ta-text)!important}
-.st-key-ta_candidate_list button {justify-content:flex-start;padding:8px 50% 8px 12px;text-align:left;border:0;border-radius:0}
+.st-key-ta_candidate_list button {justify-content:flex-start;padding:8px 60% 8px 12px;text-align:left;border:0;border-radius:0}
 .st-key-ta_candidate_list button > div {justify-content:flex-start}
 .st-key-ta_candidate_list button p {font-size:14px}
-.ta-candidate-stats {display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;pointer-events:none}
+.ta-candidate-stats {display:grid;grid-template-columns:15fr 14fr 15fr 16fr;font-size:13px;text-align:center;pointer-events:none}
 .st-key-ta_candidate_list [data-testid="stElementContainer"]:has(.ta-candidate-stats) {
-  position:absolute;right:0;top:50%;transform:translateY(-50%);width:50%;pointer-events:none;
+  position:absolute;right:0;top:50%;transform:translateY(-50%);width:60%;pointer-events:none;
 }
 @container (width < 640px) {
   .ta-candidate-stats {font-size:11px}
@@ -200,14 +200,50 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
   background:var(--ta-selection); color:var(--ta-text); border-color:var(--ta-primary);
 }
 [class*="st-key-ta_result_row_"] button p {overflow-wrap:anywhere}
-[class*="st-key-dg_sort_"] button {min-height:36px;line-height:1.2}
+[class*="st-key-ta_sort_headers_"] [data-testid="stHorizontalBlock"],
+[class*="st-key-ta_result_row_"] [data-testid="stHorizontalBlock"] {flex-wrap:nowrap}
+[class*="st-key-ta_sort_headers_"] [data-testid="stColumn"],
+[class*="st-key-ta_result_row_"] [data-testid="stColumn"] {min-width:0}
+[class*="st-key-dg_sort_"] button {min-height:36px;line-height:1.2;padding:4px 8px;gap:2px}
+[data-testid="stMainBlockContainer"] [class*="st-key-dg_sort_"] button p {
+  font-size:13px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;
+}
+[class*="st-key-dg_sort_"] button [data-testid="stMarkdownContainer"] {overflow:visible}
+[class*="st-key-dg_sort_"] [data-testid="stTooltipIcon"] {width:100%;min-width:0}
+.st-key-ta_detail_combination > div > [data-testid="stHorizontalBlock"] {
+  gap:16px;align-items:start;flex-direction:row-reverse;flex-wrap:nowrap;
+}
+.st-key-ta_detail_combination > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+  flex:0 0 280px;width:280px;min-width:0;
+}
+.st-key-ta_detail_combination > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+  flex:1 1 0;width:auto;min-width:0;
+}
+.st-key-ta_detail_selection {padding:16px;background:var(--ta-surface);overflow-wrap:anywhere}
+@container (width < 900px) {
+  .st-key-ta_detail_combination > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  .st-key-ta_detail_combination > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width:100%!important;flex:auto!important;
+  }
+}
+[data-testid="stDialog"]:has(.st-key-ta_enlarged_network) [role="dialog"] {
+  width:min(92vw,1200px);max-width:none;max-height:85dvh;overflow-y:auto;
+}
+.st-key-ta_enlarged_network {
+  box-sizing:border-box;height:min(72.2222dvh,650px)!important;min-height:0;
+  flex:none!important;border:1px solid var(--ta-border, light-dark(#DCE1CE,#454E36))!important;border-radius:8px;
+}
+.st-key-ta_enlarged_network > [data-testid="stElementContainer"] {
+  height:100%!important;min-height:0;flex:none!important;
+}
 .st-key-ta_detail_work_card {padding:20px;background:var(--ta-surface);border-color:var(--ta-border)}
-:is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns)
+:is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns,.st-key-ta_detail_related_columns)
   > div > [data-testid="stHorizontalBlock"] {gap:16px;align-items:start}
 @container (width < 800px) {
-  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns)
+  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns,.st-key-ta_detail_related_columns)
     > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
-  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns)
+  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns,.st-key-ta_detail_related_columns)
     > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
     width:100%;flex:auto;min-width:0;
   }

@@ -34,18 +34,22 @@ def _set_sort(sorts, pages, name, label, descending) -> None:
     pages[name] = 1
 
 
-def render_sort_headers(columns, sorts, pages, name, widths=None) -> None:
+def render_sort_headers(columns, sorts, pages, name, widths=None, *, help_text=None):
     active = sorts.get(name)
-    cells = st.columns(widths or len(columns), gap="small")
-    for cell, (label, _, descending) in zip(cells, columns, strict=True):
-        arrow = ("▼" if active[1] else "▲") if active and active[0] == label else "↕"
-        cell.button(
-            f"{label} {arrow}",
-            key=f"dg_sort_{name}_{label}",
-            width="stretch",
-            on_click=_set_sort,
-            args=(sorts, pages, name, label, descending),
-        )
+    with st.container(key=f"ta_sort_headers_{name}"):
+        cells = st.columns(widths or len(columns), gap="small")
+        for cell, (label, _, descending) in zip(cells, columns, strict=True):
+            arrow = (
+                ("▼" if active[1] else "▲") if active and active[0] == label else "↕"
+            )
+            cell.button(
+                f"{label} {arrow}",
+                key=f"dg_sort_{name}_{label}",
+                width="stretch",
+                help=help_text.get(label) if help_text else None,
+                on_click=_set_sort,
+                args=(sorts, pages, name, label, descending),
+            )
 
 
 def page_slice[T](rows: Sequence[T], pages, name: str, size: int):
@@ -94,7 +98,9 @@ def render_selectable_results(
         key = identity(row)
         active = key == selected
         with st.container(key=f"ta_result_row_{name}_{key}", border=active):
-            cells = st.columns(widths or len(columns), vertical_alignment="center")
+            cells = st.columns(
+                widths or len(columns), gap="small", vertical_alignment="center"
+            )
             first, *rest = values(row)
             cells[0].button(
                 f"{'☑' if active else '☐'} {first}",

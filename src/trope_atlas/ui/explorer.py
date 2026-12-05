@@ -13,7 +13,7 @@ from trope_atlas.data.search import (
 )
 from trope_atlas.ui.labels import character_label, trope_label, work_label
 from trope_atlas.ui.pagination import render_page_numbers
-from trope_atlas.ui.resources import CONFIDENCE, LIFT, MEDIA, SUPPORT
+from trope_atlas.ui.resources import LIFT, MEDIA, SUPPORT
 from trope_atlas.ui.result_table import (
     ordered_rows,
     page_slice,
@@ -204,7 +204,7 @@ def render_expansion(
         ("선택 · 트로프", lambda row: labels[row[0]].casefold(), False),
         ("동시 등장 수", lambda row: row[1].count, True),
         (SUPPORT, lambda row: row[1].support, True),
-        (CONFIDENCE, lambda row: row[1].confidence, True),
+        ("조건부 비율", lambda row: row[1].confidence, True),
         (LIFT, lambda row: row[1].lift, True),
     )
     ordered = ordered_rows(
@@ -218,7 +218,16 @@ def render_expansion(
     )
     st.caption(f"후보 {total:,}개 중 {offset + 1:,}–{offset + len(top):,} 표시")
     render_page_numbers(page_state, page_name, page, pages, "top")
-    render_sort_headers(columns, sorts, page_state, page_name, (4, 1, 1, 1, 1))
+    render_sort_headers(
+        columns,
+        sorts,
+        page_state,
+        page_name,
+        (40, 15, 14, 15, 16),
+        help_text={
+            "조건부 비율": "현재 적용 조합을 보유한 캐릭터 중 후보 트로프를 보유한 비율"
+        },
+    )
     with st.container(key="ta_candidate_list"):
         for stable_id, item in top:
             checked = stable_id in draft

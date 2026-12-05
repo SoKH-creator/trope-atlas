@@ -1,4 +1,4 @@
-from app_actions import ANALYSIS, DISCOVERY, apply, load, nav
+from app_actions import ANALYSIS, DISCOVERY, apply, load, nav, search
 from streamlit.testing.v1 import AppTest
 
 from trope_atlas.data.demo import DEMO_MEDIA, DEMO_V2_FILES
@@ -117,4 +117,31 @@ def test_light_controls_reuse_association_and_expansion(monkeypatch):
     ).click().run()
     app.checkbox(key="comparison_open").check().run()
     assert counts == {"association": 1, "expansion": 1}
+    assert not app.exception
+
+
+def test_detail_cooccurrence_reuses_result_and_pages_independently(monkeypatch):
+    calls = []
+    original = browse.analyze_expansion
+
+    def spy(*args, **kwargs):
+        calls.append(args[1])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(browse, "analyze_expansion", spy)
+    app = AppTest.from_file("../app.py").run()
+    load(app)
+    search(app, "강경한 집행")
+    key = trope_id(app, "Strict Enforcement")
+    next(button for button in app.button if button.label == "강경한 집행").click().run()
+    checkbox = f"dg_cooccurring_{key}"
+    app.checkbox(key=checkbox).check().run()
+    app.checkbox(key=checkbox).uncheck().run()
+    app.checkbox(key=checkbox).check().run()
+    for group, number in (("works", 2), ("chars", 3)):
+        app.button(key=f"dg_page_{group}_{key}_top_{number}").click().run()
+    state = app.session_state["dg_workspace"]
+    assert state.tabs[f"works_{key}"] == 2
+    assert state.tabs[f"chars_{key}"] == 3
+    assert calls == [(key,)]
     assert not app.exception

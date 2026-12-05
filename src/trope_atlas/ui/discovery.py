@@ -261,7 +261,7 @@ def _render_relationship_rows(dataset, pairs, scope, workspace, name, selection)
         sorts=workspace.sorts,
         pages=workspace.tabs,
         selections=selection,
-        widths=(4, 1, 1, 1, 1),
+        widths=(44, 14, 12, 14, 16),
     )
 
 
@@ -322,7 +322,13 @@ def _render_network(
                 config={"scrollZoom": True, "displaylogo": False},
             )
             if st.button("차트 확대", key=f"dg_enlarge_{name}"):
-                _enlarge_network(figure)
+                _enlarge_network(
+                    figure,
+                    name,
+                    analysis.validate
+                    if analysis
+                    else dataset.require_current_permission,
+                )
         with inspector, st.container(border=True, key=f"ta_inspector_{name}"):
             st.subheader("선택된 관계")
             if selected is None:
@@ -360,9 +366,12 @@ def _pair_work_count(dataset: Dataset, pair: FrequentPair, scope) -> int:
     return len({dataset.characters[member].work_key for member in members})
 
 
+@st.fragment
 def _render_manual(
     dataset, filters, scope, selected, analysis, workspace, open_character
 ) -> None:
+    validate = analysis.validate if analysis else dataset.require_current_permission
+    validate_panel(validate)
     st.subheader("트로프 관계망")
     if not selected:
         st.info("트로프를 선택하고 분석 실행을 누르세요.")
@@ -429,14 +438,19 @@ def _render_manual(
         name="manual_evidence",
         open_character=open_character,
     )
+    validate_panel(validate)
 
 
 @st.dialog("차트 확대", width="large")
-def _enlarge_network(figure) -> None:
-    with st.container(key="ta_enlarged_chart"):
+def _enlarge_network(figure, name, validate) -> None:
+    validate_panel(validate)
+    with st.container(key="ta_enlarged_network"):
+        figure = figure.update_layout(
+            height=None, autosize=True, margin=dict(l=20, r=20, t=40, b=20)
+        )
         st.plotly_chart(
-            figure.update_layout(height=675),
-            height=675,
-            key="dg_large_network",
-            config={"displaylogo": False},
+            figure,
+            height="stretch",
+            key=f"dg_large_network_{name}",
+            config={"displaylogo": False, "displayModeBar": True, "scrollZoom": True},
         )
