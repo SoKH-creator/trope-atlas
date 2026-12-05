@@ -215,8 +215,13 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
     app.session_state["d6_tab"] = eras.TABS[1]
     app.run()
     app.segmented_control(key="d6_metric").set_value("작품 비율").run()
+    applied_timeline = state.timeline_cache
+    assert not any(button.label == "시대별 후보 탐색" for button in app.button)
+    discover.assert_not_called()
     app.button(key="dg_row_trend_0:1980").click().run()
     assert not app.exception
+    assert state.selection["trend"] == "0:1980"
+    assert state.timeline_cache is applied_timeline
     timeline = app.session_state["dg_workspace"].eras.timeline_cache
     app.session_state["d6_tab"] = eras.TABS[2]
     app.run()
