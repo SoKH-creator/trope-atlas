@@ -58,4 +58,24 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     assert not app.metric
     assert any("분모 10명" in caption.value for caption in app.caption)
     nav(app, "캐릭터 분포도")
-    assert any("준비 중" in item.value for item in app.info)
+    assert any("GUI 미리보기 — 실제 분석 결과 아님" == item.value for item in app.info)
+
+
+def test_preview_routes_use_disabled_controls_and_leave_analysis_state_intact():
+    app = AppTest.from_file(APP_PATH).run()
+    load(app)
+    workspace = app.session_state["dg_workspace"]
+    before = (dict(workspace.applied), workspace.selected, workspace.transfer)
+    for route, charts in (
+        ("다항목 유형 후보 탐색", 1),
+        ("캐릭터 분포도", 2),
+        ("시대별 탐색", 3),
+    ):
+        nav(app, route)
+        assert len(app.get("plotly_chart")) == charts
+        assert app.selectbox
+        assert all(control.disabled for control in app.selectbox)
+        assert any(
+            item.value == "GUI 미리보기 — 실제 분석 결과 아님" for item in app.info
+        )
+        assert (workspace.applied, workspace.selected, workspace.transfer) == before

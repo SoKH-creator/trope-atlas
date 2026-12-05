@@ -63,14 +63,11 @@ def render_discovery(
     *,
     analysis: StoreAnalysis | None = None,
     workspace: Workspace,
+    inspector=None,
 ) -> None:
-    st.header("빈발 트로프 조합 탐색")
+    st.subheader("빈발 트로프 조합 탐색")
     count = len(dataset.characters) if scope is None else len(scope)
     st.caption(f"현재 분석 범위 캐릭터 수 {count:,}명")
-    st.caption(
-        "Lift는 독립 가정 대비 동시 등장 강도입니다. "
-        "Lift만으로 인과관계나 통계적 유의성을 판단할 수 없습니다."
-    )
     if not count:
         _clear_result()
         st.info("빈 범위에서는 조합을 탐색할 수 없습니다.")
@@ -80,7 +77,7 @@ def render_discovery(
     support_percent = columns[0].number_input(
         f"최소 {SUPPORT} (%)", 0.0, 100.0, step=0.1, key=_SUPPORT
     )
-    sort_by = columns[1].radio(
+    sort_by = columns[1].selectbox(
         "조합 정렬", list(_SORT_LABELS), format_func=_SORT_LABELS.__getitem__, key=_SORT
     )
     limit = columns[2].number_input("최대 결과 개수", 1, 500, 100, step=1, key=_LIMIT)
@@ -139,27 +136,6 @@ def render_discovery(
     if not result.pairs:
         st.info("현재 범위와 조건에 해당하는 트로프 조합이 없습니다.")
         return
-    st.dataframe(
-        [
-            {
-                "트로프 A": trope_label(dataset, pair.trope_a),
-                "트로프 B": trope_label(dataset, pair.trope_b),
-                "동시 등장 수": pair.cooccurrence_count,
-                SUPPORT: pair.support,
-                LIFT: pair.lift,
-            }
-            for pair in result.pairs
-        ],
-        hide_index=True,
-        column_config={
-            SUPPORT: st.column_config.NumberColumn(format="percent"),
-            LIFT: st.column_config.NumberColumn(format="%.3f"),
-        },
-    )
-    _render_pair_picker(
-        dataset, result.pairs, "연관성을 분석할 조합", _PAIR, filters, workspace
-    )
-
     st.subheader("트로프 관계망")
     maximum = min(MAX_RELATION_LIMIT, len(result.pairs))
     columns = st.columns(2)
@@ -190,6 +166,16 @@ def render_discovery(
     selected_pair = (
         shown[picked] if picked is not None and picked < len(shown) else None
     )
+    if inspector is not None:
+        with inspector:
+            if selected_pair:
+                st.write(trope_label(dataset, selected_pair.trope_a))
+                st.write(trope_label(dataset, selected_pair.trope_b))
+                st.caption(f"동시 등장 {selected_pair.cooccurrence_count:,}명")
+                st.caption(f"{SUPPORT} {selected_pair.support:.1%}")
+                st.caption(f"{LIFT} {selected_pair.lift:.2f}")
+            else:
+                st.caption("관계망에서 분석할 조합을 선택하세요.")
     highlight = (
         frozenset(
             map(dataset.stable_trope_id, (selected_pair.trope_a, selected_pair.trope_b))
@@ -213,6 +199,28 @@ def render_discovery(
     )
     _render_pair_picker(
         dataset, shown, "그래프에서 분석할 관계", _GRAPH_PAIR, filters, workspace
+    )
+
+    st.subheader("빈발 조합 결과")
+    st.dataframe(
+        [
+            {
+                "트로프 A": trope_label(dataset, pair.trope_a),
+                "트로프 B": trope_label(dataset, pair.trope_b),
+                "동시 등장 수": pair.cooccurrence_count,
+                SUPPORT: pair.support,
+                LIFT: pair.lift,
+            }
+            for pair in result.pairs
+        ],
+        hide_index=True,
+        column_config={
+            SUPPORT: st.column_config.NumberColumn(format="percent"),
+            LIFT: st.column_config.NumberColumn(format="%.3f"),
+        },
+    )
+    _render_pair_picker(
+        dataset, result.pairs, "연관성을 분석할 조합", _PAIR, filters, workspace
     )
 
 

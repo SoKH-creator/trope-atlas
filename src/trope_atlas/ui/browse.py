@@ -26,10 +26,24 @@ def _search_submit(state: Workspace, route: str) -> None:
     st.session_state["dg_route"] = route
 
 
-def search_form(state: Workspace, route: str = "통합 검색") -> None:
-    with st.form("dg_search_form"):
-        st.text_input("검색어", value=state.query, key="dg_search")
-        st.form_submit_button("검색", on_click=_search_submit, args=(state, route))
+def search_form(
+    state: Workspace, route: str = "통합 검색", *, compact: bool = False
+) -> None:
+    with st.form("dg_search_form", border=False):
+        field, submit = st.columns((5, 1), vertical_alignment="bottom")
+        field.text_input(
+            "검색어",
+            value=state.query,
+            key="dg_search",
+            placeholder="캐릭터 · 작품 · 트로프 검색",
+            label_visibility="collapsed" if compact else "visible",
+        )
+        submit.form_submit_button(
+            "검색",
+            on_click=_search_submit,
+            args=(state, route),
+            width="stretch",
+        )
 
 
 def open_detail(state: Workspace, entry: Entry) -> None:
@@ -194,23 +208,26 @@ def render_browse(
             index=state.tabs.get("kind", 0),
         )
         state.tabs["kind"] = ("전체", *KIND_LABELS.values()).index(tab)
-        for candidate, (rows, reviewed) in groups.items():
-            if tab == "전체":
-                st.subheader(KIND_LABELS[candidate])
-                st.caption(f"전체 일치 {len(rows):,}개")
-                for entry in rows[:3]:
-                    _link(state, entry, "group")
-                if rows:
-                    st.button(
-                        f"{KIND_LABELS[candidate]} 전체 보기",
-                        key=f"dg_all_{candidate}",
-                        on_click=_select_kind,
-                        args=(state, candidate),
-                    )
-            elif tab == KIND_LABELS[candidate]:
-                _results(
-                    state, catalog, candidate, rows, preview=True, reviewed=reviewed
-                )
+        if tab == "전체":
+            for column, (candidate, (rows, _)) in zip(
+                st.columns(3), groups.items(), strict=True
+            ):
+                with column, st.container(border=True):
+                    st.subheader(KIND_LABELS[candidate])
+                    st.caption(f"전체 일치 {len(rows):,}개")
+                    for entry in rows[:3]:
+                        _link(state, entry, "group")
+                    if rows:
+                        st.button(
+                            f"{KIND_LABELS[candidate]} 전체 보기",
+                            key=f"dg_all_{candidate}",
+                            on_click=_select_kind,
+                            args=(state, candidate),
+                        )
+        else:
+            candidate = next(key for key, title in KIND_LABELS.items() if title == tab)
+            rows, reviewed = groups[candidate]
+            _results(state, catalog, candidate, rows, preview=True, reviewed=reviewed)
         if not any(rows for rows, _ in groups.values()):
             st.info(SEARCH_EMPTY)
         return
@@ -232,47 +249,50 @@ def _results(
         st.info(SEARCH_EMPTY)
         return
     population = len(catalog["character"])
+    results, inspector = st.columns((3, 2)) if preview else (st.container(), None)
     if preview:
-        labels = {entry.key: _result_label(entry, catalog) for entry in page}
-        keys = list(labels)
-        previous = state.previews.get(kind)
-        selected = st.selectbox(
-            "상세 미리보기",
-            keys,
-            index=keys.index(previous) if previous in labels else None,
-            format_func=labels.__getitem__,
-            key=f"dg_preview_{kind}",
-        )
-        state.previews[kind] = selected
-        if selected is not None:
-            st.info(_description(catalog[kind][selected], catalog, population))
-    if kind == "trope":
-        st.dataframe(
-            [
-                {
-                    "트로프": e.label,
-                    "캐릭터 수": e.characters,
-                    "작품 수": e.works,
-                    "등장 비율": e.characters / population,
-                }
-                for e in page
-            ],
-            hide_index=True,
-            column_config={
-                "등장 비율": st.column_config.NumberColumn(format="percent")
-            },
-        )
-        st.caption(f"등장 비율 분모 · 전체 캐릭터 {population:,}명")
-    for entry in page:
-        with st.container(border=kind != "trope"):
-            _link(state, entry, "results", _result_label(entry, catalog))
-            if entry.key in reviewed:
-                match = reviewed[entry.key]
-                st.caption(
-                    f"일치 명칭 · {match.matched_label} · 출처 {match.source_id}"
-                )
-            if kind != "trope":
-                st.caption(_description(entry, catalog, population))
+        with inspector.container(border=True, key="ta_search_preview"):
+            labels = {entry.key: _result_label(entry, catalog) for entry in page}
+            keys = list(labels)
+            previous = state.previews.get(kind)
+            selected = st.selectbox(
+                "상세 미리보기",
+                keys,
+                index=keys.index(previous) if previous in labels else None,
+                format_func=labels.__getitem__,
+                key=f"dg_preview_{kind}",
+            )
+            state.previews[kind] = selected
+            if selected is not None:
+                st.info(_description(catalog[kind][selected], catalog, population))
+    with results:
+        if kind == "trope":
+            st.dataframe(
+                [
+                    {
+                        "트로프": e.label,
+                        "캐릭터 수": e.characters,
+                        "작품 수": e.works,
+                        "등장 비율": e.characters / population,
+                    }
+                    for e in page
+                ],
+                hide_index=True,
+                column_config={
+                    "등장 비율": st.column_config.NumberColumn(format="percent")
+                },
+            )
+            st.caption(f"등장 비율 분모 · 전체 캐릭터 {population:,}명")
+        for entry in page:
+            with st.container(border=kind != "trope"):
+                _link(state, entry, "results", _result_label(entry, catalog))
+                if entry.key in reviewed:
+                    match = reviewed[entry.key]
+                    st.caption(
+                        f"일치 명칭 · {match.matched_label} · 출처 {match.source_id}"
+                    )
+                if kind != "trope":
+                    st.caption(_description(entry, catalog, population))
 
 
 def _result_label(entry: Entry, catalog) -> str:
@@ -327,8 +347,10 @@ def render_detail(
     _, (kind, key) = state.history[-1]
     entry = catalog[kind][key]
     st.button("뒤로", on_click=_back, args=(state,))
-    st.header(entry.label)
-    st.caption(_description(entry, catalog, len(dataset.characters)))
+    with st.container(border=True, key="ta_detail_summary"):
+        st.caption(f"데이터 탐색 / {KIND_LABELS[kind]}")
+        st.header(entry.label)
+        st.caption(_description(entry, catalog, len(dataset.characters)))
     characters, tropes = _related(dataset, entry, catalog)
     overview, related, combination = st.tabs(("개요", "관련 데이터", "조합 탐색"))
     with overview:

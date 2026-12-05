@@ -53,12 +53,11 @@ def render_analysis_filters(
     prefix: str,
     defaults: AnalysisFilters,
 ) -> AnalysisFilters:
-    st.subheader("분석 필터")
-    st.button("분석 필터 초기화", on_click=_reset_draft, args=(prefix,))
+    medium_column, work_column, minimum_column = st.columns((2, 3, 1.4))
     media: tuple[Medium | None, ...] = (None, "animated", "live")
     if dataset.medium_to_characters.get("unknown"):
         media += ("unknown",)
-    medium = st.radio(
+    medium = medium_column.radio(
         "매체",
         media,
         index=media.index(defaults.medium) if defaults.medium in media else 0,
@@ -71,7 +70,7 @@ def render_analysis_filters(
     )
     work_widget = prefix + "works"
     retain_work_selection(work_widget, labels)
-    selected = st.multiselect(
+    selected = work_column.multiselect(
         "작품",
         tuple(labels),
         format_func=labels.__getitem__,
@@ -79,13 +78,14 @@ def render_analysis_filters(
         default=[key for key in defaults.work_keys or () if key in labels],
         placeholder="작품명 검색 · 미선택 시 모든 작품",
     )
-    minimum = st.number_input(
+    minimum = minimum_column.number_input(
         "최소 동시 등장 수",
         min_value=1,
         step=1,
         value=defaults.min_cooccurrence,
         key=prefix + "minimum",
     )
+    st.button("분석 필터 초기화", on_click=_reset_draft, args=(prefix,))
     return AnalysisFilters(
         medium, min_cooccurrence=minimum, work_keys=tuple(selected) or None
     )

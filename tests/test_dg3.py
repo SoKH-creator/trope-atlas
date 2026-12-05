@@ -83,7 +83,7 @@ def _contrast(first: str, second: str) -> float:
 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
-def test_olive_cream_text_contrast(mode):
+def test_slate_blue_text_contrast(mode):
     path = Path(__file__).resolve().parents[1] / ".streamlit" / "config.toml"
     roles = tomllib.loads(path.read_text(encoding="utf-8"))["theme"][mode]
     for foreground in ("textColor", "grayColor"):

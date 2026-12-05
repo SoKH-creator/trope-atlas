@@ -62,7 +62,7 @@ from trope_atlas.ui.resources import (
     TROPE_SELECTION_REMOVED,
 )
 from trope_atlas.ui.start_settings import load_start_choice, save_start_choice
-from trope_atlas.ui.theme import MEDIA_COLORS
+from trope_atlas.ui.theme import MEDIA_COLORS, render_styles
 from trope_atlas.ui.workspace import Conditions, Workspace
 
 _ROOT = REPO_ROOT
@@ -90,10 +90,12 @@ def _load_dataset(source: str) -> Dataset:
 
 def render_home() -> None:
     st.set_page_config(page_title="Trope Atlas", layout="wide")
-    st.title("Trope Atlas")
     sources = (*_SYNTHETIC_SOURCES, _STORE_SOURCE)
     active = st.session_state.get(_DATASET) is not None
     route = render_menu() if active else HOME
+    render_styles()
+    if not active:
+        st.title("Trope Atlas")
     show_controls = not active or route == MANAGEMENT
     reuse = False
     remember = False
@@ -366,6 +368,7 @@ def _discard_edits(state: Workspace, route: str, prefix: str) -> None:
 
 
 def _render_analysis(dataset, analysis, route, state, catalog) -> None:
+    st.caption(f"홈 / 분석 / {route}")
     st.header(route)
     applied = state.applied.get(route, Conditions())
     prefix = f"dg_{route}_"
@@ -387,8 +390,11 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             if key not in st.session_state:
                 st.session_state[key] = value
     focus = st.toggle("집중 모드", key=prefix + "focus")
-    with st.expander(
-        "분석 조건 및 세부 설정", expanded=not focus and not bool(applied.tropes)
+    with (
+        st.container(border=True, key="ta_conditions"),
+        st.expander(
+            "분석 조건 및 세부 설정", expanded=not focus and not bool(applied.tropes)
+        ),
     ):
         draft = render_analysis_filters(
             dataset, prefix=prefix, defaults=state.edits.get(route, applied).filters
@@ -398,14 +404,18 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             labels = {key: trope_label(dataset, key) for key in catalog["trope"]}
             options = sorted(labels, key=lambda key: (labels[key], key))
             selected = []
-            for position, (label, key) in enumerate(
-                ((TROPE_A, "trope_a"), (TROPE_B, "trope_b"))
+            for position, (column, (label, key)) in enumerate(
+                zip(
+                    st.columns(2),
+                    ((TROPE_A, "trope_a"), (TROPE_B, "trope_b")),
+                    strict=True,
+                )
             ):
                 previous = state.pair_edits.get(
                     route, (*applied.tropes[:2], None, None)
                 )
                 initial = previous[position]
-                choice = st.selectbox(
+                choice = column.selectbox(
                     label,
                     options,
                     index=options.index(initial) if initial in options else None,
@@ -453,19 +463,27 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             }
         )
         retain_work_selection(group, valid, persist=True)
-    center, side = (st.container(), None) if focus else st.columns((4, 1))
+    center, side = (st.container(), None) if focus else st.columns((3, 1))
+    inspector = None
     if side is not None:
-        with side.expander("선택 정보", expanded=True):
+        with side.container(border=True, key="ta_inspector"):
+            inspector = st.expander("선택 정보", expanded=True)
+        with inspector:
             if applied.tropes:
                 for key in applied.tropes:
                     st.write(trope_label(dataset, key))
-            else:
+            elif route == ANALYSIS:
                 st.caption("적용한 조합 없음")
             st.caption(f"최소 동시 등장 수 {filters.min_cooccurrence:,}건")
-    with center:
+    with center, st.container(border=True, key="ta_results"):
         if route == DISCOVERY:
             render_discovery(
-                dataset, filters, scope, analysis=analysis, workspace=state
+                dataset,
+                filters,
+                scope,
+                analysis=analysis,
+                workspace=state,
+                inspector=inspector,
             )
         else:
             _render_association(
@@ -494,8 +512,11 @@ def _transfer_to_discovery(state: Workspace, applied: Conditions) -> None:
     state.transfer_target = DISCOVERY
 
 
-def _render_dashboard(summary: DatasetSummary, catalog: dict) -> None:
-    st.header("데이터 현황")
+def _render_dashboard(
+    summary: DatasetSummary, catalog: dict, *, compact: bool = False
+) -> None:
+    if not compact:
+        st.header("데이터 현황")
     report = summary.report
     metrics = (
         ("전체 캐릭터 ID", report.character_count),
@@ -503,8 +524,11 @@ def _render_dashboard(summary: DatasetSummary, catalog: dict) -> None:
         ("고유 트로프", len(catalog["trope"])),
         ("고유 매핑", report.mapping_count),
     )
-    for column, (label, count) in zip(st.columns(len(metrics)), metrics, strict=True):
-        column.metric(label, f"{count:,}")
+    with st.container(key="ta_metrics"):
+        for column, (label, count) in zip(
+            st.columns(len(metrics)), metrics, strict=True
+        ):
+            column.metric(label, f"{count:,}")
     st.caption(f"원본 행 {report.raw_rows:,}개 · 중복 제거 {report.duplicate_rows:,}개")
     if summary.by_medium:
         with st.expander("매체별 집계"):

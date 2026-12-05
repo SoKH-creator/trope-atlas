@@ -4,6 +4,7 @@ from trope_atlas.analysis import AnalysisFilters
 from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import DataLoadError, Dataset
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
+from trope_atlas.ui.previews import PREVIEW_ENTRY, render_preview
 from trope_atlas.ui.resources import KIND_LABELS, MEDIA
 from trope_atlas.ui.workspace import Conditions, Workspace
 
@@ -21,6 +22,7 @@ NAVIGATION = (
     ANALYSIS,
     DISCOVERY,
     *PENDING,
+    PREVIEW_ENTRY,
     "데이터 현황",
     "분석 방법",
     MANAGEMENT,
@@ -35,7 +37,7 @@ def navigate(route: str) -> None:
 
 def render_menu() -> str:
     route = st.session_state.get("dg_route", HOME)
-    with st.sidebar:
+    with st.sidebar, st.container(key="ta_menu"):
         st.header("Trope Atlas")
         with st.expander("전체 메뉴", expanded=True):
             for page in NAVIGATION:
@@ -52,33 +54,58 @@ def render_menu() -> str:
 
 
 def render_portal(state: Workspace, dashboard) -> None:
-    st.header(HOME)
-    st.write(
-        "캐릭터와 작품에서 반복되는 트로프를 찾고, 함께 등장하는 조합을 비교하세요."
-    )
-    st.caption(
-        "예시 · ‘정의의 나침반’을 검색한 뒤 트로프 상세에서 관련 작품과 조합을 확인하세요."
-    )
-    search_form(state)
-    with st.container(border=True):
-        dashboard()
-    for offset in (0, 3):
-        for column, page in zip(
-            st.columns(3),
-            (*ENTRIES, DISCOVERY, *PENDING)[offset : offset + 3],
-            strict=True,
+    with st.container(key="ta_portal"):
+        brand, links = st.columns((2, 3), vertical_alignment="center")
+        brand.subheader("Trope Atlas")
+        for col, page in zip(
+            links.columns(3), (SEARCH, MANAGEMENT, "분석 방법"), strict=True
         ):
-            with column:
-                st.button(
-                    page,
-                    key=f"dg_home_{page}",
-                    on_click=navigate,
-                    args=(page,),
-                    width="stretch",
-                )
-    st.caption("캐릭터 분포도와 시대별 탐색은 준비 중입니다.")
-    with st.expander("소개와 분석 방법"):
-        render_methods()
+            col.button(
+                page,
+                key=f"ta_top_{page}",
+                on_click=navigate,
+                args=(page,),
+                width="stretch",
+            )
+        with st.container(key="ta_hero"):
+            st.html(
+                '<div class="ta-hero-text"><h1>캐릭터 유형을 발견하다</h1>'
+                "<p>트로프 조합으로 캐릭터의 공통점과 변화를 탐색합니다.</p></div>"
+            )
+            _, search, _ = st.columns((1, 4, 1))
+            with search:
+                search_form(state, compact=True)
+        dashboard(compact=True)
+        cards = (
+            (ENTRIES[0], "person", "캐릭터와 기록된 특성"),
+            (ENTRIES[1], "movie", "작품별 등장인물"),
+            (ENTRIES[2], "diamond", "서사 요소와 특성"),
+            (DISCOVERY, "hub", "반복되는 트로프 조합"),
+            (PENDING[0], "scatter_plot", "전체 지도와 X/Y 특성 비교"),
+            (PENDING[1], "timeline", "연대기와 캐릭터 유형 변천"),
+        )
+        for offset in (0, 3):
+            for column, (page, icon, description) in zip(
+                st.columns(3), cards[offset : offset + 3], strict=True
+            ):
+                with column, st.container(border=True, key=f"ta_card_{icon}"):
+                    st.button(
+                        page,
+                        key=f"dg_home_{page}",
+                        icon=f":material/{icon}:",
+                        on_click=navigate,
+                        args=(page,),
+                        width="stretch",
+                    )
+                    st.caption(description)
+        with st.expander("프로젝트 소개 · 분석 방법 · 데이터 현황 및 출처"):
+            render_methods()
+            st.button(
+                "데이터 현황",
+                key="ta_portal_data",
+                on_click=navigate,
+                args=("데이터 현황",),
+            )
 
 
 def render_methods() -> None:
@@ -113,13 +140,8 @@ def render_navigation(
         render_detail(dataset, workspace, catalog, analysis)
     elif route == "데이터 현황":
         dashboard()
-    elif route in PENDING:
-        st.header(route)
-        st.info(
-            "캐릭터 특성 비교와 캐릭터 분포도를 준비 중입니다."
-            if route == PENDING[0]
-            else "연대기, 등장 추세, 캐릭터 유형 변천을 준비 중입니다."
-        )
+    elif route in (*PENDING, PREVIEW_ENTRY):
+        render_preview(route)
     elif route == "분석 방법":
         st.header(route)
         render_methods()
