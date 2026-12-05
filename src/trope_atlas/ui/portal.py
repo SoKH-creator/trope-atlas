@@ -1,8 +1,10 @@
 import streamlit as st
 
+from trope_atlas.analysis import AnalysisFilters
+from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import DataLoadError, Dataset
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
-from trope_atlas.ui.resources import KIND_LABELS
+from trope_atlas.ui.resources import KIND_LABELS, MEDIA
 from trope_atlas.ui.workspace import Conditions, Workspace
 
 ANALYSIS = "연관성 분석"
@@ -49,7 +51,7 @@ def render_menu() -> str:
     return route
 
 
-def render_portal(dataset: Dataset, state: Workspace, catalog, dashboard) -> None:
+def render_portal(state: Workspace, dashboard) -> None:
     st.header(HOME)
     st.write(
         "캐릭터와 작품에서 반복되는 트로프를 찾고, 함께 등장하는 조합을 비교하세요."
@@ -97,17 +99,18 @@ def render_navigation(
     workspace: Workspace,
     catalog,
     dashboard,
-    metadata=None,
+    analysis: StoreAnalysis | None = None,
 ) -> None:
+    metadata = analysis.cache.store.metadata if analysis else None
     if route == HOME:
-        render_portal(dataset, workspace, catalog, dashboard)
+        render_portal(workspace, dashboard)
     elif route == SEARCH:
         render_browse(workspace, catalog, metadata=metadata)
     elif route in ENTRIES:
         kind = tuple(KIND_LABELS)[ENTRIES.index(route)]
         render_browse(workspace, catalog, kind, metadata=metadata)
     elif route == "상세":
-        render_detail(dataset, workspace, catalog)
+        render_detail(dataset, workspace, catalog, analysis)
     elif route == "데이터 현황":
         dashboard()
     elif route in PENDING:
@@ -149,9 +152,7 @@ def confirm_transfer(
             key="dg_transfer_tropes",
         )
     else:
-        st.caption(
-            "유형 발견은 선택한 특정 조합 대신 범위 안의 빈발 조합을 계산합니다."
-        )
+        st.caption("유형 발견은 전달한 범위 안에서 빈발 조합을 계산합니다.")
     work_keys = st.multiselect(
         "작품 범위",
         tuple(works),
@@ -159,8 +160,6 @@ def confirm_transfer(
         format_func=work_labels.__getitem__,
         key="dg_transfer_works",
     )
-    from trope_atlas.ui.resources import MEDIA
-
     media = tuple(MEDIA)
     medium = st.selectbox(
         "매체 범위",
@@ -181,8 +180,6 @@ def confirm_transfer(
             workspace.transfer = None
             workspace.transfer_target = None
             st.rerun()
-        from trope_atlas.analysis import AnalysisFilters
-
         workspace.applied[target] = Conditions(
             AnalysisFilters(medium=medium, work_keys=tuple(work_keys) or None),
             tuple(tropes),

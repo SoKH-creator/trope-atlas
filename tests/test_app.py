@@ -257,6 +257,14 @@ def test_analysis_filters_across_reruns(tmp_path, monkeypatch) -> None:
     assert app.multiselect(key=f"dg_{ANALYSIS}_works").value == [animated_shared]
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "3"
     assert any("편집 중인 조건" in item.value for item in app.info)
+    app.button(key=f"dg_{ANALYSIS}_discard").click().run()
+    assert app.radio(key=f"dg_{ANALYSIS}_medium").value is None
+    assert app.multiselect(key=f"dg_{ANALYSIS}_works").value == [
+        animated_shared,
+        live_shared,
+        live_only,
+    ]
+    app.radio(key=f"dg_{ANALYSIS}_medium").set_value("animated").run()
     apply(app)
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "1"
     assert association_metrics(app)["등장 비율"] == "100.00%"

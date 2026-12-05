@@ -4,7 +4,8 @@ from dataclasses import replace
 
 import streamlit as st
 
-from trope_atlas.analysis import AnalysisFilters
+from trope_atlas.analysis import AnalysisFilters, analyze_expansion
+from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import Dataset
 from trope_atlas.data.demo import DEMO_SOURCE
 from trope_atlas.data.metadata import MetadataRepository
@@ -32,6 +33,8 @@ def search_form(state: Workspace, route: str = "통합 검색") -> None:
 
 
 def open_detail(state: Workspace, entry: Entry) -> None:
+    if state.history and state.history[-1][1] == (entry.kind, entry.key):
+        return
     state.history.append((st.session_state["dg_route"], (entry.kind, entry.key)))
     st.session_state["dg_route"] = "상세"
 
@@ -304,11 +307,20 @@ def _related(dataset: Dataset, entry: Entry, catalog):
 
 def _prepare(state: Workspace, entry: Entry) -> None:
     work = (entry.key,) if entry.kind == "work" else None
-    options = state.selected or ((entry.key,) if entry.kind == "trope" else ())
+    options = (
+        tuple(dict.fromkeys((entry.key, *state.selected)))
+        if entry.kind == "trope"
+        else state.selected
+    )
     state.transfer = Conditions(AnalysisFilters(work_keys=work), options)
 
 
-def render_detail(dataset: Dataset, state: Workspace, catalog) -> None:
+def render_detail(
+    dataset: Dataset,
+    state: Workspace,
+    catalog,
+    analysis: StoreAnalysis | None = None,
+) -> None:
     if not state.history:
         st.info("검색 또는 탐색에서 상세 항목을 선택하세요.")
         return
@@ -322,6 +334,23 @@ def render_detail(dataset: Dataset, state: Workspace, catalog) -> None:
     with overview:
         if kind == "trope":
             st.write("정의 미확인")
+            with st.expander("연관 트로프"):
+                if st.checkbox("동시 등장 트로프 보기", key=f"dg_cooccurring_{key}"):
+                    result = (
+                        analysis.expansion((key,), sort_by="count")
+                        if analysis
+                        else analyze_expansion(dataset, (key,), sort_by="count")
+                    )
+                    if not result.candidates:
+                        st.info("동시 등장한 트로프가 없습니다.")
+                    for candidate in result.candidates[:_PAGE_SIZE]:
+                        other = catalog["trope"][
+                            dataset.stable_trope_id(candidate.trope)
+                        ]
+                        _link(state, other, "cooccurring")
+                        st.caption(
+                            f"동시 등장 {candidate.count:,}명 · 전체 {result.character_count:,}명 기준"
+                        )
         else:
             st.subheader("기록된 트로프")
             if kind == "work":
@@ -340,6 +369,9 @@ def render_detail(dataset: Dataset, state: Workspace, catalog) -> None:
                         f"작품 내 {count:,}/{len(members):,}명 ({count / len(members):.1%}) · "
                         f"전체 {trope.characters:,}/{len(dataset.characters):,}명"
                     )
+                st.subheader("기록된 트로프가 많은 캐릭터")
+                for character in search_catalog(characters, "", sort="빈도")[:3]:
+                    _link(state, character, "work_main")
             else:
                 for trope in _page(tropes, f"overview_{key}", state):
                     _link(state, trope, "overview")
@@ -378,11 +410,14 @@ def render_detail(dataset: Dataset, state: Workspace, catalog) -> None:
     with combination:
         with st.expander("조합 준비", expanded=True):
             st.caption("이름으로 상세를 열고, 선택 버튼으로 조합을 편집하세요.")
-            options = state.selected or ((key,) if kind == "trope" else ())
+            options = (
+                tuple(dict.fromkeys((key, *state.selected)))
+                if kind == "trope"
+                else state.selected
+            )
             if options:
                 st.write(" + ".join(catalog["trope"][trope].label for trope in options))
             if kind == "trope":
-                _link(state, entry, "central_trope")
                 st.caption("다른 트로프를 탐색해 조합에 추가할 수 있습니다.")
             for trope in _page(tropes, f"combo_{key}", state):
                 _link(state, trope, "combo")

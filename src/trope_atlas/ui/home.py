@@ -62,6 +62,7 @@ from trope_atlas.ui.resources import (
     TROPE_SELECTION_REMOVED,
 )
 from trope_atlas.ui.start_settings import load_start_choice, save_start_choice
+from trope_atlas.ui.theme import MEDIA_COLORS
 from trope_atlas.ui.workspace import Conditions, Workspace
 
 _ROOT = REPO_ROOT
@@ -340,7 +341,7 @@ def _render_dataset(
             state,
             catalog,
             partial(_render_dashboard, summary, catalog),
-            analysis.cache.store.metadata if analysis else None,
+            analysis,
         )
     else:
         _render_analysis(dataset, analysis, route, state, catalog)
@@ -352,6 +353,16 @@ def _render_dataset(
             {key: trope_label(dataset, key) for key in catalog["trope"]},
             work_labels(dataset, dataset.work_titles),
         )
+
+
+def _discard_edits(state: Workspace, route: str, prefix: str) -> None:
+    state.edits.pop(route, None)
+    state.pair_edits.pop(route, None)
+    for name in ("medium", "works", "minimum"):
+        st.session_state.pop(prefix + name, None)
+    if route == ANALYSIS:
+        for key in ("trope_a", "trope_b"):
+            st.session_state.pop(key, None)
 
 
 def _render_analysis(dataset, analysis, route, state, catalog) -> None:
@@ -415,6 +426,12 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             applied = state.edits[route]
             state.applied[route] = applied
         if state.edits[route] != applied:
+            st.button(
+                "조건 편집 취소",
+                key=prefix + "discard",
+                on_click=_discard_edits,
+                args=(state, route, prefix),
+            )
             st.info(
                 "편집 중인 조건이 있습니다. 아래 결과에는 마지막으로 적용한 조건이 표시됩니다."
             )
@@ -505,7 +522,11 @@ def _render_dashboard(summary: DatasetSummary, catalog: dict) -> None:
             st.dataframe(rows, hide_index=True)
             if report.character_count:
                 st.subheader("매체별 캐릭터 분포")
-                st.bar_chart(rows, x="매체", y="캐릭터")
+                chart_rows = [
+                    {**row, "색상": MEDIA_COLORS[medium.medium]}
+                    for row, medium in zip(rows, summary.by_medium, strict=True)
+                ]
+                st.bar_chart(chart_rows, x="매체", y="캐릭터", color="색상")
 
 
 def _render_association(
