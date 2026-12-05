@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 from app_actions import (
     ANALYSIS,
-    DISCOVERY,
     apply,
     auto_discovery,
     click_text,
@@ -92,20 +91,23 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     monkeypatch.setattr(
         home, "_load_dataset", lambda source: load_csvs([animated, live])
     )
-    analyze = discovery.analyze_frequent_pairs
+    analyze = discovery.analyze_candidates
     calls = []
 
     def track(dataset, **kwargs):
         calls.append(kwargs)
         return analyze(dataset, **kwargs)
 
-    monkeypatch.setattr(discovery, "analyze_frequent_pairs", track)
+    monkeypatch.setattr(discovery, "analyze_candidates", track)
     app = AppTest.from_file(str(APP_PATH)).run()
     app.radio[0].set_value("합성 예제").run()
     load(app)
     auto_discovery(app)
     assert not calls
-    app.number_input(key=f"dg_{DISCOVERY}_minimum").set_value(1).run()
+    app.selectbox(key="dg_candidate_size").set_value(2)
+    app.number_input(key="dg_candidate_minimum").set_value(1)
+    app.number_input(key="dg_candidate_works").set_value(1)
+    app.number_input(key="dg_minimum_lift").set_value(0).run()
     app.number_input(key="discovery_support").set_value(20.0).run()
     app.button(key="discovery_run").click().run()
 
@@ -118,7 +120,7 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
 
     assert len(rows()) == 3
     assert not app.exception
-    assert calls[0]["min_support"] == 0.2
+    assert calls[0]["settings"].min_support == 0.2
     assert len(app.get("plotly_chart")) == 1
     assert app.number_input(key="discovery_graph_limit").value == 3
     rows()[0].click().run()
@@ -132,16 +134,14 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     chosen = next(row.key for row in rows() if row.label.startswith("☑"))
     app.number_input(key="discovery_graph_limit").set_value(2).run()
     assert app.button(key=chosen).label.startswith("☑")
-    assert any(
-        "현재 관계망 표시 범위에 포함되지 않은" in item.value for item in app.caption
-    )
+    assert any("1개 생략" in item.value for item in app.caption)
     app.button(key="dg_sort_automatic_relationship_캐릭터 수").click().run()
     assert app.button(key=chosen).label.startswith("☑")
     app.radio(key="discovery_graph_metric").set_value("Lift").run()
     assert len(calls) == 1
 
     work = app.session_state["d1_synthetic_dataset"].resolve_work("W")
-    app.multiselect(key=f"dg_{DISCOVERY}_works").set_value([work]).run()
+    app.multiselect(key="dg_automatic_discovery_works").set_value([work]).run()
     assert len(app.get("plotly_chart")) == 1
     assert len(calls) == 1
     app.button(key="discovery_run").click().run()
@@ -716,7 +716,10 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
     assert app.multiselect(key="evidence_extra").value == [trope_id(app, "Extra")]
 
     auto_discovery(app)
-    app.number_input(key="dg_캐릭터 유형 발견_minimum").set_value(1).run()
+    app.selectbox(key="dg_candidate_size").set_value(2)
+    app.number_input(key="dg_candidate_minimum").set_value(1)
+    app.number_input(key="dg_candidate_works").set_value(1)
+    app.number_input(key="dg_minimum_lift").set_value(0).run()
     app.button(key="discovery_run").click().run()
     next(
         b

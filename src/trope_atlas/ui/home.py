@@ -67,7 +67,6 @@ from trope_atlas.ui.portal import (
     render_menu,
     render_navigation,
 )
-from trope_atlas.ui.previews import render_candidate_preview
 from trope_atlas.ui.resources import (
     CONFIDENCE,
     DEMO_NOTICE,
@@ -411,7 +410,7 @@ def _discard_edits(state: Workspace, route: str, prefix: str) -> None:
         st.session_state["evidence_extra"] = list(
             st.session_state.get(EXPANSION_APPLIED, ())
         )
-    else:
+    elif route == DISCOVERY:
         st.session_state.pop("dg_manual_tropes", None)
 
 
@@ -459,12 +458,13 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             )
             or "수동 조합 탐색"
         )
-    if route == DISCOVERY and mode == "자동 유형 후보 탐색":
+    is_auto = route == DISCOVERY and mode == "자동 유형 후보 탐색"
+    condition_key = route
+    if is_auto:
+        condition_key = "automatic_discovery"
+        prefix = "dg_automatic_discovery_"
+        applied = state.applied.get(condition_key, Conditions(applied.filters))
         st.caption("데이터에서 반복해서 함께 등장하는 트로프 조합을 찾습니다.")
-        size = st.selectbox("조합 크기", (2, 3, 4), key="dg_candidate_size")
-        if size != 2:
-            render_candidate_preview(size)
-            return
     automatic = None
     with st.container(
         border=True,
@@ -512,26 +512,30 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                     placeholder="항목을 선택하세요",
                 )
             )
-        defaults = state.edits.get(route, applied).filters
+        defaults = state.edits.get(condition_key, applied).filters
         medium, works = render_scope_filters(dataset, prefix=prefix, defaults=defaults)
         expansion = st.container() if route == ANALYSIS else None
         details, reset_column, apply_column = st.columns(
             (5, 1, 1), vertical_alignment="top"
         )
-        with details:
-            minimum = render_candidate_minimum(
-                prefix,
-                defaults.min_cooccurrence,
-                in_details=route == ANALYSIS or mode == "수동 조합 탐색",
-            )
+        minimum = defaults.min_cooccurrence
+        if not is_auto:
+            with details:
+                minimum = render_candidate_minimum(
+                    prefix,
+                    defaults.min_cooccurrence,
+                    in_details=route == ANALYSIS or mode == "수동 조합 탐색",
+                )
         reset_column.button(
-            "초기화", on_click=reset_filter_draft, args=(prefix,), width="stretch"
+            "범위 초기화" if is_auto else "초기화",
+            on_click=reset_filter_draft,
+            args=(prefix,),
+            width="stretch",
         )
         draft = AnalysisFilters(
             medium=medium, work_keys=works, min_cooccurrence=minimum
         )
-        state.edits[route] = Conditions(draft, draft_tropes)
-        is_auto = route == DISCOVERY and mode == "자동 유형 후보 탐색"
+        state.edits[condition_key] = Conditions(draft, draft_tropes)
         apply_clicked = (
             False
             if is_auto
@@ -558,14 +562,14 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 st.session_state["evidence_open"] = evidence_open
             elif route == ANALYSIS:
                 apply_expansion()
-            applied = state.edits[route]
-            state.applied[route] = applied
+            applied = state.edits[condition_key]
+            state.applied[condition_key] = applied
         if expansion is not None:
             with expansion:
                 if retain_expansion_selection(set(options).difference(selected)):
                     st.info(TROPE_SELECTION_REMOVED)
                 render_expansion_controls(dataset, options, tuple(selected))
-    edited = state.edits[route] != applied or (
+    edited = state.edits[condition_key] != applied or (
         route == ANALYSIS
         and tuple(st.session_state.get("evidence_extra", ()))
         != st.session_state.get(EXPANSION_APPLIED, ())
@@ -576,7 +580,7 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             "조건 편집 취소",
             key=prefix + "discard",
             on_click=_discard_edits,
-            args=(state, route, prefix),
+            args=(state, condition_key, prefix),
         )
         notice.caption(
             "편집 중인 조건이 있습니다. 아래 결과에는 마지막으로 적용한 조건이 표시됩니다."

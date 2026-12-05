@@ -155,6 +155,7 @@ def network_figure(
     node_color: str = "#009E73",
     highlight: frozenset[str] | None = None,
     highlight_color: str | None = None,
+    selectable_edges: bool = False,
 ) -> go.Figure:
     if positions is None:
         positions = layout_positions(graph)
@@ -170,11 +171,11 @@ def network_figure(
         6,
     )
     traces = []
-    hover_x, hover_y, hover_text = [], [], []
+    hover_x, hover_y, hover_text, hover_keys = [], [], [], []
     for (a, b, pair), width in zip(edges, widths, strict=True):
         category = (pair.lift > 1) - (pair.lift < 1)
         _, color, dash = _LIFT_STYLES[category]
-        selected = highlight == frozenset((a, b))
+        selected = highlight is not None and a in highlight and b in highlight
         ax, ay = positions[a]
         bx, by = positions[b]
         if selected and highlight_color:
@@ -199,6 +200,7 @@ def network_figure(
                 showlegend=False,
             )
         )
+        hover_keys.append(tuple(sorted((a, b))))
         hover_x.append((ax + bx) / 2)
         hover_y.append((ay + by) / 2)
         hover_text.append(
@@ -212,7 +214,12 @@ def network_figure(
                 x=hover_x,
                 y=hover_y,
                 mode="markers",
-                marker=dict(size=12, color="rgba(0,0,0,0)"),
+                marker=dict(
+                    size=12,
+                    color=node_color if selectable_edges else "rgba(0,0,0,0)",
+                    opacity=0.46 if selectable_edges else 1,
+                ),
+                customdata=hover_keys if selectable_edges else None,
                 text=hover_text,
                 hovertemplate="%{text}<extra></extra>",
                 showlegend=False,

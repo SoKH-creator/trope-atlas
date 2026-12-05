@@ -7,7 +7,6 @@ import streamlit as st
 
 from trope_atlas.ui.theme import GRAPH_SECONDARY, MEDIA_COLORS
 
-PREVIEW_ENTRY = "다항목 유형 후보 탐색"
 NOTICE = "GUI 미리보기 — 실제 분석 결과가 아닙니다."
 
 
@@ -23,27 +22,6 @@ class Preview:
 
 
 _PAGES = {
-    PREVIEW_ENTRY: (
-        Preview(
-            PREVIEW_ENTRY,
-            "함께 등장하는 트로프를 묶고 근거 캐릭터와 작품을 검토합니다.",
-            (
-                ("분석 매체", "전체 매체"),
-                ("최소 조합 크기", "3개"),
-                ("정렬", "동시 등장 수"),
-            ),
-            (
-                ("정의 중시 · 규칙 준수 · 책임감", "32명", "14개", "1.8"),
-                ("독립 행동 · 숨은 연민 · 상실", "19명", "9개", "1.4"),
-            ),
-            ("유형 후보", "캐릭터", "작품", "연관성(lift)"),
-            (
-                ("예시 후보", "정의 중시 · 규칙 준수 · 책임감"),
-                ("근거", "예시 캐릭터 32명 · 가상 작품 14개"),
-            ),
-            "candidates",
-        ),
-    ),
     "캐릭터 분포도": (
         Preview(
             "전체 캐릭터 지도",
@@ -359,29 +337,6 @@ def _enlarge_chart(chart, kind: str) -> None:
             height=675,
             config={"displaylogo": False},
         )
-
-
-def render_candidate_preview(size: int) -> None:
-    example = _PAGES[PREVIEW_ENTRY][0]
-    st.info(NOTICE)
-    st.button("후보 탐색", disabled=True, key="dg_prototype_run")
-    rows = [
-        {
-            "트로프 조합": name if size == 3 else f"{name} · {extra}",
-            "등장 캐릭터 수": characters,
-            "등장 작품 수": works,
-            "등장 비율": support,
-            "연관성(lift)": lift,
-        }
-        for (name, characters, works, lift), extra, support in zip(
-            example.rows, ("단호한 행동", "기록 집착"), ("8%", "4.75%"), strict=True
-        )
-    ]
-    st.caption(NOTICE)
-    st.dataframe(rows, hide_index=True)
-    with st.expander("선택 정보"):
-        st.write(rows[0]["트로프 조합"])
-        st.caption("등장 근거 · 작품 편중 · 후속 분석")
 
 
 def render_preview(route: str, axis_examples=None, axis_labels=None) -> None:
