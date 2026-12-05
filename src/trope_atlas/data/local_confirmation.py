@@ -1,4 +1,4 @@
-"""Persistent local confirmations for user-authored CSV inputs."""
+"""Persistent local confirmations for user-supplied CSV inputs."""
 
 import re
 import sqlite3
@@ -12,6 +12,11 @@ from .paths import resolve_data_dir
 from .permissions import LOCAL_ANALYSIS, DataLoadError, Grant
 
 _SOURCE = re.compile(r"user:[a-z][a-z0-9-]{0,63}")
+_ALOHA_SOURCE = "user:aloha"
+_ALOHA_CONFIRMATIONS = {
+    "char_features_animated.csv": "user:aloha-animated",
+    "char_features_live.csv": "user:aloha-live",
+}
 _HEX = re.compile(r"[a-f0-9]{64}")
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS confirmation (
@@ -63,7 +68,7 @@ def _lookup(registry: Path, path: Path) -> Grant | None:
         or not _SOURCE.fullmatch(source)
         or not isinstance(digest, str)
         or not _HEX.fullmatch(digest)
-        or not _eligible_path(path)
+        or not _eligible_path(path, source)
     ):
         return None
     return _grant(path, registry, source, digest, confirmed_at)
@@ -76,8 +81,16 @@ def _paths(registry: Path) -> set[Path]:
         return {Path(row[0]) for row in db.execute("SELECT path FROM confirmation")}
 
 
-def _eligible_path(path: Path) -> bool:
+def _eligible_path(path: Path, source: str) -> bool:
     from .permissions import _REVIEWED_GRANTS, _SYNTHETIC_INPUTS
+
+    aloha_confirmation = _ALOHA_CONFIRMATIONS.get(path.name)
+    is_aloha_path = any("aloha" in part.casefold() for part in path.parts)
+    if is_aloha_path or path.name.lower().startswith("char_features_"):
+        if path.parent.name.casefold() != "aloha" or source != aloha_confirmation:
+            return False
+    elif source == _ALOHA_SOURCE or source in _ALOHA_CONFIRMATIONS.values():
+        return False
 
     return (
         path.is_absolute()
@@ -85,11 +98,9 @@ def _eligible_path(path: Path) -> bool:
         and path.suffix.lower() == ".csv"
         and not any(":" in part for part in path.parts[1:])
         and not any(
-            "aloha" in part.casefold()
-            or re.search(r"(^|[^a-z])gala([^a-z]|$)", part.casefold())
+            re.search(r"(^|[^a-z])gala([^a-z]|$)", part.casefold())
             for part in path.parts
         )
-        and not path.name.lower().startswith("char_features_")
         and path not in _REVIEWED_GRANTS
         and path not in _SYNTHETIC_INPUTS
         and path.resolve() == path
@@ -97,15 +108,23 @@ def _eligible_path(path: Path) -> bool:
 
 
 def _grant(path, registry, source, digest, confirmed_at):
+    # Confirm each file independently, but use one namespace for shared trope IDs.
+    is_aloha = source in _ALOHA_CONFIRMATIONS.values()
     return Grant(
         path,
-        source,
+        _ALOHA_SOURCE if is_aloha else source,
         frozenset({digest}),
         "unknown",
-        "user local confirmation",
+        "ALOHA character features; user local confirmation"
+        if is_aloha
+        else "user local confirmation",
         tuple((op, "allowed") for op in LOCAL_ANALYSIS),
         revision=confirmed_at,
-        condition="explicit local confirmation bound to a CSV digest",
+        condition=(
+            "confirmed personal, non-commercial local analysis; bound to a CSV digest"
+            if is_aloha
+            else "explicit local confirmation bound to a CSV digest"
+        ),
         confirmation_registry=registry,
     )
 
@@ -117,7 +136,7 @@ def register_csv(path, source: str, *, confirmed: bool, data_dir=None) -> Grant:
     if confirmed is not True:
         raise DataLoadError("SOURCE_PERMISSION_BLOCKED: confirm local CSV use first.")
     path = Path(path)
-    if not _SOURCE.fullmatch(source) or not _eligible_path(path):
+    if not _SOURCE.fullmatch(source) or not _eligible_path(path, source):
         raise DataLoadError(
             "SOURCE_PERMISSION_BLOCKED: enter an eligible absolute CSV path and user: namespace."
         )

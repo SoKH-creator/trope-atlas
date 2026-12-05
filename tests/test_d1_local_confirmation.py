@@ -110,3 +110,56 @@ def test_app_register_and_revoke(tmp_path, monkeypatch):
     assert not app.exception
     assert not app.metric
     assert "SOURCE_PERMISSION_BLOCKED" in app.error[0].value
+
+
+def test_aloha_requires_source_specific_confirmation(tmp_path, monkeypatch):
+    folder = tmp_path / "ALOHA"
+    folder.mkdir()
+    animated = folder / "char_features_animated.csv"
+    live = folder / "char_features_live.csv"
+    animated.write_text(CSV, encoding="utf-8")
+    live.write_text(CSV.replace(",1,", ",2,"), encoding="utf-8")
+    data = tmp_path / "data"
+    monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(data))
+
+    for path, namespace in (
+        (animated, "user:mine"),
+        (live, "user:aloha-animated"),
+        (folder / "renamed.csv", "user:aloha-live"),
+        (tmp_path / "generic.csv", "user:aloha-live"),
+    ):
+        with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+            register_csv(path, namespace, confirmed=True)
+    with pytest.raises(DataLoadError, match="confirm local"):
+        register_csv(animated, "user:aloha-animated", confirmed=False)
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        load_csv(animated)
+
+    animation_grant = register_csv(animated, "user:aloha-animated", confirmed=True)
+    live_grant = register_csv(live, "user:aloha-live", confirmed=True)
+    assert animation_grant.source_id == live_grant.source_id == "user:aloha"
+    assert animation_grant.status == live_grant.status == "unknown"
+    assert "ALOHA" in animation_grant.evidence
+    for operation in ("translate", "redistribute", "commercial"):
+        with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+            permissions._authorize(animated, (operation,))
+
+    store = SQLiteStore(data)
+    store.ingest_csvs([animated, live])
+    analysis = StoreAnalysis.load(store)
+    assert analysis.summary().report.character_count == 2
+    assert analysis.summary().trope_count == 1
+
+    live.write_text(CSV.replace(",1,", ",3,"), encoding="utf-8")
+    with pytest.raises(DataLoadError, match="HASH_MISMATCH"):
+        analysis.summary()
+    register_csv(live, "user:aloha-live", confirmed=True)
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        analysis.summary()
+    store.ingest_csvs([animated, live])
+    analysis = StoreAnalysis.load(store)
+    assert analysis.summary().report.character_count == 2
+    revoke_csv("user:aloha-animated")
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        analysis.summary()
+    assert load_csv(live).report.character_count == 1
