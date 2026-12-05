@@ -1,49 +1,45 @@
+from collections import Counter
 from collections.abc import Collection
 
 import streamlit as st
 
-from trope_atlas.analysis import AnalysisFilters, ExpansionSort, analyze_expansion
+from trope_atlas.analysis import AnalysisFilters, analyze_expansion
 from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import Character, DataLoadError, Dataset
-from trope_atlas.data.metadata import MetadataRepository
 from trope_atlas.data.search import (
     PAGE_SIZE,
     get_character_detail,
     get_evidence_characters,
-    get_group_detail,
-    search_characters,
-    search_groups,
-    search_tropes,
+)
+from trope_atlas.ui.labels import character_label, trope_label, work_label
+from trope_atlas.ui.pagination import render_page_numbers
+from trope_atlas.ui.resources import LIFT, MEDIA, SUPPORT
+from trope_atlas.ui.result_table import (
+    ordered_rows,
+    page_slice,
+    render_selectable_results,
+    render_sort_headers,
 )
 
-_KIND = "explorer_kind"
-_QUERY = "explorer_query"
-_RESULT_PAGE = "explorer_result_page"
-_SELECTION = "explorer_selection"
-_DETAIL_PAGE = "explorer_detail_page"
 _EVIDENCE_OPEN = "evidence_open"
 _EVIDENCE_EXTRA = "evidence_extra"
+EXPANSION_APPLIED = "expansion_applied"
 _EVIDENCE_CONTEXT = "evidence_context"
 _EVIDENCE_PAGE = "evidence_page"
 _EVIDENCE_SELECTION = "evidence_selection"
 _EVIDENCE_DETAIL_PAGE = "evidence_detail_page"
 _EXPANSION_SORT = "expansion_sort"
-_EXPANSION_CANDIDATE = "expansion_candidate"
+_EXPANSION_RESULTS = "expansion_results"
+_EXPANSION_PAGES = "expansion_pages"
 _EXPANSION_LIMIT = 50
-_SORT_LABELS: dict[ExpansionSort, str] = {
-    "lift": "Lift",
-    "count": "동시 등장 수",
-    "confidence": "Confidence",
-}
+_EVIDENCE_RESULTS = "evidence_results"
+_EVIDENCE_PAGES = "evidence_pages"
+_TABLE_SORTS = "dg_explorer_sorts"
 
 
 def _clear(*keys: str) -> None:
     for key in keys:
         st.session_state.pop(key, None)
-
-
-def reset_explorer() -> None:
-    _clear(_KIND, _QUERY, _RESULT_PAGE, _SELECTION, _DETAIL_PAGE)
 
 
 def reset_evidence(*, keep_expansion: bool = False) -> None:
@@ -55,11 +51,19 @@ def reset_evidence(*, keep_expansion: bool = False) -> None:
         _EVIDENCE_PAGE,
         _EVIDENCE_SELECTION,
         _EVIDENCE_DETAIL_PAGE,
+        _EVIDENCE_RESULTS,
+        _EVIDENCE_PAGES,
     )
 
 
 def reset_expansion() -> None:
-    _clear(_EVIDENCE_EXTRA, _EXPANSION_SORT, _EXPANSION_CANDIDATE)
+    _clear(
+        _EVIDENCE_EXTRA,
+        EXPANSION_APPLIED,
+        _EXPANSION_SORT,
+        _EXPANSION_RESULTS,
+        _EXPANSION_PAGES,
+    )
 
 
 def retain_expansion_selection(valid: Collection[str]) -> bool:
@@ -71,146 +75,204 @@ def retain_expansion_selection(valid: Collection[str]) -> bool:
     return False
 
 
-def _offset(key: str) -> int:
-    return (st.session_state.get(key, 1) - 1) * PAGE_SIZE
-
-
-def _page_input(label: str, total: int, key: str, *reset_keys: str) -> None:
-    if total > PAGE_SIZE:
-        st.number_input(
-            label,
-            min_value=1,
-            max_value=(total + PAGE_SIZE - 1) // PAGE_SIZE,
-            step=1,
-            key=key,
-            on_change=_clear,
-            args=reset_keys,
-        )
-
-
-def _character_row(character: Character) -> dict[str, str]:
+def _character_row(dataset: Dataset, character: Character) -> dict[str, str]:
     return {
-        "캐릭터": character.char_name,
-        "작품": character.work,
-        "매체": character.medium,
-        "ID": character.char_id,
+        "캐릭터": character_label(dataset, character),
+        "작품": work_label(dataset, character.work_key),
+        "매체": MEDIA[character.medium],
     }
 
 
-def _character_label(character: Character) -> str:
-    return f"{character.char_name} · {character.work} [{character.char_id}]"
+def _character_label(dataset: Dataset, character: Character) -> str:
+    return f"{character_label(dataset, character)} · {work_label(dataset, character.work_key)}"
 
 
-def _render_character_detail(
-    dataset: Dataset, char_id: str, page_key: str, page_label: str
-) -> None:
-    detail = get_character_detail(dataset, char_id, offset=_offset(page_key))
+def _render_character_detail(dataset: Dataset, char_id: str, page_key: str) -> None:
+    pages = st.session_state.setdefault(_EVIDENCE_PAGES, {})
+    detail = get_character_detail(
+        dataset, char_id, offset=(pages.get(page_key, 1) - 1) * PAGE_SIZE
+    )
     if detail is None:
         return
-    st.dataframe([_character_row(detail.character)], hide_index=True)
+    st.dataframe([_character_row(dataset, detail.character)], hide_index=True)
     st.caption(
-        f"{_character_label(detail.character)} · 보유 트로프 {detail.tropes.total:,}개"
+        f"{_character_label(dataset, detail.character)} · 보유 트로프 {detail.tropes.total:,}개"
     )
-    _page_input(page_label, detail.tropes.total, page_key)
+    render_page_numbers(
+        pages,
+        page_key,
+        pages.get(page_key, 1),
+        (detail.tropes.total + PAGE_SIZE - 1) // PAGE_SIZE,
+        "top",
+    )
     if detail.tropes.items:
         st.dataframe(
-            [{"트로프": name} for name in detail.tropes.items], hide_index=True
+            [
+                {
+                    "트로프": trope_label(
+                        dataset, dataset.trope_ids[detail.character.source_id, name]
+                    )
+                }
+                for name in detail.tropes.items
+            ],
+            hide_index=True,
         )
 
 
-def _add_candidate() -> None:
-    candidate = st.session_state.pop(_EXPANSION_CANDIDATE, None)
-    additional = st.session_state.get(_EVIDENCE_EXTRA, [])
-    if candidate is not None and candidate not in additional:
-        st.session_state[_EVIDENCE_EXTRA] = [*additional, candidate]
+def apply_expansion() -> None:
+    st.session_state[EXPANSION_APPLIED] = tuple(
+        st.session_state.get(_EVIDENCE_EXTRA, ())
+    )
+
+
+def _toggle_candidate(widget_key: str, candidate: str, limit: int | None) -> None:
+    draft = list(st.session_state.get(widget_key, ()))
+    if candidate in draft:
+        draft.remove(candidate)
+    elif limit is None or len(draft) < limit:
+        draft.append(candidate)
+    st.session_state[widget_key] = draft
+
+
+def render_expansion_controls(
+    dataset: Dataset, tropes: list[str], pair: tuple[str | None, ...]
+) -> None:
+    labels = {key: trope_label(dataset, key) for key in tropes}
+    st.multiselect(
+        "조합 확장 트로프 선택",
+        [trope for trope in tropes if trope not in pair],
+        format_func=labels.__getitem__,
+        key=_EVIDENCE_EXTRA,
+        placeholder="항목을 선택하세요",
+        disabled=any(key is None for key in pair),
+    )
 
 
 def render_expansion(
     dataset: Dataset,
-    pair: tuple[str, str],
+    pair: tuple[str, ...],
     tropes: list[str],
     filters: AnalysisFilters,
     scope: frozenset[str] | None,
     *,
     analysis: StoreAnalysis | None = None,
+    allow_add: bool = True,
+    candidate_limit: int = _EXPANSION_LIMIT,
+    draft_widget: str = _EVIDENCE_EXTRA,
+    draft_limit: int | None = None,
+    excluded: Collection[str] = (),
 ) -> tuple[str, ...]:
-    st.subheader("연관 트로프 확장 탐색")
-    additional = st.multiselect(
-        "조합에 추가할 트로프",
-        [trope for trope in tropes if trope not in pair],
-        format_func=dataset.trope_display_label,
-        key=_EVIDENCE_EXTRA,
-        disabled=len(tropes) == len(pair),
+    st.subheader("조합 확장")
+    labels = {key: trope_label(dataset, key) for key in tropes}
+    applied = tuple(
+        key
+        for key in st.session_state.get(EXPANSION_APPLIED, ())
+        if allow_add and key in labels and key not in pair
     )
-    selected = (*pair, *additional)
-    sort_by = st.selectbox(
-        "후보 정렬",
-        list(_SORT_LABELS),
-        format_func=_SORT_LABELS.__getitem__,
-        key=_EXPANSION_SORT,
-    )
-    result = (
-        analysis.expansion(selected, filters=filters, sort_by=sort_by)
-        if analysis
-        else analyze_expansion(
-            dataset,
-            selected,
-            scope=scope,
-            min_cooccurrence=filters.min_cooccurrence,
-            sort_by=sort_by,
+    selected = (*pair, *applied)
+    cache = st.session_state.setdefault(_EXPANSION_RESULTS, {})
+    context = (selected, filters, analysis.fingerprint if analysis else None)
+    previous = cache.get(draft_widget)
+    if previous is not None and previous[0] is dataset and previous[1] == context:
+        result = previous[2]
+    else:
+        result = (
+            analysis.expansion(selected, filters=filters)
+            if analysis
+            else analyze_expansion(
+                dataset,
+                selected,
+                scope=scope,
+                min_cooccurrence=filters.min_cooccurrence,
+            )
         )
-    )
-    st.text("현재 조합  " + " + ".join(map(dataset.trope_display_label, selected)))
+        cache[draft_widget] = (dataset, context, result)
+    st.text("현재 조합  " + " + ".join(map(labels.__getitem__, selected)))
     st.caption(f"확장 조합 일치 캐릭터 {result.matching_count:,}명")
     if not result.candidates:
         st.info("현재 조합과 필터에 해당하는 추가 후보가 없습니다.")
         return selected
 
-    top = result.candidates[:_EXPANSION_LIMIT]
-    st.caption(f"후보 {len(result.candidates):,}개 중 {len(top):,}개 표시")
-    st.dataframe(
-        [
-            {
-                "트로프": dataset.trope_display_label(candidate.trope),
-                "Count": candidate.count,
-                "Support": candidate.support,
-                "Confidence": candidate.confidence,
-                "Lift": candidate.lift,
-            }
-            for candidate in top
-        ],
-        hide_index=True,
-        column_config={
-            "Support": st.column_config.NumberColumn(format="percent"),
-            "Confidence": st.column_config.NumberColumn(format="percent"),
-            "Lift": st.column_config.NumberColumn(format="%.3f"),
+    candidates = [
+        (dataset.stable_trope_id(item.trope), item) for item in result.candidates
+    ]
+    total = len(candidates)
+    page_state = st.session_state.setdefault(_EXPANSION_PAGES, {})
+    sorts = st.session_state.setdefault(_TABLE_SORTS, {})
+    page_name = f"candidates_{draft_widget}"
+    columns = (
+        ("선택 · 트로프", lambda row: labels[row[0]].casefold(), False),
+        ("동시 등장 수", lambda row: row[1].count, True),
+        (SUPPORT, lambda row: row[1].support, True),
+        ("조건부 비율", lambda row: row[1].confidence, True),
+        (LIFT, lambda row: row[1].lift, True),
+    )
+    ordered = ordered_rows(
+        candidates, columns, lambda row: row[0], sorts.get(page_name)
+    )
+    top, page, pages = page_slice(ordered, page_state, page_name, candidate_limit)
+    offset = (page - 1) * candidate_limit
+    draft = st.session_state.get(draft_widget, ())
+    st.caption(
+        "후보를 클릭하여 조합에 추가하거나 제거할 수 있습니다. 분석 실행 시 반영됩니다."
+    )
+    st.caption(f"후보 {total:,}개 중 {offset + 1:,}–{offset + len(top):,} 표시")
+    render_page_numbers(page_state, page_name, page, pages, "top")
+    render_sort_headers(
+        columns,
+        sorts,
+        page_state,
+        page_name,
+        (40, 15, 14, 15, 16),
+        help_text={
+            "조건부 비율": "현재 적용 조합을 보유한 캐릭터 중 후보 트로프를 보유한 비율"
         },
     )
-    candidate = st.selectbox(
-        "추가할 후보",
-        [dataset.stable_trope_id(item.trope) for item in top],
-        format_func=dataset.trope_display_label,
-        index=None,
-        key=_EXPANSION_CANDIDATE,
-    )
-    st.button("후보 추가", disabled=candidate is None, on_click=_add_candidate)
+    with st.container(key="ta_candidate_list"):
+        for stable_id, item in top:
+            checked = stable_id in draft
+            state = "selected" if checked else "clear"
+            values = (
+                f"{item.count:,}",
+                f"{item.support:.2%}",
+                f"{item.confidence:.2%}",
+                f"{item.lift:.3f}",
+            )
+            stats = "".join(f"<span>{value}</span>" for value in values)
+            with st.container(key=f"ta_candidate_{state}_{draft_widget}_{stable_id}"):
+                st.button(
+                    f"{'☑' if checked else '☐'}  {labels[stable_id]}",
+                    key=f"candidate_{draft_widget}_{stable_id}",
+                    on_click=_toggle_candidate,
+                    args=(draft_widget, stable_id, draft_limit),
+                    disabled=stable_id in excluded
+                    or (
+                        draft_limit is not None
+                        and len(draft) >= draft_limit
+                        and not checked
+                    ),
+                    width="stretch",
+                )
+                st.html(f'<div class="ta-candidate-stats">{stats}</div>')
+    render_page_numbers(page_state, page_name, page, pages, "bottom")
     return selected
 
 
+@st.fragment
 def render_evidence(
     dataset: Dataset,
     selected: tuple[str, ...],
     filters: AnalysisFilters,
     scope: frozenset[str] | None,
+    *,
+    name: str = "evidence",
+    open_character=None,
+    validate=None,
 ) -> None:
-    st.subheader("근거 캐릭터")
-    if not st.checkbox("근거 캐릭터 보기", key=_EVIDENCE_OPEN):
-        _clear(
-            _EVIDENCE_CONTEXT,
-            _EVIDENCE_PAGE,
-            _EVIDENCE_SELECTION,
-            _EVIDENCE_DETAIL_PAGE,
-        )
+    validate_panel(validate)
+    st.subheader("근거 캐릭터·작품")
+    open_key = _EVIDENCE_OPEN if name == "evidence" else f"dg_{name}_open"
+    if not st.checkbox("근거 캐릭터 보기", key=open_key):
         return
 
     context = (
@@ -219,198 +281,94 @@ def render_evidence(
         frozenset(filters.works),
         filters.work_keys,
     )
-    if st.session_state.get(_EVIDENCE_CONTEXT) != context:
-        _clear(_EVIDENCE_PAGE, _EVIDENCE_SELECTION, _EVIDENCE_DETAIL_PAGE)
-        st.session_state[_EVIDENCE_CONTEXT] = context
-
+    cache = st.session_state.setdefault(_EVIDENCE_RESULTS, {})
+    pages = st.session_state.setdefault(_EVIDENCE_PAGES, {})
+    selection = st.session_state.setdefault(_EVIDENCE_SELECTION, {})
+    previous = cache.get(name)
+    if previous is not None and previous[0] is dataset and previous[1] == context:
+        matches = previous[2]
+    else:
+        matches = get_evidence_characters(
+            dataset,
+            selected,
+            scope=scope,
+            limit=max(1, len(dataset.characters)),
+        )
+        cache[name] = (dataset, context, matches)
+        pages[name] = 1
+        pages.pop(f"{name}_detail", None)
     st.caption("근거 목록에는 현재 확장 조합을 모두 만족하는 캐릭터가 표시됩니다.")
-    page = get_evidence_characters(
-        dataset, selected, scope=scope, offset=_offset(_EVIDENCE_PAGE)
-    )
-    st.caption(f"근거 캐릭터 전체 일치 {page.total:,}명")
-    if len(selected) > 2 and not filters.meets_minimum(page.total):
+    st.caption(f"근거 캐릭터 전체 일치 {matches.total:,}명")
+    if len(selected) > 2 and not filters.meets_minimum(matches.total):
         st.info(
             f"근거 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
         )
-    if not page.total:
-        st.info("조건을 모두 만족하는 캐릭터가 없습니다.")
-        return
-    _page_input(
-        "근거 캐릭터 페이지",
-        page.total,
-        _EVIDENCE_PAGE,
-        _EVIDENCE_SELECTION,
-        _EVIDENCE_DETAIL_PAGE,
-    )
-    st.dataframe(
-        [_character_row(character) for character in page.items], hide_index=True
-    )
-    choices = {
-        character.char_id: _character_label(character) for character in page.items
+    labels = {
+        character.internal_id: _character_row(dataset, character)
+        for character in matches.items
     }
-    char_id = st.selectbox(
-        "근거 캐릭터 상세 보기",
-        choices,
-        index=None,
-        format_func=choices.__getitem__,
-        key=_EVIDENCE_SELECTION,
-        on_change=_clear,
-        args=(_EVIDENCE_DETAIL_PAGE,),
+    duplicate_labels = Counter(tuple(row.values()) for row in labels.values())
+    indices = Counter()
+
+    def row_values(character):
+        row = labels[character.internal_id]
+        label, work, medium = row.values()
+        if duplicate_labels[(label, work, medium)] > 1:
+            label = f"{label} · 동명 {indices[character.internal_id]}"
+        return label, work, medium
+
+    occurrences = Counter()
+    for key, row in labels.items():
+        signature = tuple(row.values())
+        if duplicate_labels[signature] > 1:
+            occurrences[signature] += 1
+            indices[key] = occurrences[signature]
+    columns = tuple(
+        (
+            title,
+            lambda row, title=title: labels[row.internal_id][title].casefold(),
+            False,
+        )
+        for title in ("캐릭터", "작품", "매체")
     )
-    if char_id is not None:
+    chosen = render_selectable_results(
+        matches.items,
+        columns,
+        lambda row: row.internal_id,
+        row_values,
+        name=name,
+        size=PAGE_SIZE,
+        sorts=st.session_state.setdefault(_TABLE_SORTS, {}),
+        pages=pages,
+        selections=selection,
+        widths=(2, 2, 1),
+    )
+    if not matches.total:
+        st.info("조건을 모두 만족하는 캐릭터가 없습니다.")
+    elif chosen is None:
+        st.info("목록에서 항목을 선택하세요.")
+    else:
+        detail_key = f"{name}_detail"
+        if st.session_state.get(f"dg_{name}_detail_id") != chosen:
+            pages[detail_key] = 1
+            st.session_state[f"dg_{name}_detail_id"] = chosen
         _render_character_detail(
-            dataset, char_id, _EVIDENCE_DETAIL_PAGE, "보유 트로프 페이지"
+            dataset, dataset.resolve_character_id(chosen), detail_key
         )
+        if open_character is not None and st.button(
+            "캐릭터 상세 보기",
+            key=f"dg_{name}_open_character",
+        ):
+            open_character(chosen)
+            st.rerun()
+    validate_panel(validate)
 
 
-def render_explorer(
-    dataset: Dataset, metadata: MetadataRepository | None = None
-) -> None:
-    st.header("Explorer")
-    if not dataset.characters:
-        st.info("검색할 데이터가 없습니다.")
+def validate_panel(validate) -> None:
+    if validate is None:
         return
-
-    label = st.radio(
-        "검색 대상",
-        ("캐릭터", "작품", "트로프"),
-        horizontal=True,
-        key=_KIND,
-        on_change=_clear,
-        args=(_RESULT_PAGE, _SELECTION, _DETAIL_PAGE),
-    )
-    query = st.text_input(
-        "검색어",
-        key=_QUERY,
-        on_change=_clear,
-        args=(_RESULT_PAGE, _SELECTION, _DETAIL_PAGE),
-    )
-    if not query.strip():
-        st.caption("이름의 일부를 입력하세요.")
-        return
-
-    offset = _offset(_RESULT_PAGE)
-    kind = "work" if label == "작품" else "trope"
-    if metadata is not None:
-        kind = "character" if label == "캐릭터" else kind
-        _render_store_results(dataset, metadata, kind, query, offset)
-        return
-    if label == "캐릭터":
-        characters = search_characters(dataset, query, offset=offset)
-        total = characters.total
-        rows = [_character_row(character) for character in characters.items]
-        choices = {
-            character.char_id: _character_label(character)
-            for character in characters.items
-        }
-    elif kind == "trope":
-        tropes = search_tropes(dataset, query, offset=offset)
-        total = tropes.total
-        rows = [
-            {label: group.name, "캐릭터 수": group.character_count}
-            for _, group in tropes.items
-        ]
-        choices = {trope_id: group.name for trope_id, group in tropes.items}
-    else:
-        groups = search_groups(dataset, kind, query, offset=offset)
-        total = groups.total
-        rows = [
-            {label: group.name, "캐릭터 수": group.character_count}
-            for group in groups.items
-        ]
-        choices = {group.name: group.name for group in groups.items}
-
-    st.caption(f"전체 일치 {total:,}개")
-    if not total:
-        st.info("검색 결과가 없습니다.")
-        return
-    _page_input("검색 결과 페이지", total, _RESULT_PAGE, _SELECTION, _DETAIL_PAGE)
-    st.dataframe(rows, hide_index=True)
-    selected = st.selectbox(
-        "상세 보기",
-        choices,
-        index=None,
-        format_func=choices.__getitem__,
-        key=_SELECTION,
-        on_change=_clear,
-        args=(_DETAIL_PAGE,),
-    )
-    if selected is None:
-        return
-
-    if label == "캐릭터":
-        _render_character_detail(dataset, selected, _DETAIL_PAGE, "상세 목록 페이지")
-        return
-
-    group_detail = get_group_detail(
-        dataset, kind, selected, offset=_offset(_DETAIL_PAGE)
-    )
-    if group_detail is None:
-        return
-    related = group_detail.characters
-    related_rows = [_character_row(character) for character in related.items]
-    st.caption(f"{choices[selected]} · 관련 캐릭터 {related.total:,}개")
-    _page_input("상세 목록 페이지", related.total, _DETAIL_PAGE)
-    if related_rows:
-        st.dataframe(related_rows, hide_index=True)
-
-
-def _render_store_results(
-    dataset: Dataset, metadata: MetadataRepository, kind: str, query: str, offset: int
-) -> None:
-    from trope_atlas.ui.resources import SEARCH_COLUMNS, SEARCH_EMPTY, SEARCH_PAGE
-
     try:
-        results = metadata.search_page(kind, query, offset=offset, limit=PAGE_SIZE)
-    except DataLoadError as error:
-        st.error(str(error))
-        return
-    _page_input(SEARCH_PAGE, results.total, _RESULT_PAGE, _SELECTION, _DETAIL_PAGE)
-    if not results.items:
-        st.info(SEARCH_EMPTY)
-        return
-    page = results.items
-    st.dataframe(
-        [
-            dict(
-                zip(
-                    SEARCH_COLUMNS,
-                    (item.original, item.matched_label, item.source_id, item.entity_id),
-                    strict=True,
-                )
-            )
-            for item in page
-        ],
-        hide_index=True,
-    )
-    choices = {item.entity_id: f"{item.original} [{item.entity_id}]" for item in page}
-    selected = st.selectbox(
-        "상세 보기",
-        choices,
-        index=None,
-        format_func=choices.__getitem__,
-        key=_SELECTION,
-        on_change=_clear,
-        args=(_DETAIL_PAGE,),
-    )
-    if selected is None:
-        return
-    if kind == "character":
-        _render_character_detail(dataset, selected, _DETAIL_PAGE, "상세 목록 페이지")
-        return
-    if kind == "work":
-        key = next(
-            (key for key in dataset.work_titles if key.work_id == selected), None
-        )
-        ids = dataset.work_key_to_characters.get(key, ())
-    else:
-        ids = dataset.trope_id_to_characters.get(selected, ())
-    _page_input("상세 목록 페이지", len(ids), _DETAIL_PAGE)
-    start = _offset(_DETAIL_PAGE)
-    st.dataframe(
-        [
-            _character_row(dataset.characters[key])
-            for key in sorted(ids)[start : start + PAGE_SIZE]
-        ],
-        hide_index=True,
-    )
+        validate()
+    except (OSError, DataLoadError, RuntimeError):
+        # The app-level loader handles invalid or replaced snapshots.
+        st.rerun()

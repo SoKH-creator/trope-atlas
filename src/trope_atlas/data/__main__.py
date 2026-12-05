@@ -6,7 +6,7 @@ from dataclasses import asdict
 from trope_atlas.analysis.cache import ResultCache
 from trope_atlas.analysis.store_results import StoreAnalysis
 
-from .demo import DEMO_FILES, DEMO_MEDIA
+from .demo import DEMO_FILES, DEMO_MEDIA, DEMO_V2_FILES
 from .local_confirmation import register_csv, revoke_csv
 from .store import SQLiteStore
 
@@ -32,14 +32,23 @@ def main() -> int:
     register.add_argument("--confirm-local-use", action="store_true")
     revoke = commands.add_parser("revoke", help="Withdraw a local confirmation")
     revoke.add_argument("source")
-    commands.add_parser("ingest-demo", help="Import the packaged fictional demo")
+    demo = commands.add_parser(
+        "ingest-demo", help="Import the packaged fictional demo (default: v1)"
+    )
+    demo.add_argument(
+        "--demo-version",
+        choices=("1", "2"),
+        default="1",
+        help="Choose v1 (CLI default) or v2 (GUI default)",
+    )
     args = parser.parse_args()
     try:
         store = SQLiteStore(args.data_dir)
         if args.command == "ingest":
             result = {"ingest_ids": store.ingest_csvs(args.paths, media=args.media)}
         elif args.command == "ingest-demo":
-            result = {"ingest_ids": store.ingest_csvs(DEMO_FILES, media=DEMO_MEDIA)}
+            files = DEMO_V2_FILES if args.demo_version == "2" else DEMO_FILES
+            result = {"ingest_ids": store.ingest_csvs(files, media=DEMO_MEDIA)}
         elif args.command == "register":
             result = register_csv(
                 args.path,

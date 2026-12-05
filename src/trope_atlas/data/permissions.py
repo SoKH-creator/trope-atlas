@@ -1,7 +1,17 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from .demo import DEMO_EVIDENCE, DEMO_FILES, DEMO_HASHES, DEMO_SOURCE
+from .demo import (
+    DEMO_EVIDENCE,
+    DEMO_FILES,
+    DEMO_HASHES,
+    DEMO_SOURCE,
+    DEMO_V2_EVIDENCE,
+    DEMO_V2_FILES,
+    DEMO_V2_HASHES,
+    DEMO_V2_SOURCE,
+    validate_demo_v2,
+)
 from .identity import LEGACY_SOURCE_ID
 from .paths import REPO_ROOT
 
@@ -55,6 +65,14 @@ _SYNTHETIC_INPUTS.update(
     }
 )
 
+_SYNTHETIC_INPUTS.update(
+    {
+        path: (DEMO_V2_SOURCE, frozenset({DEMO_V2_HASHES[path.name]}))
+        for path in DEMO_V2_FILES
+    }
+)
+_DEMO_EVIDENCE = {DEMO_SOURCE: DEMO_EVIDENCE, DEMO_V2_SOURCE: DEMO_V2_EVIDENCE}
+
 
 @dataclass(frozen=True, slots=True)
 class Grant:
@@ -102,8 +120,10 @@ _REVIEWED_GRANTS: dict[Path, Grant] = {}
 
 
 def _known_digest(digest: str) -> bool:
-    return any(digest in grant.hashes for grant in _REVIEWED_GRANTS.values()) or any(
-        digest in hashes for _, hashes in _SYNTHETIC_INPUTS.values()
+    return (
+        digest in DEMO_V2_HASHES.values()
+        or any(digest in grant.hashes for grant in _REVIEWED_GRANTS.values())
+        or any(digest in hashes for _, hashes in _SYNTHETIC_INPUTS.values())
     )
 
 
@@ -120,7 +140,7 @@ def _authorize(
         ops += tuple(
             (op, "unknown") for op in ("translate", "redistribute", "commercial")
         )
-        evidence = DEMO_EVIDENCE if source == DEMO_SOURCE else "examples/README.md"
+        evidence = _DEMO_EVIDENCE.get(source, "examples/README.md")
         grant = Grant(path, source, hashes, "synthetic", evidence, ops)
     if grant is None and path.suffix.lower() == ".csv":
         user = _lookup(registry or _registry_path(), path)
@@ -158,11 +178,13 @@ def require_current(grants: tuple[Grant, ...]) -> None:
 
     if not grants:
         raise DataLoadError("SOURCE_PERMISSION_BLOCKED: reload a permitted source.")
+    if any(grant.source_id == DEMO_V2_SOURCE for grant in grants):
+        validate_demo_v2()
     for grant in grants:
         if (
             _authorize(grant.path, LOCAL_ANALYSIS, registry=grant.confirmation_registry)
             != grant
         ):
             raise DataLoadError("SOURCE_PERMISSION_BLOCKED: reload a permitted source.")
-        if grant.confirmation_registry is not None:
+        if grant.confirmation_registry is not None or grant.source_id == DEMO_V2_SOURCE:
             _csv_bytes(grant, DEFAULT_MAX_CSV_BYTES)

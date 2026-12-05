@@ -89,6 +89,7 @@ def test_known_policy_cannot_be_overridden(tmp_path, monkeypatch):
 def test_app_register_and_revoke(tmp_path, monkeypatch):
     from pathlib import Path
 
+    from app_actions import click_text, nav
     from streamlit.testing.v1 import AppTest
 
     path = tmp_path / "own.csv"
@@ -99,11 +100,13 @@ def test_app_register_and_revoke(tmp_path, monkeypatch):
     app.radio[0].set_value("로컬 SQLite").run()
     app.text_input[0].set_value(str(path))
     app.text_input[1].set_value("user:own")
-    app.checkbox[0].check()
-    app.button[1].click().run()
+    next(item for item in app.checkbox if "읽고 변환" in item.label).check()
+    click_text(app, "등록 및 가져오기")
     assert not app.exception and not app.error
     assert any(metric.value == "1" for metric in app.metric)
-    app.button[2].click().run()
+    nav(app, "데이터 관리")
+    app.text_input[1].set_value("user:own")
+    click_text(app, "출처 확인 철회")
     assert not app.exception
     assert not app.metric
     assert "SOURCE_PERMISSION_BLOCKED" in app.error[0].value
