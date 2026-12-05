@@ -143,6 +143,9 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 [class*="st-key-ta_pages_"] [data-testid="stHorizontalBlock"] {gap:4px; flex-wrap:nowrap}
 [class*="st-key-ta_pages_"] button[data-testid^="stBaseButton-"] {min-height:32px; padding:0; width:32px;height:32px}
 [class*="st-key-ta_chart_panel_"] [data-testid="stHorizontalBlock"] {gap:16px}
+[class*="st-key-ta_chart_panel_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+  flex:1 1 0; width:auto; min-width:0;
+}
 [class*="st-key-ta_chart_panel_"] > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
   flex:0 0 280px; width:280px; min-width:0;
 }
