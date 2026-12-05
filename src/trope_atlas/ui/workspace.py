@@ -1,8 +1,14 @@
 """Dataset-bound workspace state and explicit condition transfer."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING
 
 from trope_atlas.analysis import AnalysisFilters
+
+if TYPE_CHECKING:
+    from .character_map import MapState
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,3 +46,5 @@ class Workspace:
     transfer_has_edits: bool = False
     transfer: Conditions | None = None
     transfer_target: str | None = None
+    character_map: MapState | None = None
+    map_incoming: tuple[Conditions, str] | None = None

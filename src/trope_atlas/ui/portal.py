@@ -11,6 +11,7 @@ from trope_atlas.data.demo import (
 )
 from trope_atlas.ui.analysis_filters import DEFAULT_CANDIDATE_MINIMUM
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
+from trope_atlas.ui.character_map import DISPLAY, HIGHLIGHT, MAP, POPULATION, render_map
 from trope_atlas.ui.previews import render_preview
 from trope_atlas.ui.resources import (
     DEMO_NOTICE,
@@ -27,11 +28,11 @@ HOME = "홈"
 MANAGEMENT = "데이터 관리"
 SEARCH = "통합 검색"
 ENTRIES = tuple(f"{label} 탐색" for label in KIND_LABELS.values())
-PENDING = ("캐릭터 분포도", "시대별 탐색")
+PENDING = ("시대별 탐색",)
 MENU_GROUPS = (
     ("검색 및 탐색", (SEARCH, *ENTRIES), ("search", "person", "movie", "diamond")),
     ("캐릭터 유형 분석", (ANALYSIS, DISCOVERY), ("query_stats", "hub")),
-    ("분석 결과 시각화", PENDING, ("scatter_plot", "timeline")),
+    ("분석 결과 시각화", (MAP, *PENDING), ("scatter_plot", "timeline")),
     (
         "데이터 및 안내",
         ("데이터 현황", "분석 방법", MANAGEMENT),
@@ -102,8 +103,8 @@ def render_portal(
             (ENTRIES[1], "movie", "작품별 등장인물"),
             (ENTRIES[2], "diamond", "서사 요소와 특성"),
             (DISCOVERY, "hub", "반복되는 트로프 조합"),
-            (PENDING[0], "scatter_plot", "전체 지도와 X/Y 특성 비교"),
-            (PENDING[1], "timeline", "연대기와 캐릭터 유형 변천"),
+            (MAP, "scatter_plot", "전체 지도와 X/Y 특성 비교"),
+            (PENDING[0], "timeline", "연대기와 캐릭터 유형 변천"),
         )
         with st.container(key="ta_home_cards"):
             for page, icon, description in cards:
@@ -169,39 +170,10 @@ def render_navigation(
         if DEMO_V2_SOURCE in sources:
             st.caption(DEMO_V2_CREDIT)
             st.write(DEMO_V2_DETAILS)
+    elif route == MAP:
+        render_map(dataset, workspace, catalog, analysis)
     elif route in PENDING:
-        if route == PENDING[0] and DEMO_V2_SOURCE in sources:
-            axes = (
-                (
-                    "X",
-                    "정의 관련 기록",
-                    ("Justice Driven", "Sense of Duty", "Strict Enforcement"),
-                ),
-                (
-                    "Y",
-                    "전투 관련 기록",
-                    ("Enjoyment of Combat", "Violent Resolution", "Risk Taking"),
-                ),
-            )
-            choices = tuple(
-                (
-                    axis,
-                    name,
-                    tuple(dataset.trope_ids[DEMO_V2_SOURCE, trope] for trope in tropes),
-                )
-                for axis, name, tropes in axes
-            )
-            render_preview(
-                route,
-                choices,
-                {
-                    key: catalog["trope"][key].label
-                    for _, _, keys in choices
-                    for key in keys
-                },
-            )
-        else:
-            render_preview(route)
+        render_preview(route)
     elif route == "분석 방법":
         st.header(route)
         render_methods(DEMO_V2_SOURCE in sources)
@@ -227,6 +199,9 @@ def confirm_transfer(
     st.caption(f"선택한 조건을 {target}에 적용합니다.")
     default = Conditions(AnalysisFilters(min_cooccurrence=DEFAULT_CANDIDATE_MINIMUM))
     retained = workspace.edits.get(target, workspace.applied.get(target, default))
+    if target == MAP and workspace.character_map:
+        current = workspace.character_map.conditions
+        retained = Conditions(current.filters, current.tropes)
     if workspace.transfer_has_edits:
         st.caption(
             "현재 적용된 분석 조건을 전달합니다. 미적용 편집 내용은 포함되지 않습니다."
@@ -281,18 +256,31 @@ def confirm_transfer(
         disabled=not include_medium,
     )
     minimum = pending.filters.min_cooccurrence
-    include_minimum = st.checkbox(
-        f"최소 등장 캐릭터 수 전달 · {minimum:,}명",
-        value=True,
-        key="dg_transfer_include_minimum",
-    )
+    mode = None
+    if target == MAP:
+        mode = st.selectbox(
+            "전체 AND 조건을 지도에 적용하는 방식",
+            (HIGHLIGHT, DISPLAY, POPULATION),
+            index=None,
+            key="d5_transfer_mode",
+            help="매체와 작품은 분석 범위에 적용합니다. X/Y축 구성은 별도로 설정합니다.",
+        )
+        include_minimum = False
+    else:
+        include_minimum = st.checkbox(
+            f"최소 등장 캐릭터 수 전달 · {minimum:,}명",
+            value=True,
+            key="dg_transfer_include_minimum",
+        )
     cancel, confirm = st.columns(2)
     if cancel.button("취소", key="dg_transfer_cancel"):
         workspace.transfer = None
         workspace.transfer_target = None
         workspace.transfer_has_edits = False
         st.rerun()
-    if confirm.button("보내기", key="dg_transfer_confirm"):
+    if confirm.button(
+        "보내기", key="dg_transfer_confirm", disabled=target == MAP and mode is None
+    ):
         try:
             validate()
         except (OSError, DataLoadError, RuntimeError):
@@ -313,7 +301,9 @@ def confirm_transfer(
             ),
             tuple(tropes) if include_tropes else retained.tropes,
         )
-        if target == DISCOVERY:
+        if target == MAP:
+            workspace.map_incoming = (chosen, mode)
+        elif target == DISCOVERY:
             workspace.incoming[target] = chosen
         else:
             workspace.applied[target] = chosen

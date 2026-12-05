@@ -62,29 +62,22 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     apply(app, DISCOVERY)
     assert any("분모 10명" in caption.value for caption in app.caption)
     nav(app, "캐릭터 분포도")
-    assert any(
-        "GUI 미리보기 — 실제 분석 결과가 아닙니다." == item.value for item in app.info
-    )
+    assert app.button(key="d5_fit_map")
 
 
-def test_preview_routes_use_disabled_controls_and_leave_analysis_state_intact():
+def test_timeline_preview_uses_disabled_controls_and_leaves_analysis_state_intact():
     app = AppTest.from_file(APP_PATH).run()
     load(app)
     workspace = app.session_state["dg_workspace"]
     before = (dict(workspace.applied), workspace.selected, workspace.transfer)
-    for route, charts in (
-        ("캐릭터 분포도", 2),
-        ("시대별 탐색", 3),
-    ):
-        nav(app, route)
-        assert len(app.get("plotly_chart")) == charts
-        assert app.selectbox
-        assert all(control.disabled for control in app.selectbox)
-        assert any(
-            item.value == "GUI 미리보기 — 실제 분석 결과가 아닙니다."
-            for item in app.info
-        )
-        assert (workspace.applied, workspace.selected, workspace.transfer) == before
+    nav(app, "시대별 탐색")
+    assert len(app.get("plotly_chart")) == 3
+    assert app.selectbox
+    assert all(control.disabled for control in app.selectbox)
+    assert any(
+        item.value == "GUI 미리보기 — 실제 분석 결과가 아닙니다." for item in app.info
+    )
+    assert (workspace.applied, workspace.selected, workspace.transfer) == before
 
 
 def test_multitrope_discovery_reuses_results_and_transfers_scope(monkeypatch):

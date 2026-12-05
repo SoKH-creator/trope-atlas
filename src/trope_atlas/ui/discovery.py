@@ -24,7 +24,7 @@ from trope_atlas.data import Dataset
 from trope_atlas.ui.analysis_filters import work_labels
 from trope_atlas.ui.explorer import render_evidence, render_expansion, validate_panel
 from trope_atlas.ui.labels import trope_label
-from trope_atlas.ui.portal import ANALYSIS, DISCOVERY
+from trope_atlas.ui.portal import ANALYSIS, DISCOVERY, MAP
 from trope_atlas.ui.resources import LIFT, MEDIA, SUPPORT
 from trope_atlas.ui.result_table import (
     ordered_rows,
@@ -496,8 +496,12 @@ def _render_candidate_details(
         target = ANALYSIS
     if manual.button("수동 조합 탐색으로 전달", key="dg_candidate_send_manual"):
         target = DISCOVERY
+    if not pair and st.button("전체 조합을 분포도로 전달", key="d5_auto_transfer"):
+        target = MAP
     if target is not None:
-        workspace.transfer = Conditions(filters, keys)
+        workspace.transfer = Conditions(
+            filters, candidate.tropes if target == MAP else keys
+        )
         workspace.transfer_target = target
         st.rerun()
 
@@ -719,6 +723,10 @@ def _render_manual(
         name="manual_evidence",
         open_character=open_character,
     )
+    if st.button("분포도로 조건 전달", key="d5_manual_transfer"):
+        workspace.transfer = Conditions(filters, selected)
+        workspace.transfer_target = MAP
+        st.rerun()
     validate_panel(validate)
 
 

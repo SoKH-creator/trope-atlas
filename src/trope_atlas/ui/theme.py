@@ -237,6 +237,22 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_enlarged_network > [data-testid="stElementContainer"] {
   height:100%!important;min-height:0;flex:none!important;
 }
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] {
+  gap:16px;align-items:start;flex-wrap:nowrap;
+}
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+  flex:1 1 0;min-width:0;
+}
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+  flex:0 0 280px;width:280px;min-width:0;overflow-wrap:anywhere;
+}
+:is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) [data-testid="stText"] {white-space:pre-wrap;overflow-wrap:anywhere}
+@container (width < 900px) {
+  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  :is(.st-key-ta_d5_map_grid,.st-key-ta_d5_axes_grid) > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width:100%!important;flex:auto!important;
+  }
+}
 .st-key-ta_detail_work_card {padding:20px;background:var(--ta-surface);border-color:var(--ta-border)}
 :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns,.st-key-ta_detail_related_columns)
   > div > [data-testid="stHorizontalBlock"] {gap:16px;align-items:start}
