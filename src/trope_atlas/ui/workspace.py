@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from trope_atlas.analysis import AnalysisFilters
+from trope_atlas.data import WorkKey
 
 if TYPE_CHECKING:
     from .character_map import MapState
@@ -49,5 +50,12 @@ class Workspace:
     transfer_target: str | None = None
     character_map: MapState | None = None
     map_incoming: tuple[Conditions, str] | None = None
+    detail_similarity: MapState | None = None
+    detail_queries: dict[str, str] = field(default_factory=dict)
+    detail_tabs: dict[str, str] = field(default_factory=dict)
+    detail_related_focus: dict[WorkKey, str] = field(default_factory=dict)
+    detail_transfer_focus: str | tuple[WorkKey, int] | None = None
+    detail_map_focus: str | None = None
+    detail_era_focus: tuple[WorkKey, int] | None = None
     eras: EraState | None = None
     transfer_scope_only: bool = False

@@ -42,9 +42,41 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     ).click().run()
     assert any("가상 공개 1980년" in caption.value for caption in app.caption)
     assert any(
-        "작품 내" in caption.value and "전체" in caption.value
-        for caption in app.caption
+        caption.value == "작품 내 등장 캐릭터 비율 · N=10" for caption in app.caption
     )
+    assert [metric.label for metric in app.metric] == [
+        "등장 캐릭터 수",
+        "고유 트로프 수",
+        "트로프 기록 수",
+    ]
+    assert app.metric[0].value == "10"
+    assert (
+        len(
+            [
+                b
+                for b in app.button
+                if (b.key or "").startswith("dg_open_work_top_people_")
+            ]
+        )
+        == 4
+    )
+    assert (
+        len(
+            [
+                b
+                for b in app.button
+                if (b.key or "").startswith("dg_open_work_top_tropes_")
+            ]
+        )
+        == 5
+    )
+    assert not any("연관성 분석으로 보내기" == b.label for b in app.button)
+    next(b for b in app.button if b.label == "전체 트로프 보기").click().run()
+    assert any(h.value.startswith("고유 트로프") for h in app.subheader)
+    assert any("전체 트로프 목록" in c.value for c in app.caption)
+    work = app.session_state["dg_workspace"].history[-1][1][1]
+    app.session_state[f"dg_detail_tabs_work_{work}"] = "조합 탐색"
+    app.run()
     next(
         button for button in app.button if button.label == "연관성 분석으로 보내기"
     ).click().run()
@@ -63,6 +95,80 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     assert any("분모 10명" in caption.value for caption in app.caption)
     nav(app, "캐릭터 분포도")
     assert app.button(key="d5_fit_map")
+
+
+def test_character_detail_uses_active_tab_and_preserves_selection(monkeypatch):
+    from trope_atlas.analysis.character_map import CharacterVectors
+
+    similar = CharacterVectors.similar
+    calls = []
+
+    def track(self, key, ids):
+        calls.append((key, len(ids)))
+        return similar(self, key, ids)
+
+    monkeypatch.setattr(CharacterVectors, "similar", track)
+    app = AppTest.from_file(APP_PATH).run()
+    load(app)
+    search(app, "Gabriel Neumann", "캐릭터")
+    next(b for b in app.button if b.label == "가브리엘 노이만").click().run()
+    workspace = app.session_state["dg_workspace"]
+    key = workspace.history[-1][1][1]
+    tab = f"dg_detail_tabs_character_{key}"
+    assert not calls
+    assert any(h.value == "소속 작품" for h in app.subheader)
+    choice = next(b for b in app.button if b.label == "+ 선택")
+    choice.click().run()
+    selected = workspace.selected
+    assert len(selected) == 1
+    app.button(key="dg_detail_show_combo").click().run()
+    assert any(x.label == "선택한 트로프 1개" for x in app.expander)
+    assert not calls
+    app.session_state[tab] = "관련 데이터"
+    app.run()
+    assert calls == [(key, 1200)]
+    candidates = [
+        b for b in app.button if (b.key or "").startswith("dg_row_detail_similarity_")
+    ]
+    assert len(candidates) == 10
+    assert all(not b.key.endswith(key) for b in candidates)
+    candidates[0].click().run()
+    assert calls == [(key, 1200)]
+    assert any(c.value.startswith("공통 트로프 ") for c in app.caption)
+    assert workspace.history[-1][1][1] == key
+    app.button(key="dg_detail_map").click().run()
+    assert workspace.character_map.selections["character"] == key
+    assert workspace.selected == selected
+    assert not app.get("plotly_chart")
+    assert not app.exception
+
+
+def test_work_detail_does_not_invent_year_or_keep_revoked_data(tmp_path, monkeypatch):
+    from trope_atlas.data import SQLiteStore
+    from trope_atlas.data.local_confirmation import register_csv, revoke_csv
+
+    path = tmp_path / "fixture.csv"
+    path.write_text(
+        "feature,char_id,work,char_name\nA,1,Unverified Work,One\n"
+        "A,1,Unverified Work,One\nB,1,Unverified Work,One\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path))
+    register_csv(path, "user:detail-fixture", confirmed=True)
+    SQLiteStore(tmp_path).ingest_csvs([path])
+    app = AppTest.from_file(APP_PATH).run()
+    app.radio(key="dg_source").set_value("로컬 SQLite").run()
+    load(app)
+    search(app, "Unverified Work", "작품")
+    next(b for b in app.button if b.label.startswith("Unverified Work")).click().run()
+    assert [metric.value for metric in app.metric] == ["1", "2", "2"]
+    app.button(key="dg_detail_timeline").click().run()
+    assert any("작품 시작 연도가 미확인" in message.value for message in app.info)
+    assert app.session_state["dg_workspace"].transfer is None
+    revoke_csv("user:detail-fixture")
+    app.run()
+    assert not app.metric
+    assert app.error
 
 
 def test_era_navigation_leaves_other_analysis_state_intact():

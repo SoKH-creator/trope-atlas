@@ -31,10 +31,24 @@ class WorkYear:
     evidence: tuple[str, ...]
 
 
-def resolve_years(dataset: Dataset, metadata=None) -> dict[WorkKey, WorkYear]:
+def resolve_years(
+    dataset: Dataset, metadata=None, *, work_keys=None
+) -> dict[WorkKey, WorkYear]:
     """Resolve only exact stable works from sealed demo data or reviewed metadata."""
     dataset.require_current_permission()
-    sources = {character.source_id for character in dataset.characters.values()}
+    keys_to_check = (
+        dataset.work_key_to_characters
+        if work_keys is None
+        else {key: dataset.work_key_to_characters[key] for key in work_keys}
+    )
+    sources = (
+        {character.source_id for character in dataset.characters.values()}
+        if work_keys is None
+        else {
+            dataset.characters[next(iter(members))].source_id
+            for members in keys_to_check.values()
+        }
+    )
     years = {}
     for source in sources.intersection(DEMO_SOURCES):
         rows = fictional_metadata(source)["works"]
@@ -43,10 +57,10 @@ def resolve_years(dataset: Dataset, metadata=None) -> dict[WorkKey, WorkYear]:
             medium, title = row["medium"], row["title_en"]
             year = row.get("fictional_release_year")
             key = WorkKey(medium, stable_id("work", source, medium, title))
-            if keys[medium, title] == 1 and key in dataset.work_titles and _year(year):
+            if keys[medium, title] == 1 and key in keys_to_check and _year(year):
                 years[key] = WorkYear(year, True, (source,))
     if metadata is not None:
-        for key, members in dataset.work_key_to_characters.items():
+        for key, members in keys_to_check.items():
             source = dataset.characters[next(iter(members))].source_id
             if source in DEMO_SOURCES:
                 continue

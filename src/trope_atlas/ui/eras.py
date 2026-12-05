@@ -201,6 +201,13 @@ def render_eras(dataset, workspace, catalog, analysis=None):
     incoming = workspace.incoming.pop(ERAS, None)
     if incoming is not None:
         state.conditions = incoming
+    focus = workspace.detail_era_focus
+    if focus is not None:
+        workspace.detail_era_focus = None
+        state.tab = TABS[0]
+        state.mode = "작품"
+        st.session_state.pop("d6_tab", None)
+        st.session_state.pop("d6_mode", None)
     _controls(state, catalog, coverage, incoming)
     scoped = state.conditions.filters.scope(dataset)
     scope = frozenset(dataset.characters) if scoped is None else scoped
@@ -228,6 +235,14 @@ def render_eras(dataset, workspace, catalog, analysis=None):
         validate()
         state.timeline_cache = ((identity, combos), timeline, series, matched)
     _, timeline, series, matched = state.timeline_cache
+    if focus is not None:
+        work, year = focus
+        if dataset.work_key_to_characters[work].intersection(matched.get(year, ())):
+            state.selection["timeline_work"] = year
+        else:
+            st.info(
+                "현재 적용 범위와 기간에서 선택한 작품의 확인 연도를 표시할 수 없습니다."
+            )
     known = sum(map(len, timeline.by_year.values()))
     unknown_works = len(work_distribution(dataset, timeline.unknown))
     filters = state.conditions.filters

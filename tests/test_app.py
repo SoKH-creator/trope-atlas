@@ -377,7 +377,7 @@ def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
     ).click().run()
     assert "Alex" in [heading.value for heading in app.header]
     assert any("Hero [A]+" == button.label for button in app.button)
-    click_text(app, "뒤로")
+    app.button(key="dg_detail_back").click().run()
     assert app.text_input(key="dg_search").value == "LE"
     assert any("Arc II" in item.value for item in app.markdown)
     app.segmented_control(key="dg_kind").set_value("작품").run()
@@ -392,6 +392,10 @@ def test_explorer_search_detail_and_reset(tmp_path, monkeypatch) -> None:
     next(
         button for button in app.button if button.label.startswith("Hero [A]+ ·")
     ).click().run()
+    app.session_state[f"dg_detail_tabs_trope_{trope_id(app, 'Hero [A]+')}"] = (
+        "관련 데이터"
+    )
+    app.run()
     assert any("Arc II" in b.label for b in app.button)
     nav(app, "데이터 관리")
     app.radio(key="dg_source").set_value("로컬 ALOHA").run()
@@ -425,12 +429,15 @@ def test_explorer_paginates_results_and_details(tmp_path, monkeypatch) -> None:
     next(
         button for button in app.button if button.label.startswith("Character 010")
     ).click().run()
-    click_text(app, "뒤로")
+    app.button(key="dg_detail_back").click().run()
     assert app.button(key="dg_page_browse_character_bottom_2").proto.type == "primary"
     search(app, "common", "트로프")
     next(
         button for button in app.button if button.label.startswith("Common ·")
     ).click().run()
+
+    app.session_state[f"dg_detail_tabs_trope_{trope_id(app, 'Common')}"] = "관련 데이터"
+    app.run()
 
     def detail_page(number):
         return next(

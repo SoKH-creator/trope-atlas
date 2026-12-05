@@ -156,6 +156,13 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
         state.conditions = MapConditions(conditions.filters, conditions.tropes, mode)
         _set_draft(state.draft, state.conditions)
 
+    focus = workspace.detail_map_focus
+    if focus is not None:
+        workspace.detail_map_focus = None
+        state.tab = "전체 캐릭터 지도"
+        st.session_state.pop("d5_tab", None)
+        state.selections["character"] = focus
+
     st.header(MAP)
     _conditions(state, catalog)
     if st.button("시대별 탐색으로 조건 전달", key="d6_map_transfer"):
@@ -167,6 +174,8 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
         workspace.transfer_target = ERAS
         workspace.transfer_scope_only = True
     population, visible, highlighted = _partition(dataset, state)
+    if focus is not None and focus not in visible:
+        st.info("현재 표시 범위에 선택한 캐릭터가 없습니다.")
     st.caption(
         f"분석 범위 {len(population):,}명 · 표시 조건 통과 {len(visible):,}명"
         + (
@@ -388,15 +397,17 @@ def _score(value):
 
 
 @st.fragment
-def _similarity(state, workspace, catalog, key, population, validate):
+def _similarity(
+    state, workspace, catalog, key, population, validate, *, name="d5_similarity"
+):
     validate_panel(validate)
     st.subheader("유사 캐릭터 탐색")
     st.caption(f"기준 캐릭터 · {_character_label(catalog, key)}")
     cache_key = (workspace.fingerprint, population, key)
     if state.similarity_cache is None or state.similarity_cache[0] != cache_key:
         state.similarity_cache = (cache_key, state.vectors.similar(key, population))
-        state.selections.pop("d5_similarity", None)
-        workspace.tabs["d5_similarity"] = 1
+        state.selections.pop(name, None)
+        workspace.tabs[name] = 1
     rows = state.similarity_cache[1]
     st.caption(
         f"분석 범위 {len(population):,}명 · 자신을 제외한 {len(rows):,}명 · "
@@ -416,7 +427,12 @@ def _similarity(state, workspace, catalog, key, population, validate):
         ("Jaccard", attrgetter("jaccard"), True),
         ("공통 수", lambda row: len(row.shared), True),
     )
-    with st.container(key="ta_analysis_two_similarity"):
+    layout = (
+        "ta_analysis_two_similarity"
+        if name == "d5_similarity"
+        else "ta_detail_two_similarity"
+    )
+    with st.container(key=layout):
         listing, details = st.columns((2, 1))
         with listing:
             choice = render_selectable_results(
@@ -429,7 +445,7 @@ def _similarity(state, workspace, catalog, key, population, validate):
                     _score(row.jaccard),
                     len(row.shared),
                 ),
-                name="d5_similarity",
+                name=name,
                 size=10,
                 sorts=workspace.sorts,
                 pages=workspace.tabs,

@@ -151,6 +151,9 @@ def test_detail_cooccurrence_reuses_result_and_pages_independently(monkeypatch):
     app.checkbox(key=checkbox).check().run()
     app.checkbox(key=checkbox).uncheck().run()
     app.checkbox(key=checkbox).check().run()
+    app.session_state[f"dg_detail_tabs_trope_{key}"] = "관련 데이터"
+    app.run()
+    assert not any(item.key == checkbox for item in app.checkbox)
     for group, number in (("works", 2), ("chars", 3)):
         app.button(key=f"dg_page_{group}_{key}_top_{number}").click().run()
     state = app.session_state["dg_workspace"]

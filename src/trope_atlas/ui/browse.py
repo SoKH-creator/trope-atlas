@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from dataclasses import replace
+from operator import attrgetter
 
 import streamlit as st
 
@@ -109,9 +110,14 @@ def search_suggestions(catalog, state, *, kinds=None, metadata=None):
 
 
 def open_detail(state: Workspace, entry: Entry) -> None:
-    if state.history and state.history[-1][1] == (entry.kind, entry.key):
+    route = st.session_state["dg_route"]
+    if (
+        route == "상세"
+        and state.history
+        and state.history[-1][1] == (entry.kind, entry.key)
+    ):
         return
-    state.history.append((st.session_state["dg_route"], (entry.kind, entry.key)))
+    state.history.append((route, (entry.kind, entry.key)))
     st.session_state["dg_route"] = "상세"
 
 
@@ -121,8 +127,8 @@ def _back(state: Workspace) -> None:
 
 
 @contextmanager
-def _page(rows, name: str, state: Workspace):
-    rows, current, pages = page_slice(rows, state.tabs, name, _PAGE_SIZE)
+def _page(rows, name: str, state: Workspace, size: int = _PAGE_SIZE):
+    rows, current, pages = page_slice(rows, state.tabs, name, size)
     render_page_numbers(state.tabs, name, current, pages, "top")
     yield rows
     render_page_numbers(state.tabs, name, current, pages, "bottom")
@@ -173,6 +179,7 @@ def _link(
     label: str | None = None,
     *,
     detail: bool = False,
+    show_definition: bool = True,
 ) -> None:
     line = st.columns((4, 1)) if entry.kind == "trope" else (st.container(),)
     if label is None and entry.kind == "work":
@@ -189,8 +196,8 @@ def _link(
         if detail and opened:
             st.rerun()
     if entry.kind == "trope":
-        if entry.definition:
-            line[0].caption(entry.definition)
+        if show_definition and (entry.definition or detail):
+            line[0].caption(entry.definition or "정의 미확인")
         with line[1]:
             st.button(
                 "− 제거" if entry.key in state.selected else "+ 선택",
@@ -477,15 +484,28 @@ def render_detail(
     if not state.history:
         st.info("검색 또는 탐색에서 상세 항목을 선택하세요.")
         return
+    validate = analysis.validate if analysis else dataset.require_current_permission
+    validate_panel(validate)
     _, (kind, key) = state.history[-1]
     entry = catalog[kind][key]
-    st.button("뒤로", on_click=_back, args=(state,))
+    st.button(
+        f"← {state.history[-1][0]} / {KIND_LABELS[kind]} 상세",
+        key="dg_detail_back",
+        on_click=_back,
+        args=(state,),
+    )
     with st.container(border=True, key="ta_detail_summary"):
         st.caption(f"데이터 탐색 / {KIND_LABELS[kind]}")
         st.header(entry.korean or entry.original)
         if entry.korean:
             st.caption(entry.original)
-        st.caption(_description(entry, catalog, len(dataset.characters)))
+        tab_key = f"dg_detail_tabs_{kind}_{key}"
+        if kind == "trope":
+            st.caption(_description(entry, catalog, len(dataset.characters)))
+        else:
+            st.caption(MEDIA[entry.medium])
+            _detail_actions(dataset, state, entry, analysis, tab_key)
+    validate_panel(validate)
     _render_detail_tabs(dataset, state, catalog, entry, analysis)
 
 
@@ -503,142 +523,414 @@ def _cooccurring(dataset, state, key, analysis):
     return previous[2]
 
 
+_DETAIL_TABS = ("개요", "관련 데이터", "조합 탐색")
+
+
+def _detail_actions(dataset, state, entry, analysis, tab_key):
+    if entry.kind == "character":
+        if st.button("캐릭터 지도에서 보기", key="dg_detail_map"):
+            _open_map(dataset, state, entry)
+        st.button(
+            "조합 탐색",
+            key="dg_detail_show_combo",
+            on_click=st.session_state.__setitem__,
+            args=(tab_key, _DETAIL_TABS[2]),
+        )
+        return
+
+    from trope_atlas.analysis.eras import resolve_years
+    from trope_atlas.ui.eras import ERAS
+    from trope_atlas.ui.portal import DISCOVERY
+
+    year = entry.year
+    if entry.source in DEMO_SOURCES or analysis:
+        verified = resolve_years(
+            dataset,
+            analysis.cache.store.metadata if analysis else None,
+            work_keys=(entry.key,),
+        ).get(entry.key)
+        year = verified.year if verified else None
+    if year is None:
+        st.caption("작품 시작 연도 미확인")
+    else:
+        label = "가상 공개" if entry.source in DEMO_SOURCES else "작품 시작 연도"
+        st.caption(f"{label} {year}년")
+    members = dataset.work_key_to_characters[entry.key]
+    with st.container(key="ta_detail_metrics"):
+        for cell, label, value in zip(
+            st.columns(3),
+            ("등장 캐릭터 수", "고유 트로프 수", "트로프 기록 수"),
+            (
+                len(members),
+                entry.tropes,
+                sum(len(dataset.analysis_trope_keys(member)) for member in members),
+            ),
+            strict=True,
+        ):
+            with cell, st.container(border=True):
+                st.metric(label, f"{value:,}")
+    actions = st.columns(2)
+    if actions[0].button("작품 범위에서 분석", key="dg_detail_work_analysis"):
+        state.transfer = Conditions(AnalysisFilters(work_keys=(entry.key,)))
+        state.transfer_target = DISCOVERY
+        state.transfer_scope_only = True
+    if actions[1].button("연대기에서 보기", key="dg_detail_timeline"):
+        if year is None:
+            actions[1].info(
+                "작품 시작 연도가 미확인이어서 연대기에서 선택할 수 없습니다."
+            )
+        else:
+            state.transfer = Conditions(AnalysisFilters(work_keys=(entry.key,)))
+            state.transfer_target = ERAS
+            state.transfer_scope_only = True
+            state.detail_transfer_focus = (entry.key, year)
+
+
+def _open_map(dataset, state, entry):
+    from trope_atlas.ui.character_map import MAP, _partition
+    from trope_atlas.ui.portal import navigate
+
+    if (
+        state.character_map
+        and entry.key not in _partition(dataset, state.character_map)[1]
+    ):
+        state.transfer = Conditions()
+        state.transfer_target = MAP
+        state.detail_transfer_focus = entry.key
+    else:
+        state.detail_map_focus = entry.key
+        navigate(MAP)
+        st.rerun()
+
+
+def _show_related(state, entry, target):
+    st.session_state[f"dg_detail_tabs_{entry.kind}_{entry.key}"] = _DETAIL_TABS[1]
+    state.detail_related_focus[entry.key] = target
+
+
 @st.fragment
 def _render_detail_tabs(dataset, state, catalog, entry, analysis):
     validate = analysis.validate if analysis else dataset.require_current_permission
     validate_panel(validate)
     kind, key = entry.kind, entry.key
-    characters, tropes = _related(dataset, entry, catalog)
+    tab_key = f"dg_detail_tabs_{kind}_{key}"
+    if tab_key not in st.session_state and tab_key in state.detail_tabs:
+        st.session_state[tab_key] = state.detail_tabs[tab_key]
     overview, related, combination = st.tabs(
-        ("개요", "관련 데이터", "조합 탐색"),
-        key=f"dg_detail_tabs_{kind}_{key}",
+        _DETAIL_TABS,
+        key=tab_key,
         on_change="rerun",
     )
-    with overview:
-        if kind == "trope":
-            st.write(entry.definition or "정의 미확인")
-            with st.expander("연관 트로프"):
-                if st.checkbox("동시 등장 트로프 보기", key=f"dg_cooccurring_{key}"):
-                    result = _cooccurring(dataset, state, key, analysis)
-                    if not result.candidates:
-                        st.info("동시 등장한 트로프가 없습니다.")
-                    for candidate in result.candidates[:_PAGE_SIZE]:
-                        other = catalog["trope"][
-                            dataset.stable_trope_id(candidate.trope)
-                        ]
-                        _link(state, other, "cooccurring", detail=True)
-                        st.caption(
-                            f"동시 등장 {candidate.count:,}명 · 전체 {result.character_count:,}명 기준"
-                        )
-        else:
-            if kind == "work":
-                with st.container(key="ta_detail_two_work"):
-                    ranked_column, members_column = st.columns(2)
-                    with ranked_column:
-                        st.subheader("기록된 트로프가 많은 캐릭터")
-                        for character in search_catalog(characters, "", sort="빈도")[
-                            :3
-                        ]:
-                            _link(state, character, "work_main", detail=True)
-                    with members_column:
-                        st.subheader(f"작품 캐릭터 · {len(characters):,}명")
-                        _character_links(
-                            state, characters, catalog, key, "overview_chars"
-                        )
-            st.subheader("기록된 트로프")
-            if kind == "work":
-                members = dataset.work_key_to_characters[key]
-                ranked = sorted(
-                    tropes,
-                    key=lambda trope: (
-                        -len(dataset.trope_id_to_characters[trope.key] & members),
-                        trope.label,
-                    ),
+    state.detail_tabs[tab_key] = st.session_state[tab_key]
+    if overview.open:
+        with overview:
+            if kind == "trope":
+                _trope_overview(dataset, state, catalog, entry, analysis)
+            else:
+                characters, tropes = _related(dataset, entry, catalog)
+                if kind == "character":
+                    _character_overview(state, catalog, entry, tropes, validate)
+                else:
+                    _work_overview(dataset, state, entry, characters, tropes)
+            _detail_sources(dataset, entry)
+    if related.open:
+        with related:
+            characters, tropes = _related(dataset, entry, catalog)
+            if kind == "character":
+                _detail_list_fragment(
+                    state,
+                    entry,
+                    characters,
+                    "same_work",
+                    "같은 작품의 다른 캐릭터",
+                    validate,
                 )
-                with _page(ranked, f"overview_{key}", state) as page:
-                    for trope in page:
-                        _link(state, trope, "overview", detail=True)
-                        count = len(dataset.trope_id_to_characters[trope.key] & members)
+                _detail_similarity(dataset, state, catalog, entry, validate)
+            elif kind == "work":
+                counts = _work_trope_counts(dataset, key, tropes)
+                with st.container(key="ta_detail_two_work_related"):
+                    people, features = st.columns(2)
+                    focus = state.detail_related_focus.get(key)
+                    if focus:
                         st.caption(
-                            f"작품 내 {count:,}/{len(members):,}명 ({count / len(members):.1%}) · "
-                            f"전체 {trope.characters:,}/{len(dataset.characters):,}명"
+                            f"전체 {focus} 목록 · 검색과 페이지 상태를 유지합니다."
+                        )
+                    with people:
+                        _detail_list_fragment(
+                            state,
+                            entry,
+                            characters,
+                            "work_people",
+                            "등장 캐릭터",
+                            validate,
+                            focus=focus == "캐릭터",
+                        )
+                    with features:
+                        _detail_list_fragment(
+                            state,
+                            entry,
+                            tropes,
+                            "work_tropes",
+                            "고유 트로프",
+                            validate,
+                            counts=counts,
+                            population=len(characters),
+                            focus=focus == "트로프",
                         )
             else:
-                _render_trope_links(state, tropes, f"overview_{key}", "overview")
-        with st.expander("출처 및 근거"):
-            st.write(
-                "소금유리 연대기 가상 설정"
-                if entry.source == DEMO_SOURCE
-                else DEMO_V2_CREDIT
-                if entry.source == DEMO_V2_SOURCE
-                else entry.source
-            )
-            st.write(f"원문 · {entry.original}")
-            raw = (
-                dataset.characters[dataset.resolve_character_id(key)]
-                if kind == "character"
-                else None
-            )
-            st.code(raw.source_char_id or raw.char_id if raw else entry.original)
-    with related:
-        if kind == "character":
-            work = catalog["work"][entry.work]
-            with st.container(key="ta_detail_two_character"):
-                work_column, people_column = st.columns(2)
-                with work_column, st.container(border=True, key="ta_detail_work_card"):
-                    st.subheader("소속 작품")
-                    st.write(work.korean or work.original)
-                    if work.korean:
-                        st.caption(work.original)
-                    st.caption(_description(work, catalog, len(dataset.characters)))
-                    _link(state, work, "character_work", "작품 상세 보기", detail=True)
-                with people_column:
-                    st.subheader("같은 작품의 캐릭터")
-                    _character_links(state, characters, catalog, key, "related_chars")
-        elif kind == "trope":
-            with st.container(key="ta_detail_two_related"):
-                works_column, characters_column = st.columns(2)
-                with works_column:
-                    st.subheader("등장 작품")
-                    works = search_catalog(
-                        {
-                            char.work: catalog["work"][char.work] for char in characters
-                        }.values(),
-                        "",
-                    )
-                    with _page(works, f"works_{key}", state) as page:
-                        for work in page:
-                            _link(state, work, "related_works", detail=True)
-                with characters_column:
-                    st.subheader("등장 캐릭터")
-                    _character_links(state, characters, catalog, key, "related_chars")
-        else:
-            st.subheader("작품 트로프")
-            _render_trope_links(state, tropes, f"work_tropes_{key}", "related_tropes")
-            st.subheader(f"작품 캐릭터 · {len(characters):,}명")
-            _character_links(state, characters, catalog, key, "related_chars")
-    with combination:
-        _render_detail_combination(state, entry, catalog, tropes, combination.open)
+                _trope_related(state, catalog, key, characters)
+    if combination.open:
+        with combination:
+            _, tropes = _related(dataset, entry, catalog)
+            _render_detail_combination(state, entry, catalog, tropes, validate)
     validate_panel(validate)
 
 
-def _render_trope_links(state, tropes, name, link_scope):
-    with _page(tropes, name, state) as page:
-        with st.container(height=280 if len(page) > 6 else "content", border=False):
-            for trope in page:
-                _link(state, trope, link_scope, detail=True)
+def _trope_overview(dataset, state, catalog, entry, analysis):
+    key = entry.key
+    st.write(entry.definition or "정의 미확인")
+    with st.expander("연관 트로프"):
+        if st.checkbox("동시 등장 트로프 보기", key=f"dg_cooccurring_{key}"):
+            result = _cooccurring(dataset, state, key, analysis)
+            if not result.candidates:
+                st.info("동시 등장한 트로프가 없습니다.")
+            for candidate in result.candidates[:_PAGE_SIZE]:
+                other = catalog["trope"][dataset.stable_trope_id(candidate.trope)]
+                _link(state, other, "cooccurring", detail=True)
+                st.caption(
+                    f"동시 등장 {candidate.count:,}명 · 전체 {result.character_count:,}명 기준"
+                )
 
 
-def _render_detail_combination(state, entry, catalog, tropes, active):
+def _trope_related(state, catalog, key, characters):
+    with st.container(key="ta_detail_two_related"):
+        works_column, characters_column = st.columns(2)
+        with works_column:
+            st.subheader("등장 작품")
+            works = search_catalog(
+                {char.work: catalog["work"][char.work] for char in characters}.values(),
+                "",
+            )
+            with _page(works, f"works_{key}", state) as page:
+                for work in page:
+                    _link(state, work, "related_works", detail=True)
+        with characters_column:
+            st.subheader("등장 캐릭터")
+            _character_links(state, characters, catalog, key, "related_chars")
+
+
+def _detail_sources(dataset, entry):
+    with st.expander("출처 및 원본 식별 정보"):
+        st.write(
+            "소금유리 연대기 가상 설정"
+            if entry.source == DEMO_SOURCE
+            else DEMO_V2_CREDIT
+            if entry.source == DEMO_V2_SOURCE
+            else entry.source
+        )
+        st.write(f"원문 · {entry.original}")
+        if entry.kind == "character":
+            raw = dataset.characters[dataset.resolve_character_id(entry.key)]
+            st.code(raw.source_char_id or raw.char_id)
+        else:
+            st.code(entry.key.work_id if entry.kind == "work" else entry.key)
+
+
+def _character_overview(state, catalog, entry, tropes, validate):
+    work = catalog["work"][entry.work]
+    with st.container(key="ta_detail_two_character_overview"):
+        membership, features = st.columns(2)
+        with membership:
+            with st.container(border=True, key="ta_detail_work_card"):
+                st.subheader("소속 작품")
+                st.write(work.korean or work.original)
+                if work.korean:
+                    st.caption(work.original)
+                st.caption(MEDIA[work.medium])
+                _link(state, work, "character_work", "작품 상세 보기", detail=True)
+            st.markdown("#### 데이터 안내")
+            st.caption(
+                "트로프는 기록된 특성입니다. 기록되지 않은 특성도 있을 수 있습니다."
+            )
+        with features:
+            _detail_list_fragment(
+                state, entry, tropes, "overview", "기록된 트로프", validate
+            )
+
+
+def _work_trope_counts(dataset, key, tropes):
+    members = dataset.work_key_to_characters[key]
+    return {
+        trope.key: len(dataset.trope_id_to_characters[trope.key] & members)
+        for trope in tropes
+    }
+
+
+def _work_overview(dataset, state, entry, characters, tropes):
+    counts = _work_trope_counts(dataset, entry.key, tropes)
+    population = len(characters)
+    with st.container(key="ta_detail_two_work"):
+        people, features = st.columns(2)
+        with people:
+            st.subheader(f"등장 캐릭터 · {population:,}명")
+            st.caption("기록된 트로프 수 순 · 서사상 비중과 별개입니다.")
+            for character in sorted(
+                characters, key=lambda item: (-item.tropes, item.key)
+            )[:4]:
+                _detail_row(
+                    state,
+                    character,
+                    "work_top_people",
+                    f"기록된 트로프 {character.tropes:,}개",
+                )
+            st.button(
+                "전체 캐릭터 보기",
+                on_click=_show_related,
+                args=(state, entry, "캐릭터"),
+            )
+        with features:
+            st.subheader("주요 트로프")
+            st.caption(f"작품 내 등장 캐릭터 비율 · N={population:,}")
+            for trope in sorted(tropes, key=lambda item: (-counts[item.key], item.key))[
+                :5
+            ]:
+                count = counts[trope.key]
+                _detail_row(
+                    state,
+                    trope,
+                    "work_top_tropes",
+                    _work_ratio(count, population),
+                    progress=count / population if population else None,
+                )
+            if not population:
+                st.caption("작품 내 비율 미정")
+            st.button(
+                "전체 트로프 보기",
+                on_click=_show_related,
+                args=(state, entry, "트로프"),
+            )
+
+
+def _work_ratio(count, population):
+    return (
+        f"작품 내 {count:,}/{population:,}명 · {count / population:.1%}"
+        if population
+        else "작품 내 비율 미정"
+    )
+
+
+def _detail_row(state, item, name, caption="", *, show_definition=False, progress=None):
+    with st.container(key=f"ta_detail_row_{name}_{item.key}"):
+        _link(
+            state,
+            item,
+            name,
+            item.korean or item.original,
+            detail=True,
+            show_definition=False,
+        )
+        if item.korean:
+            st.caption(item.original)
+        if show_definition:
+            st.caption(item.definition or "정의 미확인")
+        if caption:
+            st.caption(caption)
+        if progress is not None:
+            st.progress(progress)
+
+
+def _detail_list(
+    state,
+    entry,
+    rows,
+    scope,
+    title,
+    validate,
+    *,
+    counts=None,
+    population=0,
+    focus=False,
+):
+    validate_panel(validate)
+    name = f"{scope}_{entry.key}"
+    people = scope in ("same_work", "work_people")
+    unit = "명" if people else "개"
+    st.subheader(f"{title} · {len(rows):,}{unit}", anchor=False)
+    if focus:
+        st.caption("전체 보기에서 선택한 목록")
+    query = st.text_input(
+        f"{title} 검색",
+        value=state.detail_queries.get(name, ""),
+        key=f"dg_detail_search_{name}",
+        on_change=state.tabs.__setitem__,
+        args=(name, 1),
+    )
+    state.detail_queries[name] = query
+    columns = [("이름", lambda item: search_key(item.korean or item.original), False)]
+    if counts is not None:
+        columns.append(("등장 캐릭터 수", lambda item: counts[item.key], True))
+    elif people:
+        columns.append(("기록된 트로프 수", attrgetter("tropes"), True))
+    ordered = ordered_rows(
+        search_catalog(rows, query),
+        columns,
+        attrgetter("key"),
+        state.sorts.get(name, ("이름", False)),
+    )
+    render_sort_headers(columns, state.sorts, state.tabs, name)
+    if not ordered:
+        st.info("표시할 항목이 없습니다.")
+    with _page(ordered, name, state, 10) as page:
+        for item in page:
+            caption = (
+                _work_ratio(counts[item.key], population)
+                if counts is not None
+                else f"기록된 트로프 {item.tropes:,}개"
+                if item.kind == "character"
+                else ""
+            )
+            _detail_row(state, item, name, caption, show_definition=scope == "overview")
+    validate_panel(validate)
+
+
+_detail_list_fragment = st.fragment(_detail_list)
+
+
+def _detail_similarity(dataset, state, catalog, entry, validate):
+    from trope_atlas.analysis.character_map import CharacterVectors
+    from trope_atlas.ui.character_map import MapState, _similarity
+
+    validate_panel(validate)
+    similarity = state.detail_similarity
+    if similarity is None or similarity.vectors.dataset is not dataset:
+        similarity = state.detail_similarity = MapState(CharacterVectors(dataset))
+    st.caption("유사도 범위 · 현재 승인된 스냅샷 전체")
+    _similarity(
+        similarity,
+        state,
+        catalog,
+        entry.key,
+        similarity.vectors.ids,
+        validate,
+        name="detail_similarity",
+    )
+
+
+def _clear_detail_selection(state, base):
+    state.selected = tuple(key for key in state.selected if key in base)
+
+
+def _render_detail_combination(state, entry, catalog, tropes, validate):
     base = (entry.key,) if entry.kind == "trope" else ()
     options = tuple(dict.fromkeys((*base, *state.selected)))
     with st.container(key="ta_detail_combination"):
         selection, choices = st.columns((1, 2))
-        with selection, st.container(border=True, key="ta_detail_selection"):
-            st.subheader(f"선택한 트로프 {len(options)}개")
+        with selection, st.expander(f"선택한 트로프 {len(options)}개", expanded=True):
             st.caption("현재 편집 조합 · 분석에 적용하려면 조건 전달을 확인하세요.")
             if entry.kind == "work":
-                st.caption(f"전달 범위 · {entry.label} · {MEDIA[entry.medium]}")
+                st.caption(
+                    f"전달 범위 · {entry.label} · {MEDIA[entry.medium]} · {entry.characters:,}명"
+                )
             if not options:
                 st.write("선택한 트로프가 없습니다.")
             for key in options:
@@ -654,26 +946,31 @@ def _render_detail_combination(state, entry, catalog, tropes, active):
                         on_click=_toggle,
                         args=(state, key),
                     )
+            st.button(
+                "선택 초기화",
+                disabled=not state.selected,
+                on_click=_clear_detail_selection,
+                args=(state, base),
+            )
             if st.button(
                 "연관성 분석으로 보내기", on_click=_prepare, args=(state, entry)
             ):
                 st.rerun()
-        if base and not active:
-            return
-        with choices, st.expander("조합 준비", expanded=True):
+        with choices:
             st.caption("이름으로 상세를 열고, 선택 버튼으로 조합을 편집하세요.")
             if base:
-                tropes = search_catalog(
-                    [
-                        trope
-                        for key, trope in catalog["trope"].items()
-                        if key != entry.key
-                    ],
-                    "",
+                available = [
+                    trope for key, trope in catalog["trope"].items() if key != entry.key
+                ]
+                with _page(
+                    search_catalog(available, ""), f"combo_{entry.key}", state
+                ) as page:
+                    for trope in page:
+                        _link(state, trope, "combo", detail=True)
+            else:
+                _detail_list(
+                    state, entry, tropes, "combo", "조합에 추가할 트로프", validate
                 )
-            with _page(tropes, f"combo_{entry.key}", state) as page:
-                for trope in page:
-                    _link(state, trope, "combo", detail=True)
 
 
 def _character_links(state, characters, catalog, key, name) -> None:

@@ -189,6 +189,7 @@ def confirm_transfer(
         workspace.transfer_target = None
         workspace.transfer_has_edits = False
         workspace.transfer_scope_only = False
+        workspace.detail_transfer_focus = None
         st.rerun()
     pending = workspace.transfer
     if pending is None:
@@ -196,6 +197,24 @@ def confirm_transfer(
     labels = catalog["trope"]
     works = catalog["work"]
     target = workspace.transfer_target or ANALYSIS
+    detail_focus = workspace.detail_transfer_focus
+    if target == MAP and isinstance(detail_focus, str):
+        st.caption("현재 표시 범위 밖의 캐릭터를 보려면 지도 범위를 전체로 변경합니다.")
+        cancel, confirm = st.columns(2)
+        if cancel.button("취소", key="dg_transfer_cancel"):
+            workspace.transfer = None
+            workspace.transfer_target = None
+            workspace.detail_transfer_focus = None
+            st.rerun()
+        if confirm.button("보내기", key="dg_transfer_confirm"):
+            workspace.map_incoming = (Conditions(), HIGHLIGHT)
+            workspace.detail_map_focus = detail_focus
+            workspace.transfer = None
+            workspace.transfer_target = None
+            workspace.detail_transfer_focus = None
+            navigate(MAP)
+            st.rerun()
+        return
     st.caption(f"선택한 조건을 {target}에 적용합니다.")
     default = Conditions(AnalysisFilters(min_cooccurrence=DEFAULT_CANDIDATE_MINIMUM))
     retained = workspace.edits.get(target, workspace.applied.get(target, default))
@@ -208,7 +227,10 @@ def confirm_transfer(
         st.caption(
             "현재 적용된 분석 조건을 전달합니다. 미적용 편집 내용은 포함되지 않습니다."
         )
-    if target == ERAS and workspace.transfer_scope_only:
+    if target == ERAS and isinstance(detail_focus, tuple):
+        work, year = detail_focus
+        st.caption(f"{works[work].label} · {year}년 선택")
+    elif target == ERAS and workspace.transfer_scope_only:
         st.caption(
             "기본 전달 범위는 매체와 작품입니다. 지도 AND 조건을 기준 조합으로 적용하려면 조합 전달을 선택하세요. 시대별 분모는 매체와 작품으로 계산합니다."
         )
@@ -288,6 +310,7 @@ def confirm_transfer(
         workspace.transfer_target = None
         workspace.transfer_has_edits = False
         workspace.transfer_scope_only = False
+        workspace.detail_transfer_focus = None
         st.rerun()
     if confirm.button(
         "보내기", key="dg_transfer_confirm", disabled=target == MAP and mode is None
@@ -298,6 +321,7 @@ def confirm_transfer(
             workspace.transfer = None
             workspace.transfer_target = None
             workspace.transfer_scope_only = False
+            workspace.detail_transfer_focus = None
             st.rerun()
         selected_keys = None if all_works and not work_keys else tuple(work_keys)
         chosen = Conditions(
@@ -317,6 +341,8 @@ def confirm_transfer(
             workspace.map_incoming = (chosen, mode)
         elif target in (DISCOVERY, ERAS):
             workspace.incoming[target] = chosen
+            if target == ERAS and isinstance(detail_focus, tuple):
+                workspace.detail_era_focus = detail_focus
         else:
             workspace.applied[target] = chosen
             st.session_state["dg_analysis_seed"] = True
@@ -324,5 +350,6 @@ def confirm_transfer(
         workspace.transfer_target = None
         workspace.transfer_has_edits = False
         workspace.transfer_scope_only = False
+        workspace.detail_transfer_focus = None
         navigate(target)
         st.rerun()

@@ -191,7 +191,7 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
     work.click().run()
     assert not app.exception
     assert app.session_state["dg_route"] == "상세"
-    next(button for button in app.button if button.label == "뒤로").click().run()
+    app.button(key="dg_detail_back").click().run()
     assert not app.exception
     assert app.session_state["dg_workspace"].eras.selection["timeline_work"] == 1980
 
