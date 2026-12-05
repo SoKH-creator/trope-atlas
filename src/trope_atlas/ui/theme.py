@@ -200,12 +200,22 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 
 # Streamlit's automatic threshold is narrower than the navigation breakpoint.
 # Use the native button once on first render, leaving the user's subsequent choice intact.
-_NARROW_NAVIGATION = """
+_UI_BEHAVIOR = """
 <script>
 requestAnimationFrame(() => {
   const root = document.documentElement;
-  if (root.dataset.taNavigationReady) return;
-  root.dataset.taNavigationReady = "true";
+  if (root.dataset.taUiReady) return;
+  root.dataset.taUiReady = "true";
+  // Streamlit exposes placeholder text but has no option for the empty-list label.
+  const localizeEmptyOptions = () => {
+    for (const label of document.querySelectorAll('[role="listbox"][data-empty="true"] [role="option"] span')) {
+      if (label.textContent === "No results") label.textContent = "해당하는 항목이 없습니다";
+    }
+  };
+  new MutationObserver(localizeEmptyOptions).observe(document.body, {
+    childList: true, subtree: true, characterData: true
+  });
+  localizeEmptyOptions();
   if (matchMedia("(width < 1024px)").matches) {
     document.querySelector('[data-testid="stSidebar"][data-collapsed="false"] button[aria-label="Collapse sidebar"]')?.click();
   }
@@ -217,7 +227,7 @@ requestAnimationFrame(() => {
 def render_styles(width: int = 960, *, navigation: bool = False) -> None:
     dark = " ta-dark" if st.context.theme.type == "dark" else ""
     marker = f'<span hidden class="ta-layout-marker ta-width-{width}{dark}"></span>'
-    script = _NARROW_NAVIGATION if navigation else ""
+    script = _UI_BEHAVIOR if navigation else ""
     st.html(
         marker + _STYLES + _icon_styles() + script, unsafe_allow_javascript=navigation
     )
