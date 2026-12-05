@@ -45,11 +45,11 @@ def test_bilingual_detail_and_explicit_scope_transfer():
         caption.value == "작품 내 등장 캐릭터 비율 · N=10" for caption in app.caption
     )
     assert [metric.label for metric in app.metric] == [
-        "등장 캐릭터 수",
-        "고유 트로프 수",
-        "트로프 기록 수",
+        "등장 캐릭터",
+        "고유 트로프",
+        "트로프 기록",
     ]
-    assert app.metric[0].value == "10"
+    assert app.metric[0].value == "10명"
     assert (
         len(
             [
@@ -165,7 +165,7 @@ def test_work_detail_does_not_invent_year_or_keep_revoked_data(tmp_path, monkeyp
     load(app)
     search(app, "Unverified Work", "작품")
     next(b for b in app.button if b.label.startswith("Unverified Work")).click().run()
-    assert [metric.value for metric in app.metric] == ["1", "2", "2"]
+    assert [metric.value for metric in app.metric] == ["1명", "2개", "2건"]
     app.button(key="dg_detail_timeline").click().run()
     assert any("작품 시작 연도가 미확인" in message.value for message in app.info)
     assert app.session_state["dg_workspace"].transfer is None

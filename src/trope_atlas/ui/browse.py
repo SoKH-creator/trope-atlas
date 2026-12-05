@@ -626,9 +626,13 @@ def _detail_actions(dataset, state, entry, analysis, tab_key):
         st.caption(f"{label} {year}년")
     members = dataset.work_key_to_characters[entry.key]
     with st.container(key="ta_detail_metrics"):
-        for cell, label, value in zip(
+        for cell, (key, label, unit), value in zip(
             st.columns(3),
-            ("등장 캐릭터 수", "고유 트로프 수", "트로프 기록 수"),
+            (
+                ("characters", "등장 캐릭터", "명"),
+                ("tropes", "고유 트로프", "개"),
+                ("records", "트로프 기록", "건"),
+            ),
             (
                 len(members),
                 entry.tropes,
@@ -636,8 +640,8 @@ def _detail_actions(dataset, state, entry, analysis, tab_key):
             ),
             strict=True,
         ):
-            with cell, st.container(border=True):
-                st.metric(label, f"{value:,}")
+            with cell, st.container(key=f"ta_work_stat_{key}", border=True):
+                st.metric(label, f"{value:,}{unit}")
     actions = st.columns(2)
     if actions[0].button("작품 범위에서 분석", key="dg_detail_work_analysis"):
         state.transfer = Conditions(

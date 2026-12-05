@@ -338,6 +338,7 @@ def _overall_results(
                         projection,
                         validate,
                         coordinates=embedding.points,
+                        selected_label=catalog["character"][key].label if key else None,
                     )
                 else:
                     st.info("표시 조건에 맞는 좌표가 없습니다.")
@@ -713,15 +714,26 @@ def _chart_selected(state, selection_key, chart_key, allowed):
         state.selections[selection_key] = key
 
 
-def _chart(points, state, selection_key, name, validate, *, coordinates, axes=None):
+def _chart(
+    points,
+    state,
+    selection_key,
+    name,
+    validate,
+    *,
+    coordinates,
+    axes=None,
+    selected_label=None,
+):
     active = state.selections.get(selection_key)
     theme = st.context.theme.type or "light"
     figure = go.Figure()
+    selected = next((point for point in points if point[0] == active), None)
     for highlighted in (False, True):
         subset = [
             (key, x, y, label, count)
             for key, x, y, label, count, mark in points
-            if mark == highlighted
+            if mark == highlighted and (axes or key != active)
         ]
         if not subset:
             continue
@@ -738,10 +750,8 @@ def _chart(points, state, selection_key, name, validate, *, coordinates, axes=No
             hovertemplate="%{text}<extra></extra>",
             marker=dict(
                 size=[
-                    min(28, max(8, 3 * count**0.5))
-                    if axes
-                    else (13 if key == active else 9)
-                    for key, _, _, _, count in subset
+                    min(28, max(8, 3 * count**0.5)) if axes else 9
+                    for _, _, _, _, count in subset
                 ],
                 color=PRIMARY[theme] if highlighted else GRAPH_SECONDARY[theme],
                 line=dict(
@@ -749,6 +759,36 @@ def _chart(points, state, selection_key, name, validate, *, coordinates, axes=No
                     color=SELECTION_OUTLINE[theme],
                 ),
             ),
+        )
+    if selected is not None and not axes:
+        key, x, y, label, _, highlighted = selected
+        figure.add_scatter(
+            x=[x],
+            y=[y],
+            mode="markers",
+            customdata=[key],
+            hoverinfo="skip",
+            showlegend=False,
+            marker=dict(
+                size=22,
+                color="rgba(0,0,0,0)",
+                line=dict(width=2, color=SELECTION_OUTLINE[theme]),
+            ),
+        )
+        figure.add_scatter(
+            x=[x],
+            y=[y],
+            mode="markers+text",
+            name="AND 일치" if highlighted else "선택 캐릭터",
+            customdata=[key],
+            text=[escape(selected_label)],
+            textposition="top center",
+            cliponaxis=False,
+            hovertext=[escape(label)],
+            hovertemplate="%{hovertext}<extra></extra>",
+            showlegend=highlighted
+            and not any(mark for other, _, _, _, _, mark in points if other != key),
+            marker=dict(size=16, color=PRIMARY[theme]),
         )
     revision = sha256(repr((name, coordinates)).encode()).hexdigest()[:14]
     figure.update_layout(

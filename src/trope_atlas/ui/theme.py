@@ -8,6 +8,9 @@ PRIMARY = {"light": "#667342", "dark": "#B9CE89"}
 ON_PRIMARY = {"light": "#FFFFFF", "dark": "#273211"}
 SELECTION_OUTLINE = {"light": "#B96930", "dark": "#E5A266"}
 GRAPH_SECONDARY = {"light": "#A6B385", "dark": "#8EA565"}
+EVOLUTION_CANDIDATE = {"light": "#657D36", "dark": "#C3D799"}
+EVOLUTION_PERSISTENCE = {"light": "#287D65", "dark": "#84C6AA"}
+EVOLUTION_CHANGE = {"light": "#B46125", "dark": "#F1AC6C"}
 MEDIA_COLORS = {"animated": "#4477AA", "live": "#CC8844", "unknown": "#88919E"}
 LIFT_COLORS = {"below": "#4477AA", "independent": "#B9B9B9", "above": "#CC6677"}
 
@@ -332,6 +335,16 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 }
 .st-key-ta_detail_metrics > div > [data-testid="stHorizontalBlock"] {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+}
+.st-key-ta_detail_metrics > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+  width:100%; min-width:0;
+}
+.st-key-ta_detail_metrics [class*="st-key-ta_work_stat_"] {
+  box-sizing:border-box; width:100%; padding:16px; min-height:88px;
+}
+.st-key-ta_detail_metrics [data-testid="stMetricLabel"] p {
+  font-size:14px; white-space:normal; overflow-wrap:anywhere;
+  overflow:visible; text-overflow:clip;
 }
 .st-key-ta_detail_metrics [data-testid="stMetricValue"] {font-size:28px}
 :is(.st-key-ta_detail_summary,.st-key-ta_detail_combination,[class*="st-key-ta_detail_two_"])

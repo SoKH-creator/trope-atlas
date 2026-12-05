@@ -31,7 +31,14 @@ from .result_table import (
     retain_selection,
     toggle_selection,
 )
-from .theme import GRAPH_SECONDARY, PRIMARY, SELECTION_OUTLINE
+from .theme import (
+    EVOLUTION_CANDIDATE,
+    EVOLUTION_CHANGE,
+    EVOLUTION_PERSISTENCE,
+    GRAPH_SECONDARY,
+    PRIMARY,
+    SELECTION_OUTLINE,
+)
 from .workspace import Conditions
 
 ERAS = "시대별 탐색"
@@ -333,7 +340,7 @@ def render_eras(dataset, workspace, catalog, analysis=None):
 def _chart(figure, state, name, validate, *, revision=None, selectable=None):
     figure.update_layout(
         height=520,
-        margin=dict(l=24, r=24, t=24, b=32),
+        margin=dict(l=24, r=24, t=figure.layout.margin.t or 24, b=32),
         clickmode="event+select",
         dragmode="pan",
         uirevision=revision if revision is not None else name,
@@ -764,7 +771,11 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
         "관계는 유사도 내림차순, 동률은 시대와 조합 ID 순입니다."
     )
     st.caption(
-        "관계 방향은 시대의 선후를 나타냅니다. 구성 유사도로 인과나 영향을 판단할 수 없습니다. 탐색에서 후보가 발견되지 않은 시대에도 그 유형이 존재할 수 있습니다."
+        "원을 선택하면 해당 시대의 유형을, 마름모를 선택하면 두 유형 사이의 구성 유사성과 차이를 확인할 수 있습니다. "
+        "연결선은 역사적 영향 관계를 의미하지 않습니다."
+    )
+    st.caption(
+        "관계 방향은 시대의 선후를 나타냅니다. 탐색에서 후보가 발견되지 않은 시대에도 그 유형이 존재할 수 있습니다."
     )
     eras = {era.decade: era for era in timeline.eras}
     diagnostics = [
@@ -819,11 +830,10 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
         groups.setdefault((edge.similarity == 1, style), []).append((key, edge))
 
     for persistent, label, color in (
-        (True, "동일 조합 지속", "#778846"),
-        (False, "구성 변화", "#B87545"),
+        (True, "동일 조합 지속", EVOLUTION_PERSISTENCE[theme]),
+        (False, "구성 변화", EVOLUTION_CHANGE[theme]),
     ):
         centers = []
-        legend = True
         for (same, (width, opacity)), group in sorted(groups.items()):
             if same != persistent:
                 continue
@@ -845,41 +855,40 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
                 line=dict(color=color, width=width),
                 opacity=opacity,
                 hoverinfo="skip",
-                showlegend=legend,
-            )
-            legend = False
-        if centers:
-            centers.sort(key=lambda point: point[2] == selected)
-            figure.add_scatter(
-                x=[point[0] for point in centers],
-                y=[point[1] for point in centers],
-                mode="markers",
-                customdata=[point[2] for point in centers],
-                text=[point[3] for point in centers],
-                hovertemplate="구성 유사도 %{text}<extra></extra>",
-                marker=dict(
-                    color=color,
-                    symbol="diamond",
-                    size=[16 if point[2] == selected else 11 for point in centers],
-                    line=dict(
-                        width=[2 if point[2] == selected else 0 for point in centers],
-                        color=SELECTION_OUTLINE[theme],
-                    ),
-                ),
-                legendgroup=label,
                 showlegend=False,
             )
+        centers.sort(key=lambda point: point[2] == selected)
+        figure.add_scatter(
+            x=[point[0] for point in centers] or [None],
+            y=[point[1] for point in centers] or [None],
+            mode="markers",
+            name=label,
+            customdata=[point[2] for point in centers],
+            text=[point[3] for point in centers],
+            hovertemplate="구성 유사도 %{text}<extra></extra>",
+            marker=dict(
+                color=color,
+                symbol="diamond",
+                size=[18 if point[2] == selected else 13 for point in centers] or 13,
+                line=dict(
+                    width=[2 if point[2] == selected else 0 for point in centers],
+                    color=SELECTION_OUTLINE[theme],
+                ),
+            ),
+            legendgroup=label,
+        )
     figure.add_scatter(
         x=[node[0] for node in nodes],
         y=[value[0] for value in nodes.values()],
         mode="markers",
         name="유형 후보",
+        legendrank=0,
         customdata=list(node_ids.values()),
         text=[escape(_combo(catalog, node[1])) for node in nodes],
         hovertemplate="%{text}<extra></extra>",
         marker=dict(
-            color=PRIMARY[theme],
-            size=[16 if node in highlighted else 11 for node in nodes],
+            color=EVOLUTION_CANDIDATE[theme],
+            size=[18 if node in highlighted else 13 for node in nodes],
             line=dict(
                 width=[2 if node in highlighted else 0 for node in nodes],
                 color=SELECTION_OUTLINE[theme],
@@ -890,6 +899,11 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
         tickvals=list(eras), ticktext=[era.label for era in eras.values()]
     )
     figure.update_yaxes(showticklabels=False)
+    figure.update_layout(
+        legend=dict(
+            orientation="h", x=0, y=1.02, yanchor="bottom", itemsizing="constant"
+        ),
+    )
     with st.container(key="ta_analysis_three_evolution_types"):
         chart, detail, listing = st.columns(3)
         with chart:
