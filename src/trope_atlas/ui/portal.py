@@ -4,6 +4,7 @@ from trope_atlas.analysis import AnalysisFilters
 from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import DataLoadError, Dataset
 from trope_atlas.data.demo import DEMO_SOURCE
+from trope_atlas.ui.analysis_filters import DEFAULT_CANDIDATE_MINIMUM
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
 from trope_atlas.ui.previews import render_preview
 from trope_atlas.ui.resources import DEMO_NOTICE, KIND_LABELS, MEDIA
@@ -177,6 +178,7 @@ def confirm_transfer(
             default=list(pending.tropes),
             format_func=trope_labels.__getitem__,
             key="dg_transfer_tropes",
+            placeholder="항목을 선택하세요",
         )
     else:
         st.caption("유형 발견은 전달한 범위 안에서 빈발 조합을 계산합니다.")
@@ -186,6 +188,7 @@ def confirm_transfer(
         default=list(pending.filters.work_keys or ()),
         format_func=work_labels.__getitem__,
         key="dg_transfer_works",
+        placeholder="항목을 선택하세요",
     )
     media = tuple(MEDIA)
     medium = st.selectbox(
@@ -208,7 +211,13 @@ def confirm_transfer(
             workspace.transfer_target = None
             st.rerun()
         workspace.applied[target] = Conditions(
-            AnalysisFilters(medium=medium, work_keys=tuple(work_keys) or None),
+            AnalysisFilters(
+                medium=medium,
+                work_keys=tuple(work_keys) or None,
+                min_cooccurrence=workspace.applied[target].filters.min_cooccurrence
+                if target in workspace.applied
+                else DEFAULT_CANDIDATE_MINIMUM,
+            ),
             tuple(tropes),
         )
         st.session_state["dg_analysis_seed"] = True

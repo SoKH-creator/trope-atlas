@@ -284,7 +284,7 @@ def test_app_sqlite_search_exposes_reviewed_label_only(database, monkeypatch):
     app.radio[0].set_value("로컬 SQLite").run()
     load(app)
     search(app, "별 항해자", "캐릭터")
-    assert any(notice.value == "검색 결과가 없습니다." for notice in app.info)
+    assert any(notice.value == "해당하는 항목이 없습니다" for notice in app.info)
     repo.review("label", label, "reviewed", "reader", evidence_ids=proofs)
     app.run()
     assert not app.error, [item.value for item in app.error]

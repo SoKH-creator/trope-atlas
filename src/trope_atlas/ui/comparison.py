@@ -37,7 +37,11 @@ def render_comparison(
     }
     for label in WORK_GROUPS:
         selection = st.multiselect(
-            label, tuple(labels), format_func=labels.__getitem__, key=label
+            label,
+            tuple(labels),
+            format_func=labels.__getitem__,
+            key=label,
+            placeholder="항목을 선택하세요",
         )
         scopes[label] = ids & work_scope(dataset, selection)
     rows = []

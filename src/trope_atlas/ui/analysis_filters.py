@@ -10,6 +10,7 @@ from trope_atlas.ui.resources import MEDIA
 
 _MEDIUM = "analysis_medium"
 _WORKS = "analysis_works"
+DEFAULT_CANDIDATE_MINIMUM = 5
 _MINIMUM = "analysis_min_cooccurrence"
 
 
@@ -42,18 +43,21 @@ def retain_work_selection(
         st.session_state[state_key] = retained
 
 
-def _reset_draft(prefix: str) -> None:
-    for key, value in (("medium", None), ("works", []), ("minimum", 5)):
+def reset_filter_draft(prefix: str) -> None:
+    for key, value in (
+        ("medium", None),
+        ("works", []),
+        ("minimum", DEFAULT_CANDIDATE_MINIMUM),
+    ):
         st.session_state[prefix + key] = value
 
 
-def render_analysis_filters(
+def render_scope_filters(
     dataset: Dataset,
     *,
     prefix: str,
     defaults: AnalysisFilters,
-    minimum_in_details: bool = False,
-) -> AnalysisFilters:
+) -> tuple[Medium | None, tuple[WorkKey, ...] | None]:
     medium_column, work_column = st.columns(2)
     media: tuple[Medium | None, ...] = (None, "animated", "live")
     if dataset.medium_to_characters.get("unknown"):
@@ -79,19 +83,19 @@ def render_analysis_filters(
         default=[key for key in defaults.work_keys or () if key in labels],
         placeholder="작품명 검색 · 미선택 시 모든 작품",
     )
-    settings = st.expander("세부 설정") if minimum_in_details else st.container()
-    if minimum_in_details:
+    return medium, tuple(selected) or None
+
+
+def render_candidate_minimum(prefix: str, default: int, *, in_details: bool) -> int:
+    settings = st.expander("세부 설정") if in_details else st.container()
+    if in_details:
         settings.caption(
             "함께 등장한 캐릭터 수가 너무 적은 조합을 후보 목록에서 제외합니다."
         )
-    minimum = settings.number_input(
+    return settings.number_input(
         "최소 등장 캐릭터 수",
         min_value=1,
         step=1,
-        value=defaults.min_cooccurrence,
+        value=default,
         key=prefix + "minimum",
-    )
-    st.button("초기화", on_click=_reset_draft, args=(prefix,))
-    return AnalysisFilters(
-        medium, min_cooccurrence=minimum, work_keys=tuple(selected) or None
     )

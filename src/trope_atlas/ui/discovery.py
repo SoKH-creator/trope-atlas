@@ -265,13 +265,6 @@ def _pair_work_count(dataset: Dataset, pair: FrequentPair, scope) -> int:
     return len({dataset.characters[member].work_key for member in members})
 
 
-def _add_manual_candidate() -> None:
-    candidate = st.session_state.get("dg_manual_candidate")
-    draft = st.session_state.get("dg_manual_tropes", [])
-    if candidate is not None and candidate not in draft and len(draft) < 10:
-        st.session_state["dg_manual_tropes"] = [*draft, candidate]
-
-
 def _render_manual(dataset, filters, scope, selected, analysis, inspector) -> None:
     st.subheader("트로프 관계망")
     if not selected:
@@ -312,7 +305,8 @@ def _render_manual(dataset, filters, scope, selected, analysis, inspector) -> No
         analysis=analysis,
         allow_add=False,
         candidate_limit=15,
-        on_candidate=_add_manual_candidate,
+        draft_widget="dg_manual_tropes",
+        draft_limit=10,
     )
     render_evidence(dataset, selected, filters, scope)
 
@@ -344,6 +338,7 @@ def _render_pair_picker(
         label,
         range(len(pairs)),
         index=None,
+        placeholder="항목을 선택하세요",
         format_func=labels.__getitem__,
         key=key,
     )

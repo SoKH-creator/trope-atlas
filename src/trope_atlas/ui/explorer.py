@@ -1,5 +1,6 @@
 from collections import Counter
 from collections.abc import Collection
+from html import escape
 
 import streamlit as st
 
@@ -12,6 +13,7 @@ from trope_atlas.data.search import (
     get_evidence_characters,
 )
 from trope_atlas.ui.labels import character_label, trope_label, work_label
+from trope_atlas.ui.pagination import render_page_numbers
 from trope_atlas.ui.resources import CONFIDENCE, LIFT, MEDIA, SUPPORT
 
 _EVIDENCE_OPEN = "evidence_open"
@@ -22,7 +24,8 @@ _EVIDENCE_PAGE = "evidence_page"
 _EVIDENCE_SELECTION = "evidence_selection"
 _EVIDENCE_DETAIL_PAGE = "evidence_detail_page"
 _EXPANSION_SORT = "expansion_sort"
-_EXPANSION_CANDIDATE = "expansion_candidate"
+_EXPANSION_RESULTS = "expansion_results"
+_EXPANSION_PAGES = "expansion_pages"
 _EXPANSION_LIMIT = 50
 _SORT_LABELS: dict[ExpansionSort, str] = {
     "lift": LIFT,
@@ -49,7 +52,13 @@ def reset_evidence(*, keep_expansion: bool = False) -> None:
 
 
 def reset_expansion() -> None:
-    _clear(_EVIDENCE_EXTRA, EXPANSION_APPLIED, _EXPANSION_SORT, _EXPANSION_CANDIDATE)
+    _clear(
+        _EVIDENCE_EXTRA,
+        EXPANSION_APPLIED,
+        _EXPANSION_SORT,
+        _EXPANSION_RESULTS,
+        _EXPANSION_PAGES,
+    )
 
 
 def retain_expansion_selection(valid: Collection[str]) -> bool:
@@ -121,42 +130,27 @@ def apply_expansion() -> None:
     )
 
 
-def _add_candidate() -> None:
-    candidate = st.session_state.pop(_EXPANSION_CANDIDATE, None)
-    if candidate is not None:
-        applied = st.session_state.get(_EVIDENCE_EXTRA, ())
-        selection = tuple(dict.fromkeys((*applied, candidate)))
-        st.session_state[_EVIDENCE_EXTRA] = list(selection)
+def _toggle_candidate(widget_key: str, candidate: str, limit: int | None) -> None:
+    draft = list(st.session_state.get(widget_key, ()))
+    if candidate in draft:
+        draft.remove(candidate)
+    elif limit is None or len(draft) < limit:
+        draft.append(candidate)
+    st.session_state[widget_key] = draft
 
 
 def render_expansion_controls(
-    dataset: Dataset,
-    tropes: list[str],
-    pair: tuple[str | None, ...],
-    *,
-    pair_applied: bool,
+    dataset: Dataset, tropes: list[str], pair: tuple[str | None, ...]
 ) -> None:
     labels = {key: trope_label(dataset, key) for key in tropes}
-    additional = st.multiselect(
-        "조합 확장 · 추가 트로프 선택",
+    st.multiselect(
+        "조합 확장 트로프 선택",
         [trope for trope in tropes if trope not in pair],
         format_func=labels.__getitem__,
         key=_EVIDENCE_EXTRA,
+        placeholder="항목을 선택하세요",
         disabled=any(key is None for key in pair),
     )
-    applied = tuple(
-        key
-        for key in st.session_state.get(EXPANSION_APPLIED, ())
-        if key in labels and key not in pair
-    )
-    st.button(
-        "확장 조합 적용",
-        on_click=apply_expansion,
-        key="expansion_apply",
-        disabled=not pair_applied or tuple(additional) == applied,
-    )
-    if tuple(additional) != applied:
-        st.info("확장 조합에 미적용 변경이 있습니다.")
 
 
 def render_expansion(
@@ -169,7 +163,9 @@ def render_expansion(
     analysis: StoreAnalysis | None = None,
     allow_add: bool = True,
     candidate_limit: int = _EXPANSION_LIMIT,
-    on_candidate=None,
+    draft_widget: str = _EVIDENCE_EXTRA,
+    draft_limit: int | None = None,
+    excluded: Collection[str] = (),
 ) -> tuple[str, ...]:
     st.subheader("조합 확장")
     labels = {key: trope_label(dataset, key) for key in tropes}
@@ -185,66 +181,78 @@ def render_expansion(
         format_func=_SORT_LABELS.__getitem__,
         key=_EXPANSION_SORT,
     )
-    result = (
-        analysis.expansion(selected, filters=filters, sort_by=sort_by)
-        if analysis
-        else analyze_expansion(
-            dataset,
-            selected,
-            scope=scope,
-            min_cooccurrence=filters.min_cooccurrence,
-            sort_by=sort_by,
+    cache = st.session_state.setdefault(_EXPANSION_RESULTS, {})
+    context = (selected, filters, sort_by, analysis.fingerprint if analysis else None)
+    previous = cache.get(draft_widget)
+    if previous is not None and previous[0] is dataset and previous[1] == context:
+        result = previous[2]
+    else:
+        result = (
+            analysis.expansion(selected, filters=filters, sort_by=sort_by)
+            if analysis
+            else analyze_expansion(
+                dataset,
+                selected,
+                scope=scope,
+                min_cooccurrence=filters.min_cooccurrence,
+                sort_by=sort_by,
+            )
         )
-    )
+        cache[draft_widget] = (dataset, context, result)
     st.text("현재 조합  " + " + ".join(map(labels.__getitem__, selected)))
     st.caption(f"확장 조합 일치 캐릭터 {result.matching_count:,}명")
     if not result.candidates:
         st.info("현재 조합과 필터에 해당하는 추가 후보가 없습니다.")
         return selected
 
-    total = len(result.candidates)
-    if on_candidate and total > candidate_limit:
-        page = st.number_input(
-            "후보 페이지",
-            1,
-            (total + candidate_limit - 1) // candidate_limit,
-            key="dg_manual_candidate_page",
-        )
-    else:
-        page = 1
+    candidates = [
+        (dataset.stable_trope_id(item.trope), item) for item in result.candidates
+    ]
+    total = len(candidates)
+    pages = (total + candidate_limit - 1) // candidate_limit
+    page_state = st.session_state.setdefault(_EXPANSION_PAGES, {})
+    page_name = f"candidates_{draft_widget}"
+    page = min(page_state.get(page_name, 1), pages)
     offset = (page - 1) * candidate_limit
-    top = result.candidates[offset : offset + candidate_limit]
+    top = candidates[offset : offset + candidate_limit]
+    draft = st.session_state.get(draft_widget, ())
+    st.caption(
+        "후보를 클릭하여 조합에 추가하거나 제거할 수 있습니다. 분석 실행 시 반영됩니다."
+    )
     st.caption(f"후보 {total:,}개 중 {offset + 1:,}–{offset + len(top):,} 표시")
-    st.dataframe(
-        [
-            {
-                "트로프": trope_label(dataset, candidate.trope),
-                "동시 등장 수": candidate.count,
-                SUPPORT: candidate.support,
-                CONFIDENCE: candidate.confidence,
-                LIFT: candidate.lift,
-            }
-            for candidate in top
-        ],
-        hide_index=True,
-        column_config={
-            SUPPORT: st.column_config.NumberColumn(format="percent"),
-            CONFIDENCE: st.column_config.NumberColumn(format="percent"),
-            LIFT: st.column_config.NumberColumn(format="%.3f"),
-        },
+    render_page_numbers(page_state, page_name, page, pages, "top")
+    headings = "".join(
+        f"<span>{escape(label)}</span>"
+        for label in ("선택 · 트로프", "동시 등장 수", SUPPORT, CONFIDENCE, LIFT)
     )
-    if not allow_add and on_candidate is None:
-        return selected
-    candidate = st.selectbox(
-        "추가할 후보",
-        [dataset.stable_trope_id(item.trope) for item in top],
-        format_func=labels.__getitem__,
-        index=None,
-        key=_EXPANSION_CANDIDATE if on_candidate is None else "dg_manual_candidate",
-    )
-    st.button(
-        "후보 추가", disabled=candidate is None, on_click=on_candidate or _add_candidate
-    )
+    st.html(f'<div class="ta-candidate-heading">{headings}</div>')
+    with st.container(key="ta_candidate_list"):
+        for stable_id, item in top:
+            checked = stable_id in draft
+            state = "selected" if checked else "clear"
+            values = (
+                f"{item.count:,}",
+                f"{item.support:.2%}",
+                f"{item.confidence:.2%}",
+                f"{item.lift:.3f}",
+            )
+            stats = "".join(f"<span>{value}</span>" for value in values)
+            with st.container(key=f"ta_candidate_{state}_{draft_widget}_{stable_id}"):
+                st.button(
+                    f"{'☑' if checked else '☐'}  {labels[stable_id]}",
+                    key=f"candidate_{draft_widget}_{stable_id}",
+                    on_click=_toggle_candidate,
+                    args=(draft_widget, stable_id, draft_limit),
+                    disabled=stable_id in excluded
+                    or (
+                        draft_limit is not None
+                        and len(draft) >= draft_limit
+                        and not checked
+                    ),
+                    width="stretch",
+                )
+                st.html(f'<div class="ta-candidate-stats">{stats}</div>')
+    render_page_numbers(page_state, page_name, page, pages, "bottom")
     return selected
 
 
@@ -310,6 +318,7 @@ def render_evidence(
         "근거 캐릭터 상세 보기",
         choices,
         index=None,
+        placeholder="항목을 선택하세요",
         format_func=choices.__getitem__,
         key=_EVIDENCE_SELECTION,
         on_change=_clear,

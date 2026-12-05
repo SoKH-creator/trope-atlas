@@ -283,6 +283,7 @@ def _render_panel(page: Preview) -> None:
                         "구성 트로프",
                         tropes,
                         default=tropes,
+                        placeholder="항목을 선택하세요",
                         key=f"preview_tropes_{axis}",
                         disabled=True,
                     )

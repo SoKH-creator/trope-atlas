@@ -1,5 +1,6 @@
 """Portal search, bounded browse views and linked entity details."""
 
+from contextlib import contextmanager
 from dataclasses import replace
 
 import streamlit as st
@@ -10,6 +11,7 @@ from trope_atlas.data import Dataset
 from trope_atlas.data.demo import DEMO_SOURCE
 from trope_atlas.data.metadata import MetadataRepository
 from trope_atlas.ui.catalog import Entry, Kind, search_catalog
+from trope_atlas.ui.pagination import render_page_numbers
 from trope_atlas.ui.resources import KIND_LABELS, MEDIA, SEARCH_EMPTY
 from trope_atlas.ui.workspace import Conditions, Workspace
 
@@ -30,7 +32,7 @@ def search_form(state: Workspace, route: str = "통합 검색") -> None:
             "검색어",
             value=state.query,
             key="dg_search",
-            placeholder="캐릭터 · 작품 · 트로프 검색",
+            placeholder="검색어를 입력하세요",
             label_visibility="collapsed",
         )
         submit.form_submit_button(
@@ -54,20 +56,14 @@ def _back(state: Workspace) -> None:
     st.session_state["dg_route"] = route
 
 
+@contextmanager
 def _page(rows, name: str, state: Workspace):
     pages = max(1, (len(rows) + _PAGE_SIZE - 1) // _PAGE_SIZE)
     current = min(state.tabs.get(name, 1), pages)
-    if pages > 1:
-        current = st.number_input(
-            "페이지",
-            1,
-            pages,
-            value=current,
-            key=f"dg_page_{name}",
-        )
-    state.tabs[name] = current
     offset = (current - 1) * _PAGE_SIZE
-    return rows[offset : offset + _PAGE_SIZE]
+    render_page_numbers(state.tabs, name, current, pages, "top")
+    yield rows[offset : offset + _PAGE_SIZE]
+    render_page_numbers(state.tabs, name, current, pages, "bottom")
 
 
 def _description(entry: Entry, catalog, population: int) -> str:
@@ -248,49 +244,34 @@ def _select_kind(state: Workspace, kind: Kind) -> None:
     state.tabs["kind"] = list(KIND_LABELS).index(kind) + 1
 
 
-def _pagination(state, name, current, pages, position) -> None:
-    if pages < 2:
-        return
-    first = max(1, min(current - 2, pages - 4))
-    numbers = range(first, min(first + 5, pages + 1))
-    controls = [("‹", current - 1), *((str(n), n) for n in numbers), ("›", current + 1)]
-    with st.container(key=f"ta_pages_{name}_{position}", width="content"):
-        for column, (title, target) in zip(
-            st.columns(len(controls)), controls, strict=True
-        ):
-            column.button(
-                title,
-                key=f"dg_page_{name}_{position}_{title}",
-                type="primary" if target == current else "secondary",
-                disabled=target < 1 or target > pages,
-                on_click=state.tabs.__setitem__,
-                args=(name, target),
-                help="이전 페이지"
-                if title == "‹"
-                else "다음 페이지"
-                if title == "›"
-                else f"{title}페이지",
-            )
-
-
 def _inline_result(
     dataset, state, entry, catalog, scope, reviewed, *, card=False
 ) -> None:
-    with st.container(border=card, key=f"ta_result_{scope}_{entry.key}"):
+    with st.container(
+        border=True,
+        key=f"ta_result_{scope}_{entry.key}"
+        if card
+        else f"ta_search_result_{scope}_{entry.key}",
+    ):
         _link(state, entry, scope, entry.korean or _result_label(entry, catalog))
         lines = [entry.original] if entry.korean else []
         lines.append(_description(entry, catalog, len(catalog["character"])))
         if not card:
+            st.write("  \n".join(lines))
+            lines = []
             characters, tropes = _related(dataset, entry, catalog)
             if entry.kind == "character" and tropes:
                 lines.append(
-                    "트로프 미리보기 · " + " · ".join(e.label for e in tropes[:5])
+                    "트로프 미리보기 · "
+                    + " · ".join(e.korean or e.original for e in tropes[:5])
                 )
             elif characters:
                 lines.append(
-                    "캐릭터 미리보기 · " + " · ".join(e.label for e in characters[:3])
+                    "캐릭터 미리보기 · "
+                    + " · ".join(e.korean or e.original for e in characters[:3])
                 )
-        st.caption("  \n".join(lines))
+        if lines:
+            st.caption("  \n".join(lines))
         if entry.key in reviewed:
             match = reviewed[entry.key]
             st.caption(f"일치 명칭 · {match.matched_label} · 출처 {match.source_id}")
@@ -307,7 +288,7 @@ def _results(dataset, state, catalog, kind, rows, *, search, reviewed) -> None:
     current = min(state.tabs.get(name, 1), pages)
     start = (current - 1) * size
     page = rows[start : start + size]
-    _pagination(state, name, current, pages, "top")
+    render_page_numbers(state.tabs, name, current, pages, "top")
     if search:
         for entry in page:
             _inline_result(dataset, state, entry, catalog, "results", reviewed)
@@ -337,7 +318,7 @@ def _results(dataset, state, catalog, kind, rows, *, search, reviewed) -> None:
                 _inline_result(
                     dataset, state, entry, catalog, "results", reviewed, card=True
                 )
-    _pagination(state, name, current, pages, "bottom")
+    render_page_numbers(state.tabs, name, current, pages, "bottom")
 
 
 def _result_label(entry: Entry, catalog) -> str:
@@ -399,7 +380,11 @@ def render_detail(
             st.caption(entry.original)
         st.caption(_description(entry, catalog, len(dataset.characters)))
     characters, tropes = _related(dataset, entry, catalog)
-    overview, related, combination = st.tabs(("개요", "관련 데이터", "조합 탐색"))
+    overview, related, combination = st.tabs(
+        ("개요", "관련 데이터", "조합 탐색"),
+        key=f"dg_detail_tabs_{kind}_{key}",
+        on_change="rerun",
+    )
     with overview:
         if kind == "trope":
             st.write("정의 미확인")
@@ -431,19 +416,21 @@ def render_detail(
                         trope.label,
                     ),
                 )
-                for trope in _page(ranked, f"overview_{key}", state):
-                    _link(state, trope, "overview")
-                    count = len(dataset.trope_id_to_characters[trope.key] & members)
-                    st.caption(
-                        f"작품 내 {count:,}/{len(members):,}명 ({count / len(members):.1%}) · "
-                        f"전체 {trope.characters:,}/{len(dataset.characters):,}명"
-                    )
+                with _page(ranked, f"overview_{key}", state) as page:
+                    for trope in page:
+                        _link(state, trope, "overview")
+                        count = len(dataset.trope_id_to_characters[trope.key] & members)
+                        st.caption(
+                            f"작품 내 {count:,}/{len(members):,}명 ({count / len(members):.1%}) · "
+                            f"전체 {trope.characters:,}/{len(dataset.characters):,}명"
+                        )
                 st.subheader("기록된 트로프가 많은 캐릭터")
                 for character in search_catalog(characters, "", sort="빈도")[:3]:
                     _link(state, character, "work_main")
             else:
-                for trope in _page(tropes, f"overview_{key}", state):
-                    _link(state, trope, "overview")
+                with _page(tropes, f"overview_{key}", state) as page:
+                    for trope in page:
+                        _link(state, trope, "overview")
         with st.expander("출처 및 근거"):
             st.write(
                 "소금유리 연대기 가상 설정"
@@ -467,15 +454,20 @@ def render_detail(
                 {char.work: catalog["work"][char.work] for char in characters}.values(),
                 "",
             )
-            for work in _page(works, f"works_{key}", state):
-                _link(state, work, "related_works")
+            with _page(works, f"works_{key}", state) as page:
+                for work in page:
+                    _link(state, work, "related_works")
         else:
             st.subheader("작품 트로프")
-            for trope in _page(tropes, f"work_tropes_{key}", state):
-                _link(state, trope, "related_tropes")
+            with _page(tropes, f"work_tropes_{key}", state) as page:
+                for trope in page:
+                    _link(state, trope, "related_tropes")
             st.subheader(f"작품 캐릭터 · {len(characters):,}명")
-        for character in _page(characters, f"chars_{key}", state):
-            _link(state, character, "related_chars", _result_label(character, catalog))
+        with _page(characters, f"chars_{key}", state) as page:
+            for character in page:
+                _link(
+                    state, character, "related_chars", _result_label(character, catalog)
+                )
     with combination:
         with st.expander("조합 준비", expanded=True):
             st.caption("이름으로 상세를 열고, 선택 버튼으로 조합을 편집하세요.")
@@ -488,6 +480,7 @@ def render_detail(
                 st.write(" + ".join(catalog["trope"][trope].label for trope in options))
             if kind == "trope":
                 st.caption("다른 트로프를 탐색해 조합에 추가할 수 있습니다.")
-            for trope in _page(tropes, f"combo_{key}", state):
-                _link(state, trope, "combo")
+            with _page(tropes, f"combo_{key}", state) as page:
+                for trope in page:
+                    _link(state, trope, "combo")
             st.button("연관성 분석으로 보내기", on_click=_prepare, args=(state, entry))
