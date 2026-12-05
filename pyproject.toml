@@ -9,7 +9,17 @@ description = "Local exploration of character and trope relationships"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
-dependencies = ["pandas", "numpy", "scipy", "networkx", "plotly", "streamlit"]
+dependencies = [
+    "pandas",
+    "numpy",
+    "scipy",
+    "networkx",
+    "plotly",
+    "streamlit",
+    "scikit-learn>=1.8,<2",
+    "umap-learn>=0.5.11,<0.6",
+    "threadpoolctl>=3,<4",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
