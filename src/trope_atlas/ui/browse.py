@@ -8,7 +8,12 @@ import streamlit as st
 from trope_atlas.analysis import AnalysisFilters, analyze_expansion
 from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import Dataset
-from trope_atlas.data.demo import DEMO_SOURCE
+from trope_atlas.data.demo import (
+    DEMO_SOURCE,
+    DEMO_SOURCES,
+    DEMO_V2_CREDIT,
+    DEMO_V2_SOURCE,
+)
 from trope_atlas.data.metadata import MetadataRepository
 from trope_atlas.ui.catalog import Entry, Kind, search_catalog
 from trope_atlas.ui.pagination import render_page_numbers
@@ -69,15 +74,17 @@ def _page(rows, name: str, state: Workspace):
 def _description(entry: Entry, catalog, population: int) -> str:
     medium = MEDIA.get(entry.medium, "")
     if entry.kind == "character":
-        return (
-            f"{catalog['work'][entry.work].label} · {medium} · 트로프 {entry.tropes}개"
-        )
+        work = catalog["work"][entry.work]
+        year = f" · {_v2_year(work)}" if entry.source == DEMO_V2_SOURCE else ""
+        return f"{catalog['work'][entry.work].label} · {medium}{year} · 트로프 {entry.tropes}개"
     if entry.kind == "work":
         year = (
             f"가상 공개 {entry.year}년"
             if entry.year is not None
             else "공개 연도 미확인"
         )
+        if entry.source == DEMO_V2_SOURCE:
+            year = _v2_year(entry)
         return (
             f"{medium} · {year} · 캐릭터 {entry.characters}명 · 트로프 {entry.tropes}개"
         )
@@ -86,6 +93,12 @@ def _description(entry: Entry, catalog, population: int) -> str:
         f"등장 비율 {entry.characters / population:.1%} (전체 {population}명 기준)"
         if population
         else "등장 비율 미확인"
+    )
+
+
+def _v2_year(work: Entry) -> str:
+    return (
+        f"가상 공개 연도 {work.year}년" if work.year is not None else "연도 정보 미확인"
     )
 
 
@@ -98,6 +111,10 @@ def _toggle(state: Workspace, key: str) -> None:
 
 def _link(state: Workspace, entry: Entry, scope: str, label: str | None = None) -> None:
     line = st.columns((4, 1)) if entry.kind == "trope" else (st.container(),)
+    if label is None and entry.kind == "work":
+        label = f"{entry.label} · {MEDIA[entry.medium]}"
+        if entry.source != DEMO_SOURCE:
+            label = f"{label} · {entry.source}"
     with line[0]:
         st.button(
             label or entry.label,
@@ -106,6 +123,8 @@ def _link(state: Workspace, entry: Entry, scope: str, label: str | None = None) 
             args=(state, entry),
         )
     if entry.kind == "trope":
+        if entry.definition:
+            line[0].caption(entry.definition)
         with line[1]:
             st.button(
                 "− 제거" if entry.key in state.selected else "+ 선택",
@@ -329,7 +348,7 @@ def _result_label(entry: Entry, catalog) -> str:
         text = f"{entry.label} · {MEDIA[entry.medium]}"
     else:
         text = entry.label
-    return f"{text} · {entry.source}" if entry.source != DEMO_SOURCE else text
+    return f"{text} · {entry.source}" if entry.source not in DEMO_SOURCES else text
 
 
 def _related(dataset: Dataset, entry: Entry, catalog):
@@ -387,7 +406,7 @@ def render_detail(
     )
     with overview:
         if kind == "trope":
-            st.write("정의 미확인")
+            st.write(entry.definition or "정의 미확인")
             with st.expander("연관 트로프"):
                 if st.checkbox("동시 등장 트로프 보기", key=f"dg_cooccurring_{key}"):
                     result = (
@@ -435,6 +454,8 @@ def render_detail(
             st.write(
                 "소금유리 연대기 가상 설정"
                 if entry.source == DEMO_SOURCE
+                else DEMO_V2_CREDIT
+                if entry.source == DEMO_V2_SOURCE
                 else entry.source
             )
             st.write(f"원문 · {entry.original}")

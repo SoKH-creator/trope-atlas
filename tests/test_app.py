@@ -47,7 +47,7 @@ def test_home_renders() -> None:
 
     assert not app.exception
     assert app.title[0].value == "Trope Atlas"
-    assert app.radio[0].value == "소금유리 연대기 시연"
+    assert app.radio[0].value == "Trope Atlas 가상 캐릭터 시연"
     assert not app.metric
     assert "데이터 확인" in app.info[0].value
 

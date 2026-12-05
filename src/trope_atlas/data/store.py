@@ -12,6 +12,7 @@ from secrets import token_bytes
 from uuid import uuid4
 
 from . import permissions
+from .demo import DEMO_V2_HASHES, DEMO_V2_SOURCE, validate_demo_v2
 from .identity import ID_VERSION, stable_id
 from .loading import (
     DEFAULT_MAX_CSV_BYTES,
@@ -250,7 +251,10 @@ class SQLiteStore:
                     and grant.revision == revision
                     and _json(grant.manifest()) == manifest
                 ):
-                    if grant.confirmation_registry is not None:
+                    if (
+                        grant.confirmation_registry is not None
+                        or source == DEMO_V2_SOURCE
+                    ):
                         require_current((grant,))
                     grants.append(grant)
                     break
@@ -355,6 +359,8 @@ class SQLiteStore:
             self._validate_active(db, key, replacing=frozenset(batches))
         try:
             for batch in batches.values():
+                if any(grant.source_id == DEMO_V2_SOURCE for grant, _ in batch.inputs):
+                    validate_demo_v2()
                 batch.read(max_csv_bytes)
             with self._transaction(write=True) as (db, key):
                 self._validate_active(db, key, replacing=frozenset(batches))
@@ -396,6 +402,16 @@ class SQLiteStore:
             ORDER BY a.source_id
         """).fetchall()
         metadata, metadata_rights = metadata_digests(db)
+        if any(grant.source_id == DEMO_V2_SOURCE for grant in grants):
+            metadata = sha256(
+                _json(
+                    [
+                        metadata,
+                        DEMO_V2_HASHES["metadata.json"],
+                        DEMO_V2_HASHES["manifest.json"],
+                    ]
+                ).encode()
+            ).hexdigest()
         rights = sha256(
             _json(
                 [

@@ -21,6 +21,10 @@ from trope_atlas.data.demo import (
     DEMO_FILES,
     DEMO_MEDIA,
     DEMO_SOURCE,
+    DEMO_V2_FILES,
+    DEMO_V2_HASHES,
+    DEMO_V2_NAME,
+    DEMO_V2_SOURCE,
 )
 from trope_atlas.data.local_confirmation import register_csv, revoke_csv
 from trope_atlas.data.paths import REPO_ROOT
@@ -66,6 +70,7 @@ from trope_atlas.ui.previews import render_candidate_preview
 from trope_atlas.ui.resources import (
     CONFIDENCE,
     DEMO_NOTICE,
+    DEMO_V2_NOTICE,
     EXPECTED,
     LIFT,
     MEDIA,
@@ -83,11 +88,13 @@ _DATASET = "d1_synthetic_dataset"
 _SUMMARY = "d1_synthetic_summary"
 _STORE_SOURCE = "로컬 SQLite"
 _DEMO_SOURCE = "소금유리 연대기 시연"
-_SYNTHETIC_SOURCES = (_DEMO_SOURCE, "합성 예제", "매체 비교 합성 예제")
+_SYNTHETIC_SOURCES = (DEMO_V2_NAME, _DEMO_SOURCE, "합성 예제", "매체 비교 합성 예제")
 _BLOCKED = "SOURCE_PERMISSION_BLOCKED: 권한이 확인된 합성 예제를 선택하세요."
 
 
 def _load_dataset(source: str) -> Dataset:
+    if source == DEMO_V2_NAME:
+        return load_csvs(DEMO_V2_FILES, media=DEMO_MEDIA)
     if source == _DEMO_SOURCE:
         return load_csvs(DEMO_FILES, media=DEMO_MEDIA)
     if source == "합성 예제":
@@ -133,12 +140,15 @@ def render_home() -> None:
         else:
             source_area = st.container()
         source_options = (*sources, "로컬 ALOHA")
-        current_source = st.session_state.get("data_source", _DEMO_SOURCE)
+        current_source = st.session_state.get("data_source", saved or DEMO_V2_NAME)
         source = source_area.radio(
             "데이터 원본",
             source_options,
             index=source_options.index(current_source),
             key="dg_source",
+            format_func=lambda option: (
+                f"{option} (v1 · 기존 시연)" if option == _DEMO_SOURCE else option
+            ),
         )
         if reuse:
             source = saved
@@ -152,6 +162,8 @@ def render_home() -> None:
         )
     if show_controls and source == _DEMO_SOURCE:
         source_area.caption(DEMO_NOTICE)
+    elif show_controls and source == DEMO_V2_NAME:
+        source_area.caption(DEMO_V2_NOTICE)
     reload_requested = reuse
     if show_controls:
         reload_requested = (
@@ -325,6 +337,11 @@ def _get_workspace(dataset: Dataset, analysis: StoreAnalysis | None):
                     for c in dataset.characters.values()
                 ),
                 sorted(dataset.iter_mappings()),
+                DEMO_V2_HASHES
+                if any(
+                    c.source_id == DEMO_V2_SOURCE for c in dataset.characters.values()
+                )
+                else None,
             ]
         )
     )
@@ -355,10 +372,12 @@ def _render_dataset(
     state, catalog = _get_workspace(dataset, analysis)
     if not dataset.characters:
         st.info("분석할 캐릭터가 없습니다.")
-    if route != HOME and any(
-        character.source_id == DEMO_SOURCE for character in dataset.characters.values()
-    ):
-        st.caption(DEMO_NOTICE)
+    sources = {character.source_id for character in dataset.characters.values()}
+    if route != HOME:
+        if DEMO_V2_SOURCE in sources:
+            st.caption(DEMO_V2_NOTICE)
+        elif DEMO_SOURCE in sources:
+            st.caption(DEMO_NOTICE)
     if route not in {ANALYSIS, DISCOVERY}:
         render_navigation(
             route,

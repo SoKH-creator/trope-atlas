@@ -1,2 +1,4 @@
 /src/trope_atlas/data/demo_seed/*.csv text eol=lf
 /src/trope_atlas/data/demo_seed/*.json text eol=lf
+/src/trope_atlas/data/demo_seed_v2/*.csv text eol=lf
+/src/trope_atlas/data/demo_seed_v2/*.json text eol=lf

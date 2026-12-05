@@ -3,11 +3,22 @@ import streamlit as st
 from trope_atlas.analysis import AnalysisFilters
 from trope_atlas.analysis.store_results import StoreAnalysis
 from trope_atlas.data import DataLoadError, Dataset
-from trope_atlas.data.demo import DEMO_SOURCE
+from trope_atlas.data.demo import (
+    DEMO_SOURCE,
+    DEMO_V2_CREDIT,
+    DEMO_V2_NAME,
+    DEMO_V2_SOURCE,
+)
 from trope_atlas.ui.analysis_filters import DEFAULT_CANDIDATE_MINIMUM
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
 from trope_atlas.ui.previews import render_preview
-from trope_atlas.ui.resources import DEMO_NOTICE, KIND_LABELS, MEDIA
+from trope_atlas.ui.resources import (
+    DEMO_NOTICE,
+    DEMO_V2_DETAILS,
+    DEMO_V2_NOTICE,
+    KIND_LABELS,
+    MEDIA,
+)
 from trope_atlas.ui.workspace import Conditions, Workspace
 
 ANALYSIS = "연관성 분석"
@@ -59,7 +70,7 @@ def _nav_button(page: str, icon: str, route: str) -> None:
         )
 
 
-def render_portal(state: Workspace, dashboard, *, demo: bool) -> None:
+def render_portal(state: Workspace, dashboard, *, sources: set[str]) -> None:
     with st.container(key="ta_portal"):
         brand, links = st.columns((2, 3), vertical_alignment="center")
         brand.subheader("Trope Atlas")
@@ -73,7 +84,9 @@ def render_portal(state: Workspace, dashboard, *, demo: bool) -> None:
                 args=(page,),
                 width="stretch",
             )
-        if demo:
+        if DEMO_V2_SOURCE in sources:
+            st.caption(f"{DEMO_V2_NAME} · {DEMO_V2_NOTICE}")
+        elif DEMO_SOURCE in sources:
             st.caption(DEMO_NOTICE)
         with st.container(key="ta_hero"):
             st.html(
@@ -101,7 +114,7 @@ def render_portal(state: Workspace, dashboard, *, demo: bool) -> None:
                         width="stretch",
                     )
         with st.expander("프로젝트 소개 · 분석 방법 · 데이터 현황 및 출처"):
-            render_methods()
+            render_methods(DEMO_V2_SOURCE in sources)
             st.button(
                 "데이터 현황",
                 key="ta_portal_data",
@@ -110,7 +123,9 @@ def render_portal(state: Workspace, dashboard, *, demo: bool) -> None:
             )
 
 
-def render_methods() -> None:
+def render_methods(v2: bool = False) -> None:
+    if v2:
+        st.write(DEMO_V2_DETAILS)
     st.write(
         "등장 비율(Support)은 분석 범위에서 트로프 또는 조합이 등장하는 캐릭터의 비율입니다."
     )
@@ -131,11 +146,12 @@ def render_navigation(
     analysis: StoreAnalysis | None = None,
 ) -> None:
     metadata = analysis.cache.store.metadata if analysis else None
+    sources = {c.source_id for c in dataset.characters.values()}
     if route == HOME:
         render_portal(
             workspace,
             dashboard,
-            demo=any(c.source_id == DEMO_SOURCE for c in dataset.characters.values()),
+            sources=sources,
         )
     elif route == SEARCH:
         render_browse(dataset, workspace, catalog, metadata=metadata)
@@ -146,11 +162,45 @@ def render_navigation(
         render_detail(dataset, workspace, catalog, analysis)
     elif route == "데이터 현황":
         dashboard()
+        if DEMO_V2_SOURCE in sources:
+            st.caption(DEMO_V2_CREDIT)
+            st.write(DEMO_V2_DETAILS)
     elif route in PENDING:
-        render_preview(route)
+        if route == PENDING[0] and DEMO_V2_SOURCE in sources:
+            axes = (
+                (
+                    "X",
+                    "정의 관련 기록",
+                    ("Justice Driven", "Sense of Duty", "Strict Enforcement"),
+                ),
+                (
+                    "Y",
+                    "전투 관련 기록",
+                    ("Enjoyment of Combat", "Violent Resolution", "Risk Taking"),
+                ),
+            )
+            choices = tuple(
+                (
+                    axis,
+                    name,
+                    tuple(dataset.trope_ids[DEMO_V2_SOURCE, trope] for trope in tropes),
+                )
+                for axis, name, tropes in axes
+            )
+            render_preview(
+                route,
+                choices,
+                {
+                    key: catalog["trope"][key].label
+                    for _, _, keys in choices
+                    for key in keys
+                },
+            )
+        else:
+            render_preview(route)
     elif route == "분석 방법":
         st.header(route)
-        render_methods()
+        render_methods(DEMO_V2_SOURCE in sources)
 
 
 @st.dialog("분석 조건 전달", on_dismiss="ignore")

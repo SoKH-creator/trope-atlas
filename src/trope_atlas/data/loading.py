@@ -10,6 +10,7 @@ from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 from zipfile import BadZipFile, ZipFile
 
+from .demo import DEMO_V2_SOURCE, validate_demo_v2
 from .model import Character, Dataset, LoadReport, Medium, SourceReport
 from .permissions import CSV_FIELDS, LOCAL_ANALYSIS, DataLoadError, Grant, _authorize
 
@@ -60,6 +61,8 @@ def load_csvs(
     if len(selections) != len(files):
         raise DataLoadError("Supply one medium per CSV.")
     approvals = tuple(_authorize(path, LOCAL_ANALYSIS) for path in files)
+    if any(grant.source_id == DEMO_V2_SOURCE for grant in approvals):
+        validate_demo_v2()
     builder = _DatasetBuilder()
     for grant, selection in zip(approvals, selections, strict=True):
         medium = _csv_medium(grant.path, selection)

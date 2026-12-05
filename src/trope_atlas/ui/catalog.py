@@ -4,7 +4,7 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 
-from trope_atlas.data.demo import DEMO_SOURCE, fictional_metadata
+from trope_atlas.data.demo import DEMO_SOURCES, fictional_metadata
 from trope_atlas.data.model import Dataset, Medium, WorkKey
 from trope_atlas.data.text import search_key
 
@@ -19,6 +19,7 @@ class Entry:
     source: str
     korean: str = ""
     aliases: tuple[str, ...] = ()
+    definition: str = ""
     year: int | None = None
     work: WorkKey | None = None
     medium: Medium | None = None
@@ -50,16 +51,26 @@ def _unique(rows: list[dict], *keys: str) -> dict:
 
 def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
     catalog: dict[Kind, dict] = {"character": {}, "work": {}, "trope": {}}
-    has_demo = any(c.source_id == DEMO_SOURCE for c in dataset.characters.values())
-    metadata = fictional_metadata() if has_demo else {}
-    names = _unique(metadata.get("characters", []), "char_id")
-    titles = _unique(metadata.get("works", []), "medium", "title_en")
-    tropes = _unique(metadata.get("tropes", []), "name_en")
+    sources = {c.source_id for c in dataset.characters.values()}
+    metadata = {
+        source: fictional_metadata(source)
+        for source in DEMO_SOURCES
+        if source in sources
+    }
+    names = {
+        source: _unique(rows["characters"], "char_id")
+        for source, rows in metadata.items()
+    }
+    titles = {
+        source: _unique(rows["works"], "medium", "title_en")
+        for source, rows in metadata.items()
+    }
+    tropes = {
+        source: _unique(rows["tropes"], "name_en") for source, rows in metadata.items()
+    }
     for char_id, character in dataset.characters.items():
-        entry = (
-            names.get((character.source_char_id or character.char_id,), {})
-            if character.source_id == DEMO_SOURCE
-            else {}
+        entry = names.get(character.source_id, {}).get(
+            (character.source_char_id or character.char_id,), {}
         )
         key = character.internal_id
         catalog["character"][key] = Entry(
@@ -76,13 +87,14 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
     for key, title in dataset.work_titles.items():
         ids = dataset.work_key_to_characters[key]
         source = dataset.characters[next(iter(ids))].source_id
-        entry = titles.get((key.medium, title), {}) if source == DEMO_SOURCE else {}
+        entry = titles.get(source, {}).get((key.medium, title), {})
         catalog["work"][key] = Entry(
             "work",
             key,
             title,
             source,
             korean=entry.get("title_ko", ""),
+            aliases=tuple(entry.get("aliases_ko", []) + entry.get("aliases_en", [])),
             year=entry.get("fictional_release_year"),
             medium=key.medium,
             characters=len(ids),
@@ -90,7 +102,7 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
         )
     for (source, name), key in dataset.trope_ids.items():
         ids = dataset.trope_id_to_characters[key]
-        entry = tropes.get((name,), {}) if source == DEMO_SOURCE else {}
+        entry = tropes.get(source, {}).get((name,), {})
         catalog["trope"][key] = Entry(
             "trope",
             key,
@@ -98,6 +110,7 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
             source,
             korean=entry.get("name_ko", ""),
             characters=len(ids),
+            definition=entry.get("definition_ko", ""),
             works=len({dataset.characters[id_].work_key for id_ in ids}),
             media=frozenset(dataset.characters[id_].medium for id_ in ids),
         )

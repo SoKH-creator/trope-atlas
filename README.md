@@ -212,3 +212,12 @@ qualifies = filters.meets_minimum(result.cooccurrence_count)
 - `withdraw_review`는 이전 승인을 취소하고 근거를 보존합니다.
 - `search_page`는 원문과 검수된 이름을 검색해 안정 ID, 일치 명칭과 출처를 반환합니다. `verified_start_year`와 `verified_identifiers`는 충돌과 권한 상태를 검사합니다. `digests`는 현재 메타데이터와 메타데이터 권한의 SHA-256을 순서대로 반환합니다.
 - `SourceAdapter`는 합성 fixture로 검증한 typed observation 계약입니다. 정확 일치, 정규화 후보와 충돌을 구분합니다. Gala 정의 연결은 참조 후보로 유지합니다.
+
+
+### 가상 시연 데이터
+
+GUI의 기본 데이터는 **Trope Atlas 가상 캐릭터 시연**(v2)입니다. 이전에 저장한 소금유리 연대기 시연(v1)은 시작 확인 후 다시 열 수 있습니다. SQLite CLI의 `ingest-demo`는 v1이 기본이며 `ingest-demo --demo-version 2`로 v2를 지정합니다.
+
+v2 출처는 `synthetic:trope-atlas-demo-v2`, 버전 2, seed 120052이며 데이터에는 CC0-1.0이 선언되어 있습니다. 코드에는 MIT 라이선스가 적용됩니다.
+
+Trope Atlas의 탐색·분석 기능을 설명하고 검증하기 위해 특정 패턴을 의도적으로 설계한 가상 데이터입니다. 실제 작품·캐릭터에 대한 연구 자료나 현실의 문화적 추세를 재현한 자료가 아닙니다. 등장 빈도, 유형 조합, 매체 차이 및 시대별 변화는 기능 시연 목적에 맞춰 구성했습니다. 발견되는 조합을 실제 창작 경향이나 인과관계의 근거로 해석할 수 없습니다. 명칭은 독자 작성했으며 실존 대상과 우연히 일치할 수 있습니다.

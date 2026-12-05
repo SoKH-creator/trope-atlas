@@ -26,11 +26,12 @@ def test_saved_choice_reuse_and_recovery(tmp_path, monkeypatch):
     recovery = AppTest.from_file(APP_PATH).run()
     assert any("저장된 시작 설정" in message.value for message in recovery.warning)
     load(recovery)
-    assert recovery.session_state["data_source"] == "소금유리 연대기 시연"
+    assert recovery.session_state["data_source"] == "Trope Atlas 가상 캐릭터 시연"
 
 
 def test_bilingual_detail_and_explicit_scope_transfer():
     app = AppTest.from_file(APP_PATH).run()
+    app.radio(key="dg_source").set_value("소금유리 연대기 시연").run()
     load(app)
     search(app, "Tidal Saltglass Chronicle", "작품")
     next(

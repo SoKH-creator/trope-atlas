@@ -260,7 +260,7 @@ def _chart(kind: str) -> go.Figure:
     return figure
 
 
-def _render_panel(page: Preview) -> None:
+def _render_panel(page: Preview, axis_examples=None, axis_labels=None) -> None:
     st.subheader(page.title)
     st.caption(page.description)
     with st.container(border=True, key=f"ta_preview_controls_{page.chart}"):
@@ -268,7 +268,8 @@ def _render_panel(page: Preview) -> None:
             x, y = st.columns(2)
             for column, (axis, name, tropes) in zip(
                 (x, y),
-                (
+                axis_examples
+                or (
                     ("X", "정의 관련 기록", ("정의 중시", "규칙 준수")),
                     ("Y", "전투 관련 기록", ("도전 선호", "단호한 행동")),
                 ),
@@ -283,6 +284,7 @@ def _render_panel(page: Preview) -> None:
                         "구성 트로프",
                         tropes,
                         default=tropes,
+                        format_func=(axis_labels.__getitem__ if axis_labels else str),
                         placeholder="항목을 선택하세요",
                         key=f"preview_tropes_{axis}",
                         disabled=True,
@@ -382,16 +384,16 @@ def render_candidate_preview(size: int) -> None:
         st.caption("등장 근거 · 작품 편중 · 후속 분석")
 
 
-def render_preview(route: str) -> None:
+def render_preview(route: str, axis_examples=None, axis_labels=None) -> None:
     st.caption(f"홈 / 분석 미리보기 / {route}")
     st.header(route)
     st.info(NOTICE)
     pages = _PAGES[route]
     if len(pages) == 1:
-        _render_panel(pages[0])
+        _render_panel(pages[0], axis_examples, axis_labels)
     else:
         for tab, page in zip(
             st.tabs([page.title for page in pages]), pages, strict=True
         ):
             with tab:
-                _render_panel(page)
+                _render_panel(page, axis_examples, axis_labels)

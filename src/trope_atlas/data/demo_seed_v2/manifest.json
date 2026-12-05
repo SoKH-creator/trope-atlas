@@ -1,0 +1,33 @@
+{
+  "source": "synthetic:trope-atlas-demo-v2",
+  "status": "synthetic",
+  "generator": "design/generate_demo.py",
+  "version": 2,
+  "seed": 120052,
+  "license": "CC0-1.0",
+  "notice": "Fictional data with deliberately designed patterns for demonstrating and testing Trope Atlas. It does not reproduce real works, characters, or empirical cultural trends.",
+  "notice_ko": "Trope Atlas의 탐색·분석 기능을 설명하고 검증하기 위해 특정 패턴을 의도적으로 설계한 가상 데이터입니다. 실제 작품·캐릭터에 대한 연구 자료나 현실의 문화적 추세를 재현한 자료가 아닙니다.",
+  "counts": {
+    "characters": 1200,
+    "works": 120,
+    "tropes": 100,
+    "mappings": 12000
+  },
+  "characters_by_medium": {
+    "animated": 600,
+    "live": 600
+  },
+  "characters_by_fictional_decade": {
+    "1980": 220,
+    "1990": 220,
+    "2000": 220,
+    "2010": 220,
+    "2020": 220,
+    "unknown": 100
+  },
+  "sha256": {
+    "animated.csv": "54377793098de9b37ea22e866001abfa462f205cb365f047428a0d5d655bc8ab",
+    "live.csv": "ecfac097050428c8e8944292c98fe19a034eff5c3c04ade21d56c71109780505",
+    "metadata.json": "38d21957b8b7af3b0398af80f3e4c19ec22d590a2a85241f3728d4631e69ac62"
+  }
+}

@@ -80,8 +80,9 @@ def test_demo_reproduction_and_patterns(tmp_path):
     assert store.load().report.character_count == 1200
 
 
-def test_default_demo_app():
+def test_v1_demo_app():
     app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    app.radio(key="dg_source").set_value("소금유리 연대기 시연").run()
     load(app)
     assert {m.value for m in app.metric} == {"1,200", "120", "100", "12,000"}
     nav(app, ANALYSIS)
