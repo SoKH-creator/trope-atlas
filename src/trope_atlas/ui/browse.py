@@ -27,16 +27,16 @@ from trope_atlas.ui.workspace import Conditions, Workspace
 _PAGE_SIZE = 12
 
 
-def _search_submit(state: Workspace, route: str, suggestion: str | None = None) -> None:
-    state.query = st.session_state["dg_search"] if suggestion is None else suggestion
-    if suggestion is not None:
-        st.session_state["dg_search"] = suggestion
+def _search_submit(state: Workspace, route: str) -> None:
+    state.query = st.session_state["dg_search"].strip()
     tab = (
         state.tabs.get("kind", 0)
         if st.session_state.get("dg_route") == "통합 검색"
         else 0
     )
-    state.tabs.clear()
+    for key in tuple(state.tabs):
+        if key.startswith("browse_"):
+            state.tabs.pop(key)
     state.tabs["kind"] = tab
     st.session_state.pop("dg_kind", None)
     st.session_state["dg_route"] = route
@@ -45,6 +45,11 @@ def _search_submit(state: Workspace, route: str, suggestion: str | None = None) 
 def search_form(
     state: Workspace, catalog, route: str = "통합 검색", *, kinds=None, metadata=None
 ) -> None:
+    with st.container(key="ta_search_box"):
+        _search_box(state, catalog, route, kinds=kinds, metadata=metadata)
+
+
+def _search_box(state, catalog, route, *, kinds, metadata):
     with st.form("dg_search_form", border=False):
         field, submit = st.columns((5, 1), vertical_alignment="bottom")
         field.text_input(
@@ -64,41 +69,22 @@ def search_form(
 
     suggestions = search_suggestions(catalog, state, kinds=kinds, metadata=metadata)
     if suggestions:
-        st.caption("추천 검색어")
-    for entry in suggestions:
-        label = f"{KIND_LABELS[entry.kind]} · {_result_label(entry, catalog)}"
-        original = search_key(entry.original)
-        same_name = (
-            sum(
-                search_key(candidate.original) == original
-                for candidate in catalog[entry.kind].values()
-            )
-            > 1
-        )
-        needle = search_key(state.query)
-        canonical_match = any(
-            needle in search_key(name) for name in (entry.original, entry.korean)
-        )
-        query = (
-            state.query
-            if not canonical_match
-            else entry.original
-            if same_name
-            else entry.korean or entry.original
-        )
-        st.button(
-            label,
-            key=f"dg_suggest_{entry.kind}_{entry.key}",
-            on_click=_search_submit,
-            args=(state, route, query),
-        )
+        with st.container(key="ta_search_suggestions"):
+            st.caption("제출한 검색어의 추천 항목")
+            for entry in suggestions:
+                label = f"{KIND_LABELS[entry.kind]} · {_result_label(entry, catalog)}"
+                if st.button(
+                    label, key=f"dg_suggest_{entry.kind}_{entry.key}", width="stretch"
+                ):
+                    open_detail(state, entry)
+                    st.rerun()
 
 
 def search_suggestions(catalog, state, *, kinds=None, metadata=None):
     if not state.query.strip():
         return []
     candidates = []
-    for kind in kinds or catalog:
+    for kind in catalog if kinds is None else kinds:
         rows, reviewed = _matches(kind, catalog, state, metadata)
         candidates.extend(
             replace(entry, aliases=(*entry.aliases, reviewed[entry.key].matched_label))
@@ -106,7 +92,7 @@ def search_suggestions(catalog, state, *, kinds=None, metadata=None):
             else entry
             for entry in rows
         )
-    return search_catalog(candidates, state.query, sort=state.sort)[:8]
+    return search_catalog(candidates, state.query, sort="빈도")[:8]
 
 
 def open_detail(state: Workspace, entry: Entry) -> None:
@@ -193,7 +179,7 @@ def _link(
             on_click=open_detail,
             args=(state, entry),
         )
-        if detail and opened:
+        if opened:
             st.rerun()
     if entry.kind == "trope":
         if show_definition and (entry.definition or detail):
@@ -209,7 +195,9 @@ def _link(
 
 def _filter_changed(state: Workspace) -> None:
     tab = state.tabs.get("kind", 0)
-    state.tabs.clear()
+    for key in tuple(state.tabs):
+        if key.startswith("browse_"):
+            state.tabs.pop(key)
     state.tabs["kind"] = tab
     state.medium = st.session_state["dg_browse_medium"]
     state.sort = st.session_state["dg_browse_sort"]
@@ -247,21 +235,29 @@ def _matches(kind, catalog, state, metadata):
     )
 
 
-def render_browse(
+def render_browse(dataset, state, catalog, kind=None, *, metadata=None, validate=None):
+    st.header("통합 검색" if kind is None else f"{KIND_LABELS[kind]} 탐색")
+    _browse_panel(dataset, state, catalog, kind, metadata=metadata, validate=validate)
+
+
+@st.fragment
+def _browse_panel(
     dataset: Dataset,
     state: Workspace,
     catalog,
     kind: Kind | None = None,
     *,
     metadata: MetadataRepository | None = None,
+    validate=None,
 ) -> None:
-    st.header("통합 검색" if kind is None else f"{KIND_LABELS[kind]} 탐색")
+    validate_panel(validate)
+    is_candidates = kind is None and state.tabs.get("kind") == len(KIND_LABELS) + 1
     search_kinds = (
         (kind,)
         if kind
         else (
             (tuple(KIND_LABELS)[state.tabs["kind"] - 1],)
-            if state.tabs.get("kind")
+            if 0 < state.tabs.get("kind", 0) <= len(KIND_LABELS)
             else None
         )
     )
@@ -269,11 +265,11 @@ def render_browse(
         state,
         catalog,
         "통합 검색" if kind is None else f"{KIND_LABELS[kind]} 탐색",
-        kinds=search_kinds,
+        kinds=() if is_candidates else search_kinds,
         metadata=metadata,
     )
     if kind is None:
-        kinds = ("전체", *KIND_LABELS.values())
+        kinds = ("전체", *KIND_LABELS.values(), "유형 후보")
         tab = (
             st.segmented_control(
                 "검색 유형",
@@ -285,6 +281,10 @@ def render_browse(
             or "전체"
         )
         state.tabs["kind"] = kinds.index(tab)
+    if kind is None and tab == "유형 후보":
+        _candidate_search(state, catalog, validate)
+        validate_panel(validate)
+        return
     columns = st.columns(2)
     with columns[0]:
         media = tuple(MEDIA)
@@ -310,7 +310,12 @@ def render_browse(
         if not state.query:
             st.info("캐릭터, 작품, 트로프 이름을 검색하세요.")
             return
-        groups = {kind_: _matches(kind_, catalog, state, metadata) for kind_ in catalog}
+        active = (
+            catalog
+            if tab == "전체"
+            else (next(key for key, label in KIND_LABELS.items() if label == tab),)
+        )
+        groups = {kind_: _matches(kind_, catalog, state, metadata) for kind_ in active}
         if tab == "전체":
             for candidate, (rows, reviewed) in groups.items():
                 if not rows:
@@ -333,6 +338,7 @@ def render_browse(
             )
         if not any(rows for rows, _ in groups.values()):
             st.info(SEARCH_EMPTY)
+        validate_panel(validate)
         return
     rows, reviewed = _matches(kind, catalog, state, metadata)
     _results(
@@ -344,6 +350,67 @@ def render_browse(
         search=bool(state.query.strip()),
         reviewed=reviewed,
     )
+    validate_panel(validate)
+
+
+def _candidate_search(state, catalog, validate):
+    from trope_atlas.ui.discovery import current_candidate_search
+    from trope_atlas.ui.portal import DISCOVERY, follow_link
+
+    cached = current_candidate_search(state)
+    combos = (
+        {tuple(sorted(row.tropes)): row for row in cached.result.candidates}
+        if cached
+        else {}
+    )
+    if state.selected:
+        combos.setdefault(tuple(sorted(state.selected)), None)
+    st.caption(
+        "현재 계산 결과와 직접 선택한 조합을 검색합니다. 후보는 확정 유형이 아닙니다."
+    )
+    if not combos:
+        if st.button("유형 발견에서 후보 탐색을 실행하세요", key="dg_find_candidates"):
+            state.discovery_mode = "자동 유형 후보 탐색"
+            follow_link(state, DISCOVERY)
+            st.rerun()
+        return
+
+    needle = search_key(state.query)
+    rows = []
+    for keys, candidate in combos.items():
+        entries = [catalog["trope"][key] for key in keys]
+        label = " + ".join(entry.label for entry in entries)
+        ranks = [entry.rank(needle) for entry in entries]
+        rank = 0 if not needle or search_key(label) == needle else min(ranks)
+        if rank == 3 and needle in search_key(label):
+            rank = 2
+        if rank < 3:
+            rows.append(
+                (rank, -(candidate.count if candidate else 0), keys, label, candidate)
+            )
+    rows.sort(key=lambda row: row[:3])
+    st.caption(f"전체 일치 {len(rows):,}개")
+    if not rows:
+        st.info(SEARCH_EMPTY)
+        return
+    with _page(rows, "browse_candidates", state, 10) as page:
+        for _, _, keys, label, candidate in page:
+            suffix = f"{candidate.count:,}명" if candidate else "직접 선택한 조합"
+            if st.button(
+                f"{label} · {suffix}",
+                key=f"dg_candidate_search_{keys}",
+                width="stretch",
+            ):
+                validate_panel(validate)
+                if candidate:
+                    state.candidate_focus = candidate.tropes
+                    state.discovery_mode = "자동 유형 후보 탐색"
+                    follow_link(state, DISCOVERY)
+                    st.rerun()
+                state.transfer = Conditions(tropes=keys)
+                state.transfer_tropes_only = True
+                state.transfer_target = DISCOVERY
+                st.rerun()
 
 
 def _select_kind(state: Workspace, kind: Kind) -> None:
@@ -465,7 +532,7 @@ def _related(dataset: Dataset, entry: Entry, catalog):
     return search_catalog(characters, ""), search_catalog(tropes, "")
 
 
-def _prepare(state: Workspace, entry: Entry) -> None:
+def _prepare(state: Workspace, entry: Entry, target: str) -> None:
     work = (entry.key,) if entry.kind == "work" else None
     options = (
         tuple(dict.fromkeys((entry.key, *state.selected)))
@@ -473,6 +540,8 @@ def _prepare(state: Workspace, entry: Entry) -> None:
         else state.selected
     )
     state.transfer = Conditions(AnalysisFilters(work_keys=work), options)
+    state.transfer_target = target
+    state.transfer_tropes_only = work is None
 
 
 def render_detail(
@@ -571,24 +640,30 @@ def _detail_actions(dataset, state, entry, analysis, tab_key):
                 st.metric(label, f"{value:,}")
     actions = st.columns(2)
     if actions[0].button("작품 범위에서 분석", key="dg_detail_work_analysis"):
-        state.transfer = Conditions(AnalysisFilters(work_keys=(entry.key,)))
+        state.transfer = Conditions(
+            AnalysisFilters(medium=entry.medium, work_keys=(entry.key,))
+        )
         state.transfer_target = DISCOVERY
         state.transfer_scope_only = True
+        state.transfer_work_only = True
     if actions[1].button("연대기에서 보기", key="dg_detail_timeline"):
         if year is None:
             actions[1].info(
                 "작품 시작 연도가 미확인이어서 연대기에서 선택할 수 없습니다."
             )
         else:
-            state.transfer = Conditions(AnalysisFilters(work_keys=(entry.key,)))
+            state.transfer = Conditions(
+                AnalysisFilters(medium=entry.medium, work_keys=(entry.key,))
+            )
             state.transfer_target = ERAS
             state.transfer_scope_only = True
+            state.transfer_work_only = True
             state.detail_transfer_focus = (entry.key, year)
 
 
 def _open_map(dataset, state, entry):
     from trope_atlas.ui.character_map import MAP, _partition
-    from trope_atlas.ui.portal import navigate
+    from trope_atlas.ui.portal import follow_link
 
     if (
         state.character_map
@@ -599,7 +674,7 @@ def _open_map(dataset, state, entry):
         state.detail_transfer_focus = entry.key
     else:
         state.detail_map_focus = entry.key
-        navigate(MAP)
+        follow_link(state, MAP)
         st.rerun()
 
 
@@ -826,7 +901,6 @@ def _detail_row(state, item, name, caption="", *, show_definition=False, progres
             item,
             name,
             item.korean or item.original,
-            detail=True,
             show_definition=False,
         )
         if item.korean:
@@ -952,10 +1026,19 @@ def _render_detail_combination(state, entry, catalog, tropes, validate):
                 on_click=_clear_detail_selection,
                 args=(state, base),
             )
-            if st.button(
-                "연관성 분석으로 보내기", on_click=_prepare, args=(state, entry)
+            from trope_atlas.ui.portal import ANALYSIS, DISCOVERY
+
+            for label, target, enabled in (
+                ("연관성 분석으로 보내기", ANALYSIS, len(options) == 2),
+                ("수동 조합 탐색으로 보내기", DISCOVERY, bool(options)),
             ):
-                st.rerun()
+                if st.button(
+                    label,
+                    disabled=not enabled,
+                    on_click=_prepare,
+                    args=(state, entry, target),
+                ):
+                    st.rerun()
         with choices:
             st.caption("이름으로 상세를 열고, 선택 버튼으로 조합을 편집하세요.")
             if base:

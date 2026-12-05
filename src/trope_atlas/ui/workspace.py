@@ -56,6 +56,24 @@ class Workspace:
     detail_related_focus: dict[WorkKey, str] = field(default_factory=dict)
     detail_transfer_focus: str | tuple[WorkKey, int] | None = None
     detail_map_focus: str | None = None
-    detail_era_focus: tuple[WorkKey, int] | None = None
+    detail_era_focus: tuple[WorkKey, int, bool] | None = None
     eras: EraState | None = None
     transfer_scope_only: bool = False
+    transfer_tropes_only: bool = False
+    transfer_work_only: bool = False
+    transfer_context: str = ""
+    transfer_exclusion: str = ""
+    link_history: list[tuple[str, str, str]] = field(default_factory=list)
+    discovery_mode: str = "수동 조합 탐색"
+    candidate_focus: tuple[str, ...] | None = None
+
+    def clear_transfer(self) -> None:
+        self.transfer = None
+        self.transfer_target = None
+        self.transfer_has_edits = False
+        self.transfer_scope_only = False
+        self.transfer_tropes_only = False
+        self.transfer_work_only = False
+        self.transfer_context = ""
+        self.transfer_exclusion = ""
+        self.detail_transfer_focus = None

@@ -59,6 +59,8 @@ class EraState:
     timeline_cache: tuple | None = None
     discovery_cache: tuple | None = None
     selection: dict = field(default_factory=dict)
+    list_queries: dict[str, str] = field(default_factory=dict)
+    list_sorts: dict[str, str] = field(default_factory=dict)
     tab: str = TABS[0]
     mode: str = "작품"
     metric: str = "등장 수"
@@ -206,6 +208,12 @@ def render_eras(dataset, workspace, catalog, analysis=None):
         workspace.detail_era_focus = None
         state.tab = TABS[0]
         state.mode = "작품"
+        if focus[2]:
+            state.conditions = replace(state.conditions, tropes=())
+            incoming = state.conditions
+            state.period = None
+            for key in ("period", "start", "end"):
+                st.session_state.pop(f"d6_{key}", None)
         st.session_state.pop("d6_tab", None)
         st.session_state.pop("d6_mode", None)
     _controls(state, catalog, coverage, incoming)
@@ -236,7 +244,7 @@ def render_eras(dataset, workspace, catalog, analysis=None):
         state.timeline_cache = ((identity, combos), timeline, series, matched)
     _, timeline, series, matched = state.timeline_cache
     if focus is not None:
-        work, year = focus
+        work, year, _ = focus
         if dataset.work_key_to_characters[work].intersection(matched.get(year, ())):
             state.selection["timeline_work"] = year
         else:
@@ -426,6 +434,42 @@ def _detail_entries(workspace, catalog, entries, name, validate):
     listing()
 
 
+def _send_era_conditions(dataset, workspace, state, members, tropes, period, key):
+    from .character_map import MAP
+    from .portal import DISCOVERY
+
+    choices = {"수동 조합 탐색": DISCOVERY, "캐릭터 분포도": MAP}
+    target = st.selectbox(
+        "전달 대상",
+        tuple(choices),
+        index=None,
+        key=f"d6_target_{key}",
+        placeholder="화면을 선택하세요",
+    )
+    if not st.button(
+        "선택한 기간·조합 전달", key=f"d6_send_{key}", disabled=target is None
+    ):
+        return
+
+    filters = state.conditions.filters
+    works = tuple(sorted(work_distribution(dataset, members)))
+    proposed = replace(filters, works=(), work_keys=works)
+    if proposed.scope(dataset) == members:
+        workspace.transfer = Conditions(proposed, tropes)
+        workspace.transfer_context = (
+            f"{period} · 해당 기간과 동일한 작품 범위 {len(works):,}개 · 분모 {len(members):,}명. "
+            "작품 범위 전달을 해제하면 대상 화면의 기존 분모를 사용합니다."
+        )
+    else:
+        workspace.transfer = Conditions(filters, tropes)
+        workspace.transfer_exclusion = (
+            f"{period} 기간은 대상 화면에서 지원되지 않으며 동일한 작품 범위로도 옮길 수 없습니다. "
+            "기간을 제외하면 적용 범위와 분모가 달라질 수 있습니다."
+        )
+    workspace.transfer_target = choices[target]
+    st.rerun()
+
+
 def _timeline(
     dataset, workspace, catalog, state, timeline, matched, identity, validate
 ):
@@ -515,15 +559,26 @@ def _timeline(
                 _detail_entries(
                     workspace, catalog, rows[selected].values(), "timeline", validate
                 )
+                _send_era_conditions(
+                    dataset,
+                    workspace,
+                    state,
+                    timeline.by_year[selected],
+                    state.conditions.tropes,
+                    f"{selected}년",
+                    "timeline",
+                )
         with listing:
             st.markdown("#### 연도 탐색")
             query = st.text_input(
                 "연도 검색",
+                value=state.list_queries.get(name, ""),
                 key=f"d6_year_query_{kind}",
                 placeholder="연도 입력",
                 on_change=workspace.tabs.__setitem__,
                 args=(name, 1),
             ).strip()
+            state.list_queries[name] = query
             filtered = [year for year in years if query in str(year)]
             page, current, pages = page_slice(filtered, workspace.tabs, name, 10)
             if not filtered:
@@ -597,6 +652,15 @@ def _trends(dataset, workspace, catalog, state, series, combos, identity, valida
                 works = f"{row.works:,}개" if row.era.works else "미정"
                 st.caption(f"등장 캐릭터 {people} · 등장 작품 {works}")
                 _evidence(dataset, workspace, catalog, row.members, selected, validate)
+                _send_era_conditions(
+                    dataset,
+                    workspace,
+                    state,
+                    row.era.members,
+                    combos[index],
+                    f"{row.era.start}–{row.era.end}년",
+                    "trend",
+                )
             else:
                 st.caption("차트 또는 표에서 시대를 선택하세요.")
 
@@ -860,6 +924,16 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
                 chosen = (edge.earlier, edge.later)
             else:
                 st.caption("차트 또는 목록에서 후보나 관계를 선택하세요.")
+            if len(chosen) == 2:
+                side = st.radio(
+                    "전달할 관계의 한쪽 조합",
+                    ("이전", "이후"),
+                    index=None,
+                    key=f"d6_side_{selected}",
+                )
+                transfer_node = {"이전": chosen[0], "이후": chosen[1]}.get(side)
+            else:
+                transfer_node = chosen[0] if chosen else None
             for index, node in enumerate(chosen):
                 era = eras[node[0]]
                 candidate = nodes[node][1]
@@ -872,6 +946,16 @@ def _evolution(dataset, workspace, catalog, state, timeline, identity, validate)
                 _evidence(
                     dataset, workspace, catalog, members, f"node_{index}", validate
                 )
+                if node == transfer_node:
+                    _send_era_conditions(
+                        dataset,
+                        workspace,
+                        state,
+                        era.members,
+                        node[1],
+                        f"{era.start}–{era.end}년",
+                        f"evolution_{index}",
+                    )
         with listing:
             st.markdown("#### 유형 탐색")
             kind = st.segmented_control(
@@ -910,6 +994,7 @@ def _evolution_list(rows, kind, workspace, state):
     query = (
         st.text_input(
             "목록 검색",
+            value=state.list_queries.get(name, ""),
             key=f"{name}_query",
             placeholder="시대 또는 조합 검색",
             on_change=workspace.tabs.__setitem__,
@@ -918,20 +1003,24 @@ def _evolution_list(rows, kind, workspace, state):
         .casefold()
         .strip()
     )
+    state.list_queries[name] = query
     metric = "구성 유사도" if kind == "관계" else "등장 수"
+    choices = (
+        "기본 순서",
+        f"{metric} 높은 순",
+        f"{metric} 낮은 순",
+        "이름 오름차순",
+        "이름 내림차순",
+    )
     sort = st.selectbox(
         "정렬",
-        (
-            "기본 순서",
-            f"{metric} 높은 순",
-            f"{metric} 낮은 순",
-            "이름 오름차순",
-            "이름 내림차순",
-        ),
+        choices,
+        index=choices.index(state.list_sorts.get(name, choices[0])),
         key=f"{name}_sort",
         on_change=workspace.tabs.__setitem__,
         args=(name, 1),
     )
+    state.list_sorts[name] = sort
     filtered = [row for row in rows if query in row[1].casefold()]
     if sort != "기본 순서":
         alphabetical = sort.startswith("이름")

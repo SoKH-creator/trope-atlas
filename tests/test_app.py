@@ -496,7 +496,7 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     apply(app)
     assert association_metrics(app)["동시 등장 수"] == "106"
     app.checkbox(key="evidence_open").check().run()
-    assert "근거 캐릭터 전체 일치 106명" in [c.value for c in app.caption]
+    assert "해당 캐릭터 전체 일치 106명" in [c.value for c in app.caption]
 
     def rows():
         return [b for b in app.button if (b.key or "").startswith("dg_row_evidence_")]
@@ -530,10 +530,10 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     app.number_input(key=f"dg_{ANALYSIS}_minimum").set_value(2).run()
     apply(app)
     assert chosen() == last
-    assert any("근거 조합은 최소" in info.value for info in app.info)
+    assert any("선택 조합은 최소" in info.value for info in app.info)
     app.radio(key=f"dg_{ANALYSIS}_medium").set_value("live").run()
     apply(app)
-    assert "근거 캐릭터 전체 일치 0명" in [c.value for c in app.caption]
+    assert "해당 캐릭터 전체 일치 0명" in [c.value for c in app.caption]
     app.radio(key=f"dg_{ANALYSIS}_medium").set_value("animated").run()
     apply(app)
     assert chosen() is None
@@ -637,7 +637,7 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
 
     app.checkbox(key="evidence_open").check().run()
     captions = {caption.value for caption in app.caption}
-    assert {"확장 조합 일치 캐릭터 1명", "근거 캐릭터 전체 일치 1명"} <= captions
+    assert {"확장 조합 일치 캐릭터 1명", "해당 캐릭터 전체 일치 1명"} <= captions
     app.checkbox(key="evidence_open").uncheck().run()
     app.multiselect(key=f"dg_{ANALYSIS}_works").set_value(
         [dataset.resolve_work("Two")]
@@ -713,7 +713,7 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
     apply(app)
     app.checkbox(key="evidence_open").check().run()
     assert association_metrics(app)["동시 등장 수"] == "1"
-    assert "근거 캐릭터 전체 일치 1명" in [caption.value for caption in app.caption]
+    assert "해당 캐릭터 전체 일치 1명" in [caption.value for caption in app.caption]
     assert any(
         "Mira" in b.label and (b.key or "").startswith("dg_row_evidence_")
         for b in app.button

@@ -111,7 +111,12 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_enlarged_chart {min-height:75vh}
 [data-testid="stDialog"]:has(.st-key-ta_enlarged_chart) [role="dialog"] {width:min(94vw,1600px);max-width:none}
 [data-testid="stForm"]:has(.st-key-dg_search) {max-width:720px}
-.st-key-ta_hero [data-testid="stForm"]:has(.st-key-dg_search) {margin-inline:auto}
+.st-key-ta_search_box {max-width:720px}
+.st-key-ta_hero .st-key-ta_search_box {margin-inline:auto}
+.st-key-ta_search_suggestions button {min-height:40px; text-align:left; justify-content:flex-start}
+.st-key-ta_search_suggestions button:is(:focus-visible, :hover) {
+  outline:2px solid var(--ta-primary); outline-offset:-2px; background:var(--ta-selection)
+}
 [data-testid="stForm"]:has(.st-key-dg_search) [data-testid="stTextInputRootElement"], [data-testid="stForm"]:has(.st-key-dg_search) button {min-height:44px}
 .ta-hero-text {text-align:center}
 .ta-hero-text h1 {padding:0; margin:0 0 8px; font-size:36px; line-height:1.2}

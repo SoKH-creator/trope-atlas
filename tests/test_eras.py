@@ -195,6 +195,23 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
     assert not app.exception
     assert app.session_state["dg_workspace"].eras.selection["timeline_work"] == 1980
 
+    app.selectbox(key="d6_target_timeline").set_value("수동 조합 탐색").run()
+    app.button(key="d6_send_timeline").click().run()
+    assert any("동일한 작품 범위" in item.value for item in app.caption)
+    selected_works = app.multiselect(key="dg_transfer_works").value
+    dataset = app.session_state["d1_synthetic_dataset"]
+    assert (
+        set().union(*(dataset.work_key_to_characters[key] for key in selected_works))
+        == chronology_result.by_year[1980]
+    )
+    app.button(key="dg_transfer_cancel").click().run()
+    assert state.selection["timeline_work"] == 1980
+    app.button(key="d6_send_timeline").click().run()
+    app.button(key="dg_transfer_confirm").click().run()
+    assert app.multiselect(key="dg_캐릭터 유형 발견_works").value == selected_works
+    app.button(key="dg_link_back").click().run()
+    assert state.selection["timeline_work"] == 1980
+
     app.session_state["d6_tab"] = eras.TABS[1]
     app.run()
     app.segmented_control(key="d6_metric").set_value("작품 비율").run()
@@ -231,6 +248,7 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
         dataset.stable_trope_id(name)
         for name in ("Justice Driven", "Rule Following", "Strict Enforcement")
     ]
+    app.multiselect(key="dg_캐릭터 유형 발견_works").set_value([])
     app.multiselect(key="dg_manual_tropes").set_value(keys).run()
     apply(app, "캐릭터 유형 발견")
     app.button(key="d6_manual_transfer").click().run()

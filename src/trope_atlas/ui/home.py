@@ -66,6 +66,7 @@ from trope_atlas.ui.portal import (
     MAP,
     SEARCH,
     confirm_transfer,
+    render_link_back,
     render_menu,
     render_navigation,
 )
@@ -380,6 +381,7 @@ def _render_dataset(
             st.caption(DEMO_V2_NOTICE)
         elif DEMO_SOURCE in sources:
             st.caption(DEMO_NOTICE)
+    render_link_back(state, route)
     if route not in {ANALYSIS, DISCOVERY}:
         render_navigation(
             route,
@@ -450,7 +452,7 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 st.session_state[key] = value
     mode = ""
     if route == DISCOVERY:
-        st.session_state.setdefault("dg_discovery_mode", "수동 조합 탐색")
+        st.session_state.setdefault("dg_discovery_mode", state.discovery_mode)
         mode = (
             st.segmented_control(
                 "탐색 방식",
@@ -460,6 +462,7 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             )
             or "수동 조합 탐색"
         )
+        state.discovery_mode = mode
     is_auto = route == DISCOVERY and mode == "자동 유형 후보 탐색"
     condition_key = route
     if is_auto:
@@ -654,14 +657,32 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 disabled=not complete_selection
                 and filters.medium is None
                 and filters.work_keys is None,
-                on_click=_transfer_to_discovery,
+                on_click=_transfer_conditions,
                 args=(state, Conditions(filters, complete_selection or ()), edited),
             )
+            for target, label in (
+                (MAP, "분포도로 조건 전달"),
+                (ERAS, "시대별 탐색으로 조건 전달"),
+            ):
+                st.button(
+                    label,
+                    key=f"dg_association_send_{target}",
+                    disabled=not complete_selection,
+                    on_click=_transfer_conditions,
+                    args=(
+                        state,
+                        Conditions(filters, complete_selection or ()),
+                        edited,
+                        target,
+                    ),
+                )
 
 
-def _transfer_to_discovery(state: Workspace, applied: Conditions, edited: bool) -> None:
+def _transfer_conditions(
+    state: Workspace, applied: Conditions, edited: bool, target: str = DISCOVERY
+) -> None:
     state.transfer = applied
-    state.transfer_target = DISCOVERY
+    state.transfer_target = target
     state.transfer_has_edits = edited
 
 

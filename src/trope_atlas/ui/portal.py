@@ -46,6 +46,26 @@ def navigate(route: str) -> None:
     st.session_state["dg_route"] = route
 
 
+def follow_link(workspace: Workspace, target: str) -> None:
+    source = st.session_state.get("dg_route", HOME)
+    if source != target or target == DISCOVERY:
+        workspace.link_history.append((target, source, workspace.discovery_mode))
+    navigate(target)
+
+
+def render_link_back(workspace: Workspace, route: str) -> None:
+    if route == "상세" or not workspace.link_history:
+        return
+    target, source, mode = workspace.link_history[-1]
+    if target == route and st.button(f"← {source} · 돌아가기", key="dg_link_back"):
+        workspace.link_history.pop()
+        if source == DISCOVERY:
+            workspace.discovery_mode = mode
+            st.session_state.pop("dg_discovery_mode", None)
+        navigate(source)
+        st.rerun()
+
+
 def render_menu() -> str:
     route = st.session_state.get("dg_route", HOME)
     with st.sidebar, st.container(key="ta_menu"):
@@ -149,6 +169,7 @@ def render_navigation(
 ) -> None:
     metadata = analysis.cache.store.metadata if analysis else None
     sources = {c.source_id for c in dataset.characters.values()}
+    validate = analysis.validate if analysis else dataset.require_current_permission
     if route == HOME:
         render_portal(
             workspace,
@@ -158,10 +179,12 @@ def render_navigation(
             metadata=metadata,
         )
     elif route == SEARCH:
-        render_browse(dataset, workspace, catalog, metadata=metadata)
+        render_browse(dataset, workspace, catalog, metadata=metadata, validate=validate)
     elif route in ENTRIES:
         kind = tuple(KIND_LABELS)[ENTRIES.index(route)]
-        render_browse(dataset, workspace, catalog, kind, metadata=metadata)
+        render_browse(
+            dataset, workspace, catalog, kind, metadata=metadata, validate=validate
+        )
     elif route == "상세":
         render_detail(dataset, workspace, catalog, analysis)
     elif route == "데이터 현황":
@@ -185,11 +208,7 @@ def confirm_transfer(
     try:
         validate()
     except (OSError, DataLoadError, RuntimeError):
-        workspace.transfer = None
-        workspace.transfer_target = None
-        workspace.transfer_has_edits = False
-        workspace.transfer_scope_only = False
-        workspace.detail_transfer_focus = None
+        workspace.clear_transfer()
         st.rerun()
     pending = workspace.transfer
     if pending is None:
@@ -202,17 +221,18 @@ def confirm_transfer(
         st.caption("현재 표시 범위 밖의 캐릭터를 보려면 지도 범위를 전체로 변경합니다.")
         cancel, confirm = st.columns(2)
         if cancel.button("취소", key="dg_transfer_cancel"):
-            workspace.transfer = None
-            workspace.transfer_target = None
-            workspace.detail_transfer_focus = None
+            workspace.clear_transfer()
             st.rerun()
         if confirm.button("보내기", key="dg_transfer_confirm"):
+            try:
+                validate()
+            except (OSError, DataLoadError, RuntimeError):
+                workspace.clear_transfer()
+                st.rerun()
             workspace.map_incoming = (Conditions(), HIGHLIGHT)
             workspace.detail_map_focus = detail_focus
-            workspace.transfer = None
-            workspace.transfer_target = None
-            workspace.detail_transfer_focus = None
-            navigate(MAP)
+            workspace.clear_transfer()
+            follow_link(workspace, MAP)
             st.rerun()
         return
     st.caption(f"선택한 조건을 {target}에 적용합니다.")
@@ -227,20 +247,61 @@ def confirm_transfer(
         st.caption(
             "현재 적용된 분석 조건을 전달합니다. 미적용 편집 내용은 포함되지 않습니다."
         )
+    if workspace.transfer_context:
+        st.caption(workspace.transfer_context)
+    accept_exclusion = True
+    if workspace.transfer_exclusion:
+        st.warning(workspace.transfer_exclusion)
+        accept_exclusion = st.checkbox(
+            "제외되는 조건을 확인했습니다", key="dg_transfer_exclusion"
+        )
+    reset_era_view = False
     if target == ERAS and isinstance(detail_focus, tuple):
         work, year = detail_focus
         st.caption(f"{works[work].label} · {year}년 선택")
-    elif target == ERAS and workspace.transfer_scope_only:
-        st.caption(
-            "기본 전달 범위는 매체와 작품입니다. 지도 AND 조건을 기준 조합으로 적용하려면 조합 전달을 선택하세요. 시대별 분모는 매체와 작품으로 계산합니다."
-        )
+        if workspace.eras and (
+            retained.tropes
+            or (
+                workspace.eras.period
+                and not workspace.eras.period[0] <= year <= workspace.eras.period[1]
+            )
+        ):
+            reset_era_view = st.checkbox(
+                "대상 연도를 표시할 수 있도록 기존 기준 조합과 제한 기간 해제",
+                key="dg_transfer_era_view",
+                help="체크를 해제하면 기존 조건에 따라 선택한 작품이 연대기에서 숨겨질 수 있습니다.",
+            )
+    if target == ERAS and workspace.eras:
+        era = workspace.eras
+        if era.period:
+            st.caption(f"대상 적용 기간 {era.period[0]}–{era.period[1]}년")
+        if era.extra:
+            st.caption(
+                "대상의 비교 조합 · "
+                + " + ".join(trope_labels[key] for key in era.extra)
+            )
+    retained_works = retained.filters.work_keys
+    retained_work_text = (
+        "전체"
+        if retained_works is None
+        else ", ".join(work_labels[key] for key in retained_works) or "선택 없음"
+    )
+    retained_trope_text = (
+        " + ".join(trope_labels[key] for key in retained.tropes) or "선택 없음"
+    )
     st.caption(
-        "해제한 조건은 대상 화면의 기존 편집값, 적용값 또는 기본값을 유지합니다."
+        f"해제 시 유지되는 대상 값 · 매체 {MEDIA[retained.filters.medium]} · "
+        f"작품 {retained_work_text} · 조합 {retained_trope_text} · "
+        f"최소 등장 {retained.filters.min_cooccurrence:,}명"
     )
     include_tropes = st.checkbox(
         "트로프 조합 전달",
         value=not workspace.transfer_scope_only,
         key="dg_transfer_include_tropes",
+        disabled=workspace.transfer_work_only,
+        help="작품에서 전달하는 조건은 해당 작품 범위입니다."
+        if workspace.transfer_work_only
+        else None,
     )
     tropes = st.multiselect(
         "조합",
@@ -253,7 +314,13 @@ def confirm_transfer(
     )
     st.caption(f"조합 {len(tropes):,}개")
     include_works = st.checkbox(
-        "작품 범위 전달", value=True, key="dg_transfer_include_works"
+        "작품 범위 전달",
+        value=not workspace.transfer_tropes_only,
+        key="dg_transfer_include_works",
+        disabled=workspace.transfer_tropes_only,
+        help="출발 화면에서 선택한 조건은 트로프 조합입니다."
+        if workspace.transfer_tropes_only
+        else None,
     )
     work_keys = st.multiselect(
         "작품 범위",
@@ -274,7 +341,13 @@ def confirm_transfer(
         "작품 전체" if all_works and not work_keys else f"작품 {len(work_keys):,}개"
     )
     include_medium = st.checkbox(
-        "매체 범위 전달", value=True, key="dg_transfer_include_medium"
+        "매체 범위 전달",
+        value=not workspace.transfer_tropes_only,
+        key="dg_transfer_include_medium",
+        disabled=workspace.transfer_tropes_only,
+        help="출발 화면에서 별도의 매체 조건을 전달하지 않습니다."
+        if workspace.transfer_tropes_only
+        else None,
     )
     media = tuple(MEDIA)
     medium = st.selectbox(
@@ -286,42 +359,51 @@ def confirm_transfer(
         disabled=not include_medium,
     )
     minimum = pending.filters.min_cooccurrence
-    mode = None
-    if target == MAP:
+    selected_tropes = (
+        tuple(dict.fromkeys(tropes)) if include_tropes else retained.tropes
+    )
+    current_mode = (
+        workspace.character_map.conditions.mode
+        if workspace.character_map
+        else HIGHLIGHT
+    )
+    mode = current_mode
+    if target == MAP and include_tropes and selected_tropes:
         mode = st.selectbox(
             "전체 AND 조건을 지도에 적용하는 방식",
             (HIGHLIGHT, DISPLAY, POPULATION),
             index=None,
+            placeholder="적용 방식을 선택하세요",
             key="d5_transfer_mode",
-            help="매체와 작품은 분석 범위에 적용합니다. X/Y축 구성은 별도로 설정합니다.",
+            help="강조는 색상을 바꾸고, 표시는 보이는 점을 좁히며, 분모 제한은 분석 모집단을 좁힙니다.",
         )
-        include_minimum = False
-    elif target == ERAS:
-        include_minimum = False
-    else:
+    include_minimum = False
+    if target in (MAP, ERAS):
+        st.caption(
+            "최소 등장 캐릭터 수는 대상 화면의 분석 범위 조건으로 지원되지 않아 제외됩니다."
+        )
+    elif not (workspace.transfer_tropes_only or workspace.transfer_work_only):
         include_minimum = st.checkbox(
             f"최소 등장 캐릭터 수 전달 · {minimum:,}명",
             value=True,
             key="dg_transfer_include_minimum",
         )
+    valid_pair = target != ANALYSIS or len(selected_tropes) == 2
+    if not valid_pair:
+        st.info("연관성 분석에는 서로 다른 트로프 2개가 필요합니다.")
     cancel, confirm = st.columns(2)
     if cancel.button("취소", key="dg_transfer_cancel"):
-        workspace.transfer = None
-        workspace.transfer_target = None
-        workspace.transfer_has_edits = False
-        workspace.transfer_scope_only = False
-        workspace.detail_transfer_focus = None
+        workspace.clear_transfer()
         st.rerun()
     if confirm.button(
-        "보내기", key="dg_transfer_confirm", disabled=target == MAP and mode is None
+        "보내기",
+        key="dg_transfer_confirm",
+        disabled=mode is None or not valid_pair or not accept_exclusion,
     ):
         try:
             validate()
         except (OSError, DataLoadError, RuntimeError):
-            workspace.transfer = None
-            workspace.transfer_target = None
-            workspace.transfer_scope_only = False
-            workspace.detail_transfer_focus = None
+            workspace.clear_transfer()
             st.rerun()
         selected_keys = None if all_works and not work_keys else tuple(work_keys)
         chosen = Conditions(
@@ -335,21 +417,22 @@ def confirm_transfer(
                 if include_minimum
                 else retained.filters.min_cooccurrence,
             ),
-            tuple(tropes) if include_tropes else retained.tropes,
+            selected_tropes,
         )
         if target == MAP:
             workspace.map_incoming = (chosen, mode)
         elif target in (DISCOVERY, ERAS):
             workspace.incoming[target] = chosen
-            if target == ERAS and isinstance(detail_focus, tuple):
-                workspace.detail_era_focus = detail_focus
+            if (
+                target == ERAS
+                and isinstance(detail_focus, tuple)
+                and include_works
+                and (selected_keys is None or detail_focus[0] in selected_keys)
+            ):
+                workspace.detail_era_focus = (*detail_focus, reset_era_view)
         else:
             workspace.applied[target] = chosen
             st.session_state["dg_analysis_seed"] = True
-        workspace.transfer = None
-        workspace.transfer_target = None
-        workspace.transfer_has_edits = False
-        workspace.transfer_scope_only = False
-        workspace.detail_transfer_focus = None
-        navigate(target)
+        workspace.clear_transfer()
+        follow_link(workspace, target)
         st.rerun()

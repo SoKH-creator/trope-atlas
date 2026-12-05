@@ -217,6 +217,13 @@ def render_discovery(
     _render_automatic_results(dataset, workspace, cached, validate, open_character)
 
 
+def current_candidate_search(workspace):
+    cached = st.session_state.get(_RESULT)
+    if cached is not None and cached.key[:2] == (ECLAT_VERSION, workspace.fingerprint):
+        return cached
+    return None
+
+
 def _candidate_label(dataset, keys):
     return " + ".join(trope_label(dataset, key) for key in keys)
 
@@ -258,6 +265,8 @@ def _render_automatic_results(dataset, workspace, applied, validate, open_charac
     def label(candidate):
         return " + ".join(labels[key] for key in candidate.tropes)
 
+    focus = workspace.candidate_focus
+    workspace.candidate_focus = None
     columns = (
         ("조합", lambda row: label(row).casefold(), False),
         ("캐릭터 수", lambda row: row.count, True),
@@ -265,6 +274,14 @@ def _render_automatic_results(dataset, workspace, applied, validate, open_charac
         (SUPPORT, lambda row: row.support, True),
         (LIFT, lambda row: row.lift, True),
     )
+    if focus in {row.tropes for row in rows}:
+        ordered = ordered_rows(
+            rows, columns, lambda row: row.tropes, workspace.sorts.get(_AUTO)
+        )
+        workspace.tabs[_AUTO] = (
+            next(i for i, row in enumerate(ordered) if row.tropes == focus) // 15 + 1
+        )
+        relationship[_AUTO] = focus
     active = render_selectable_results(
         rows,
         columns,
@@ -477,7 +494,9 @@ def _render_candidate_details(
         equivalents = equivalent_candidates(
             dataset, candidate, applied.result.candidates, scope
         )
-        with st.expander(f"동일 근거 집합의 포함 관계 · {len(equivalents):,}개"):
+        with st.expander(
+            f"일치 캐릭터가 같은 조합의 포함 관계 · {len(equivalents):,}개"
+        ):
             st.caption(
                 "반환된 후보 중 서로 포함 관계이며 일치 캐릭터가 모두 같은 조합입니다."
             )
@@ -500,23 +519,27 @@ def _render_candidate_details(
         st.caption("조건을 전달하면 선택한 개별 쌍이 적용됩니다.")
     action, manual = st.columns(2)
     target = None
-    if action.button("연관성 분석에 적용", key=f"dg_apply_{_AUTO}"):
+    if action.button(
+        "연관성 분석에 적용", key=f"dg_apply_{_AUTO}", disabled=len(keys) != 2
+    ):
         target = ANALYSIS
     if manual.button("수동 조합 탐색으로 전달", key="dg_candidate_send_manual"):
         target = DISCOVERY
-    if not pair and st.button("전체 조합을 분포도로 전달", key="d5_auto_transfer"):
+    scope_name = "선택한 쌍" if pair else "전체 조합"
+    if st.button(f"{scope_name}을 분포도로 전달", key="d5_auto_transfer"):
         target = MAP
     from .eras import ERAS
 
-    if not pair and st.button(
-        "전체 조합을 시대별 탐색으로 전달", key="d6_auto_transfer"
-    ):
+    if st.button(f"{scope_name}을 시대별 탐색으로 전달", key="d6_auto_transfer"):
         target = ERAS
     if target is not None:
-        workspace.transfer = Conditions(
-            filters, candidate.tropes if target in (MAP, ERAS) else keys
-        )
+        workspace.transfer = Conditions(filters, keys)
         workspace.transfer_target = target
+        workspace.transfer_context = (
+            "선택한 개별 쌍의 AND를 전달합니다."
+            if pair
+            else "선택한 후보의 전체 AND를 전달합니다."
+        )
         st.rerun()
 
 
@@ -719,7 +742,7 @@ def _render_manual(
     selection = _relationship_state(name, context)
     if pairs:
         st.caption(
-            "각 관계의 지표는 두 트로프의 통계입니다. 전체 수동 조합의 AND 근거는 아래에 표시됩니다."
+            "각 관계의 지표는 두 트로프의 통계입니다. 전체 수동 조합에 해당하는 캐릭터와 작품은 아래에 표시됩니다."
         )
         active = _render_relationship_rows(
             dataset,

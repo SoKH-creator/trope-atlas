@@ -69,7 +69,7 @@ def test_applied_transfer_preserves_entire_and_and_defers_discovery():
     app.multiselect(key="evidence_extra").set_value([c, d]).run()
     apply(app)
     app.checkbox(key="evidence_open").check().run()
-    assert "근거 캐릭터 전체 일치 107명" in [item.value for item in app.caption]
+    assert "해당 캐릭터 전체 일치 107명" in [item.value for item in app.caption]
     app.multiselect(key="evidence_extra").set_value([]).run()
     transfer = next(b for b in app.button if b.label == "유형 발견으로 조건 전달")
     transfer.click().run()

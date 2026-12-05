@@ -299,9 +299,9 @@ def render_evidence(
     preview: bool = False,
 ) -> None:
     validate_panel(validate)
-    st.subheader("근거 캐릭터·작품")
+    st.subheader("등장 캐릭터·작품")
     open_key = _EVIDENCE_OPEN if name == "evidence" else f"dg_{name}_open"
-    if not st.checkbox("근거 캐릭터 보기", key=open_key):
+    if not st.checkbox("해당 캐릭터 보기", key=open_key):
         return
 
     if preview:
@@ -328,11 +328,11 @@ def render_evidence(
         cache[name] = (dataset, context, matches)
         pages[name] = 1
         pages.pop(f"{name}_detail", None)
-    st.caption("근거 목록에는 현재 확장 조합을 모두 만족하는 캐릭터가 표시됩니다.")
-    st.caption(f"근거 캐릭터 전체 일치 {matches.total:,}명")
+    st.caption("목록에는 현재 확장 조합을 모두 만족하는 캐릭터가 표시됩니다.")
+    st.caption(f"해당 캐릭터 전체 일치 {matches.total:,}명")
     if len(selected) > 2 and not filters.meets_minimum(matches.total):
         st.info(
-            f"근거 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
+            f"선택 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."
         )
     labels = {
         character.internal_id: _character_row(dataset, character)

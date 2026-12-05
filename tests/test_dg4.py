@@ -77,6 +77,10 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     work = app.session_state["dg_workspace"].history[-1][1][1]
     app.session_state[f"dg_detail_tabs_work_{work}"] = "조합 탐색"
     app.run()
+    assert next(b for b in app.button if b.label == "연관성 분석으로 보내기").disabled
+    buttons = [b.key for b in app.button if (b.key or "").startswith("dg_add_combo_")]
+    for key in buttons[:2]:
+        app.button(key=key).click().run()
     next(
         button for button in app.button if button.label == "연관성 분석으로 보내기"
     ).click().run()
@@ -243,7 +247,7 @@ def test_multitrope_discovery_reuses_results_and_transfers_scope(monkeypatch):
     app.checkbox(key="dg_automatic_evidence_open").check().run()
     candidate = next(item for item in applied.result.candidates if item.tropes == keys)
     assert any(
-        f"근거 캐릭터 전체 일치 {candidate.count:,}명" == item.value
+        f"해당 캐릭터 전체 일치 {candidate.count:,}명" == item.value
         for item in app.caption
     )
     app.button(key="dg_sort_automatic_relationship_캐릭터 수").click().run()
@@ -254,7 +258,6 @@ def test_multitrope_discovery_reuses_results_and_transfers_scope(monkeypatch):
     app.button(key="discovery_run").click().run()
     assert len(calls) == 1
     assert selection["candidate"] == keys
-
     app.button(key="dg_candidate_send_manual").click().run()
     assert tuple(app.multiselect(key="dg_transfer_tropes").value) == keys
     assert app.selectbox(key="dg_transfer_medium").value == "animated"
@@ -269,6 +272,22 @@ def test_multitrope_discovery_reuses_results_and_transfers_scope(monkeypatch):
     assert selection["candidate"] == keys
     assert len(calls) == 1
     assert not app.exception
+
+    nav(app, "통합 검색")
+    search(app, "", "유형 후보")
+    candidate_search = next(
+        button
+        for button in app.button
+        if (button.key or "").startswith("dg_candidate_search_")
+    )
+    candidate_search.click().run()
+    assert not app.exception
+    assert app.session_state["dg_workspace"].discovery_mode == "자동 유형 후보 탐색"
+    assert len(calls) == 1
+    assert any("선택된 후보 · 전체 AND" == item.value for item in app.subheader)
+    app.button(key="dg_link_back").click().run()
+    assert app.segmented_control(key="dg_kind").value == "유형 후보"
+    assert app.button(key=candidate_search.key)
 
 
 @pytest.mark.parametrize("invalidate", ["revoke", "tamper", "seal"])

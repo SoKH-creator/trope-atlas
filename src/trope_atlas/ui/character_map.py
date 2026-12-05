@@ -95,6 +95,7 @@ def _conditions(state, catalog):
                     f"{catalog['work'][key].label} · {MEDIA[key.medium]}"
                 ),
                 key="d5_cond_works",
+                placeholder="작품을 선택하세요",
             )
             all_works = second.checkbox(
                 "작품 미선택 시 전체 적용", key="d5_cond_all_works"
@@ -104,13 +105,22 @@ def _conditions(state, catalog):
                 tuple(catalog["trope"]),
                 format_func=lambda key: catalog["trope"][key].label,
                 key="d5_cond_tropes",
+                placeholder="트로프를 선택하세요",
             )
             mode = first.selectbox(
                 "트로프 조건 적용 방식",
                 (HIGHLIGHT, DISPLAY, POPULATION),
                 key="d5_cond_mode",
             )
-            if st.form_submit_button("범위 적용", type="primary"):
+
+            def reset_draft():
+                _set_draft(state.draft, MapConditions())
+                for name, value in state.draft.items():
+                    st.session_state[f"d5_cond_{name}"] = value
+
+            reset, apply = st.columns(2)
+            reset.form_submit_button("초기화", on_click=reset_draft)
+            if apply.form_submit_button("범위 적용", type="primary"):
                 state.draft.update(
                     medium=medium,
                     works=works,
@@ -165,14 +175,23 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
 
     st.header(MAP)
     _conditions(state, catalog)
-    if st.button("시대별 탐색으로 조건 전달", key="d6_map_transfer"):
-        from .eras import ERAS
+    from .eras import ERAS
+    from .portal import DISCOVERY
 
-        workspace.transfer = Conditions(
-            state.conditions.filters, state.conditions.tropes
-        )
-        workspace.transfer_target = ERAS
-        workspace.transfer_scope_only = True
+    for target, label, key in (
+        (DISCOVERY, "수동 조합 탐색으로 조건 전달", "d5_discovery_transfer"),
+        (ERAS, "시대별 탐색으로 조건 전달", "d6_map_transfer"),
+    ):
+        if st.button(label, key=key):
+            workspace.transfer = Conditions(
+                state.conditions.filters, state.conditions.tropes
+            )
+            workspace.transfer_target = target
+            workspace.transfer_scope_only = True
+            workspace.transfer_context = (
+                f"지도 AND 사용 방식 · {state.conditions.mode}. "
+                "매체와 작품을 기본 전달합니다. 조합을 선택하면 대상의 일치 조건으로 적용합니다."
+            )
     population, visible, highlighted = _partition(dataset, state)
     if focus is not None and focus not in visible:
         st.info("현재 표시 범위에 선택한 캐릭터가 없습니다.")

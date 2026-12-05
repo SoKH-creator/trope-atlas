@@ -62,7 +62,7 @@ def render_comparison(
         )
     _, _, rows, details = cache
     st.caption(
-        "최다 작품 비중은 가장 많은 근거 캐릭터가 속한 작품의 수치 / n(A,B)입니다. 등장 비율·조건부 등장 비율·최다 작품 비중은 0–1입니다. 연관성(lift)은 1을 넘을 수 있습니다. 빈 지표는 분모가 0이라 정의되지 않습니다."
+        "최다 작품 비중은 가장 많은 해당 캐릭터가 속한 작품의 수치 / n(A,B)입니다. 등장 비율·조건부 등장 비율·최다 작품 비중은 0–1입니다. 연관성(lift)은 1을 넘을 수 있습니다. 빈 지표는 분모가 0이라 정의되지 않습니다."
     )
     _render_comparison_table(rows, "comparison_summary")
     if details:
@@ -92,7 +92,7 @@ def _comparison_rows(dataset, a, b, filters, scopes):
                     LIFT: r.lift,
                     f"{CONFIDENCE} A → B": r.confidence_a_to_b,
                     f"{CONFIDENCE} B → A": r.confidence_b_to_a,
-                    "근거 작품 수": len(summary.evidence_by_work),
+                    "해당 작품 수": len(summary.evidence_by_work),
                     "최다 작품 비중": summary.top_share,
                     "최소 동시 등장 충족": filters.meets_minimum(r.cooccurrence_count),
                 },
@@ -106,7 +106,7 @@ def _comparison_rows(dataset, a, b, filters, scopes):
                         "범위": label,
                         "매체": MEDIA[key.medium],
                         "작품": work_label(dataset, key),
-                        "근거 캐릭터 수": count,
+                        "해당 캐릭터 수": count,
                     },
                 )
             )
