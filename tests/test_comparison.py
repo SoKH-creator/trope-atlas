@@ -75,9 +75,7 @@ def test_comparison_flow(dataset, monkeypatch):
     app.number_input(key=f"dg_{ANALYSIS}_minimum").set_value(3).run()
     apply(app)
     assert not app.exception
-    table = next(df.value for df in app.dataframe if "n(A,B)" in df.value).set_index(
-        "범위"
-    )
+    table = next(df.value for df in app.table if "n(A,B)" in df.value).set_index("범위")
     assert table["N"].tolist() == [3, 3, 3, 0]
     assert table["n(A,B)"].tolist() == [2, 1, 2, 0]
     assert table.loc["작품 집합 1", "n(A)"] == 3

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from app_actions import load, nav, search
+from app_actions import DISCOVERY, apply, load, nav, search
 from streamlit.testing.v1 import AppTest
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -51,12 +51,14 @@ def test_bilingual_detail_and_explicit_scope_transfer():
     app.button(key="dg_transfer_confirm").click().run()
     assert any("분모 10명" in caption.value for caption in app.caption)
     next(
-        button for button in app.button if button.label == "유형 발견으로 범위 보내기"
+        button for button in app.button if button.label == "유형 발견으로 조건 전달"
     ).click().run()
     assert len(app.multiselect(key="dg_transfer_works").value) == 1
     app.button(key="dg_transfer_confirm").click().run()
     assert not app.exception
     assert not app.metric
+    assert len(app.multiselect(key=f"dg_{DISCOVERY}_works").value) == 1
+    apply(app, DISCOVERY)
     assert any("분모 10명" in caption.value for caption in app.caption)
     nav(app, "캐릭터 분포도")
     assert any(

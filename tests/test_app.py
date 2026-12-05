@@ -106,42 +106,56 @@ def test_discovery_applies_pair_and_invalidates_results(tmp_path, monkeypatch) -
     auto_discovery(app)
     assert not calls
     app.number_input(key=f"dg_{DISCOVERY}_minimum").set_value(1).run()
-    apply(app, DISCOVERY)
     app.number_input(key="discovery_support").set_value(20.0).run()
     app.button(key="discovery_run").click().run()
-    assert app.dataframe[-1].value["등장 캐릭터 수"].tolist() == [2, 1, 1]
+
+    def rows():
+        return [
+            b
+            for b in app.button
+            if (b.key or "").startswith("dg_row_automatic_relationship_")
+        ]
+
+    assert len(rows()) == 3
+    assert not app.exception
     assert calls[0]["min_support"] == 0.2
     assert len(app.get("plotly_chart")) == 1
     assert app.number_input(key="discovery_graph_limit").value == 3
-    app.selectbox(key="discovery_pair").set_value(0).run()
-    app.button(key="discovery_pair_apply").click().run()
-    assert app.multiselect(key="dg_transfer_tropes").value == [
-        trope_id(app, "A"),
-        trope_id(app, "B"),
-    ]
+    rows()[0].click().run()
+    app.button(key="dg_apply_automatic_relationship").click().run()
+    assert app.multiselect(key="dg_transfer_tropes").value == sorted(
+        (trope_id(app, "A"), trope_id(app, "B"))
+    )
     app.button(key="dg_transfer_cancel").click().run()
     assert len(app.get("plotly_chart")) == 1
-    app.selectbox(key="discovery_graph_pair").set_value(2).run()
+    rows()[2].click().run()
+    chosen = next(row.key for row in rows() if row.label.startswith("☑"))
     app.number_input(key="discovery_graph_limit").set_value(2).run()
-    assert app.selectbox(key="discovery_graph_pair").value is None
-    assert len(app.selectbox(key="discovery_graph_pair").options) == 2
+    assert app.button(key=chosen).label.startswith("☑")
+    assert any(
+        "현재 관계망 표시 범위에 포함되지 않은" in item.value for item in app.caption
+    )
+    app.button(key="dg_sort_automatic_relationship_캐릭터 수").click().run()
+    assert app.button(key=chosen).label.startswith("☑")
     app.radio(key="discovery_graph_metric").set_value("Lift").run()
     assert len(calls) == 1
 
     work = app.session_state["d1_synthetic_dataset"].resolve_work("W")
     app.multiselect(key=f"dg_{DISCOVERY}_works").set_value([work]).run()
     assert len(app.get("plotly_chart")) == 1
-    apply(app, DISCOVERY)
-    assert not app.get("plotly_chart")
+    assert len(calls) == 1
     app.button(key="discovery_run").click().run()
-    app.selectbox(key="discovery_pair").set_value(0).run()
-    app.button(key="discovery_pair_apply").click().run()
+    assert len(calls) == 2
+    rows()[0].click().run()
+    app.button(key="dg_apply_automatic_relationship").click().run()
     assert app.multiselect(key="dg_transfer_works").value == [work]
-    app.multiselect(key="dg_transfer_works").set_value([])
+    app.checkbox(key="dg_transfer_include_works").uncheck()
     app.button(key="dg_transfer_confirm").click().run()
     assert not app.exception
-    assert app.selectbox(key="trope_a").value == trope_id(app, "A")
-    assert app.selectbox(key="trope_b").value == trope_id(app, "B")
+    assert {app.selectbox(key="trope_a").value, app.selectbox(key="trope_b").value} == {
+        trope_id(app, "A"),
+        trope_id(app, "B"),
+    }
     assert association_metrics(app)["동시 등장 수"] == "2"
     assert association_metrics(app)["분석 범위 캐릭터 수"] == "3"
 
@@ -476,42 +490,57 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     assert association_metrics(app)["동시 등장 수"] == "106"
     app.checkbox(key="evidence_open").check().run()
     assert "근거 캐릭터 전체 일치 106명" in [c.value for c in app.caption]
-    assert len(app.dataframe[-1].value) == 100
-    assert app.dataframe[-1].value["작품"].iloc[0] == "Other"
-    app.selectbox(key="evidence_selection").set_value("000").run()
-    app.number_input(key="evidence_page").set_value(2).run()
-    assert app.selectbox(key="evidence_selection").value is None
-    assert len(app.dataframe[-1].value) == 6
-    app.selectbox(key="evidence_selection").set_value("104").run()
+
+    def rows():
+        return [b for b in app.button if (b.key or "").startswith("dg_row_evidence_")]
+
+    def select(char_id):
+        key = app.session_state["d1_synthetic_dataset"].characters[char_id].internal_id
+        app.button(key=f"dg_row_evidence_{key}").click().run()
+
+    def chosen():
+        return app.session_state["evidence_selection"].get("evidence")
+
+    assert len(rows()) == 100
+    assert rows()[0].label.startswith("☐ Alex")
+    select("000")
+    first = chosen()
+    app.button(key="dg_page_evidence_top_2").click().run()
+    assert chosen() == first
+    assert len(rows()) == 6
+    select("104")
+    last = chosen()
     assert app.dataframe[-1].value["트로프"].tolist() == list("ABCD")
+    app.button(key="dg_sort_evidence_작품").click().run()
+    assert chosen() == last
+    assert app.button(key="dg_page_evidence_top_1").proto.type == "primary"
 
     app.multiselect(key="evidence_extra").set_value([trope_id(app, "C")]).run()
     apply(app)
     assert association_metrics(app)["동시 등장 수"] == "106"
-    assert app.selectbox(key="evidence_selection").value is None
-    assert app.dataframe[-1].value["작품"].tolist() == ["Shared"]
-    app.selectbox(key="evidence_selection").set_value("104").run()
+    assert len(rows()) == 1
+    assert chosen() == last
     app.number_input(key=f"dg_{ANALYSIS}_minimum").set_value(2).run()
     apply(app)
-    assert app.selectbox(key="evidence_selection").value == "104"
+    assert chosen() == last
     assert any("근거 조합은 최소" in info.value for info in app.info)
     app.radio(key=f"dg_{ANALYSIS}_medium").set_value("live").run()
     apply(app)
     assert "근거 캐릭터 전체 일치 0명" in [c.value for c in app.caption]
     app.radio(key=f"dg_{ANALYSIS}_medium").set_value("animated").run()
     apply(app)
-    assert app.selectbox(key="evidence_selection").value is None
+    assert chosen() is None
 
     app.multiselect(key="evidence_extra").set_value([]).run()
     apply(app)
-    assert app.number_input(key="evidence_page").value == 1
-    app.selectbox(key="evidence_selection").set_value("000").run()
+    assert app.session_state["evidence_pages"]["evidence"] == 1
+    select("000")
     app.selectbox(key="trope_b").set_value(trope_id(app, "C")).run()
     apply(app)
-    assert app.selectbox(key="evidence_selection").value is None
-    assert app.dataframe[-1].value["작품"].tolist() == ["Shared"]
+    assert chosen() is None
+    assert len(rows()) == 1
 
-    app.selectbox(key="evidence_selection").set_value("104").run()
+    select("104")
     reload(app)
     assert app.selectbox(key="trope_a").value == trope_id(app, "A")
     app.selectbox(key="trope_a").set_value(trope_id(app, "A"))
@@ -520,8 +549,8 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     assert not app.checkbox(key="evidence_open").value
     app.checkbox(key="evidence_open").check().run()
     assert app.multiselect(key="evidence_extra").value == []
-    assert app.number_input(key="evidence_page").value == 1
-    assert app.selectbox(key="evidence_selection").value is None
+    assert app.session_state["evidence_pages"]["evidence"] == 1
+    assert chosen() is None
     assert not app.exception
 
 
@@ -561,8 +590,14 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
         )
         == 50
     )
-    assert app.selectbox(key="expansion_sort").value == "lift"
-    app.selectbox(key="expansion_sort").set_value("confidence").run()
+    confidence = next(
+        b
+        for b in app.button
+        if (b.key or "").startswith("dg_sort_candidates_evidence_extra_")
+        and "조건부" in b.label
+    )
+    confidence.click().run()
+    assert app.button(key=confidence.key).label.endswith("▼")
     app.button(key=f"candidate_evidence_extra_{trope_id(app, 'C')}").click().run()
     assert app.multiselect(key="evidence_extra").value == [trope_id(app, "C")]
     assert app.button(
@@ -614,7 +649,7 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
     app.selectbox(key="trope_b").set_value(trope_id(app, "C")).run()
     apply(app)
     assert app.multiselect(key="evidence_extra").value == []
-    assert app.selectbox(key="expansion_sort").value == "lift"
+    assert app.button(key=confidence.key).label.endswith("▼")
     app.multiselect(key="evidence_extra").set_value([trope_id(app, "D")]).run()
     apply(app)
     reload(app)
@@ -658,7 +693,7 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
     assert association_metrics(app)["트로프 B 빈도"] == "1"
     assert association_metrics(app)["동시 등장 수"] == "0"
     app.checkbox(key="comparison_open").check().run()
-    comparison = next(frame.value for frame in app.dataframe if "n(A,B)" in frame.value)
+    comparison = next(frame.value for frame in app.table if "n(A,B)" in frame.value)
     assert comparison["n(A)"].iloc[:2].tolist() == [1, 0]
     assert comparison["n(B)"].iloc[:2].tolist() == [0, 1]
     app.checkbox(key="comparison_open").uncheck().run()
@@ -672,23 +707,24 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
     app.checkbox(key="evidence_open").check().run()
     assert association_metrics(app)["동시 등장 수"] == "1"
     assert "근거 캐릭터 전체 일치 1명" in [caption.value for caption in app.caption]
-    assert any("Mira" in str(frame.value) for frame in app.dataframe)
+    assert any(
+        "Mira" in b.label and (b.key or "").startswith("dg_row_evidence_")
+        for b in app.button
+    )
     reload(app)
     assert app.selectbox(key="trope_a").value == first_id
     assert app.multiselect(key="evidence_extra").value == [trope_id(app, "Extra")]
 
     auto_discovery(app)
     app.number_input(key="dg_캐릭터 유형 발견_minimum").set_value(1).run()
-    apply(app, "캐릭터 유형 발견")
     app.button(key="discovery_run").click().run()
-    graph = app.selectbox(key="discovery_graph_pair")
-    second_pair = next(
-        index
-        for index, name in enumerate(graph.options)
-        if "Shared [synthetic:second]" in name
-    )
-    graph.set_value(second_pair).run()
-    app.button(key="discovery_graph_pair_apply").click().run()
+    next(
+        b
+        for b in app.button
+        if (b.key or "").startswith("dg_row_automatic_relationship_")
+        and "Shared [synthetic:second]" in b.label
+    ).click().run()
+    app.button(key="dg_apply_automatic_relationship").click().run()
     app.button(key="dg_transfer_confirm").click().run()
     assert second_id in (
         app.selectbox(key="trope_a").value,

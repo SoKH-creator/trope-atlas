@@ -37,6 +37,7 @@ from trope_atlas.ui.analysis_filters import (
     retain_work_selection,
     work_labels,
 )
+from trope_atlas.ui.browse import open_detail
 from trope_atlas.ui.catalog import build_catalog
 from trope_atlas.ui.comparison import WORK_GROUPS, render_comparison
 from trope_atlas.ui.discovery import (
@@ -435,6 +436,13 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             reset_evidence()
             st.session_state["evidence_extra"] = list(applied.tropes[2:])
             st.session_state[EXPANSION_APPLIED] = applied.tropes[2:]
+    incoming = state.incoming.pop(route, None)
+    if incoming is not None:
+        state.edits[route] = incoming
+        for name in ("medium", "works", "minimum"):
+            st.session_state.pop(prefix + name, None)
+        st.session_state.pop("dg_manual_tropes", None)
+        st.session_state["dg_discovery_mode"] = "수동 조합 탐색"
     if route == ANALYSIS:
         for key, value in state.analysis_widgets.items():
             if key not in st.session_state:
@@ -492,14 +500,15 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             draft_tropes = tuple(choice for choice in selected if choice is not None)
         elif mode == "수동 조합 탐색":
             labels = {key: trope_label(dataset, key) for key in catalog["trope"]}
+            saved_draft = state.edits.get(route, applied).tropes
             draft_tropes = tuple(
                 st.multiselect(
                     "선택 트로프",
                     tuple(labels),
-                    default=list(state.edits.get(route, applied).tropes),
+                    default=list(saved_draft),
                     format_func=labels.__getitem__,
                     key="dg_manual_tropes",
-                    max_selections=10,
+                    max_selections=max(10, len(saved_draft), len(applied.tropes)),
                     placeholder="항목을 선택하세요",
                 )
             )
@@ -523,15 +532,19 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
         )
         state.edits[route] = Conditions(draft, draft_tropes)
         is_auto = route == DISCOVERY and mode == "자동 유형 후보 탐색"
-        apply_clicked = apply_column.button(
-            "범위 적용" if is_auto else "분석 실행",
-            key=prefix + "apply",
-            type="secondary" if is_auto else "primary",
-            width="stretch",
+        apply_clicked = (
+            False
+            if is_auto
+            else apply_column.button(
+                "분석 실행",
+                key=prefix + "apply",
+                type="primary",
+                width="stretch",
+            )
         )
         if is_auto:
             automatic = render_automatic_controls()
-            apply_clicked = apply_clicked or automatic[-1]
+            apply_clicked = automatic[-1]
         if apply_clicked:
             if route == ANALYSIS and draft_tropes != applied.tropes[:2]:
                 evidence_open = st.session_state.get("evidence_open", False)
@@ -570,9 +583,16 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
         )
     filters = applied.filters
     scope = filters.scope(dataset)
-    works = ", ".join(catalog["work"][key].label for key in filters.work_keys or ())
+    works = (
+        "전체"
+        if filters.work_keys is None
+        else (
+            ", ".join(catalog["work"][key].label for key in filters.work_keys)
+            or "선택된 작품 없음"
+        )
+    )
     st.caption(
-        f"현재 적용 조건 · 매체 {MEDIA[filters.medium]} · 작품 {works or '전체'} · "
+        f"현재 적용 조건 · 매체 {MEDIA[filters.medium]} · 작품 {works} · "
         f"분모 {len(dataset.characters) if scope is None else len(scope):,}명"
     )
     for group in WORK_GROUPS:
@@ -586,23 +606,11 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             }
         )
         retain_work_selection(group, valid, persist=True)
-    center, side = (
-        (st.container(), None)
-        if route == ANALYSIS
-        else st.container(key="ta_chart_panel_discovery").columns((3, 1))
-    )
-    inspector = None
-    if side is not None:
-        with side.container(border=True, key="ta_inspector"):
-            inspector = st.expander("선택 정보", expanded=True)
-        with inspector:
-            if applied.tropes:
-                for key in applied.tropes:
-                    st.write(trope_label(dataset, key))
-            elif route == ANALYSIS:
-                st.caption("적용한 조합 없음")
-            st.caption(f"최소 등장 캐릭터 수 {filters.min_cooccurrence:,}명")
-    with center, st.container(border=True, key="ta_results"):
+
+    def open_character(key):
+        open_detail(state, catalog["character"][key])
+
+    with st.container(border=True, key="ta_results"):
         if route == DISCOVERY:
             render_discovery(
                 dataset,
@@ -610,18 +618,19 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 scope,
                 analysis=analysis,
                 workspace=state,
-                inspector=inspector,
                 mode=mode,
                 selected=applied.tropes,
                 automatic=automatic,
+                open_character=open_character,
             )
         else:
-            _render_association(
+            complete_selection = _render_association(
                 dataset,
                 filters,
                 scope,
                 analysis,
                 selected=applied.tropes,
+                open_character=open_character,
                 draft_pair=state.pair_edits.get(route, ()),
             )
             state.analysis_widgets = {
@@ -629,22 +638,25 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 for key in (
                     "evidence_extra",
                     EXPANSION_APPLIED,
-                    "expansion_sort",
                     "comparison_open",
                     *WORK_GROUPS,
                 )
                 if key in st.session_state
             }
             st.button(
-                "유형 발견으로 범위 보내기",
+                "유형 발견으로 조건 전달",
+                disabled=not complete_selection
+                and filters.medium is None
+                and filters.work_keys is None,
                 on_click=_transfer_to_discovery,
-                args=(state, applied),
+                args=(state, Conditions(filters, complete_selection or ()), edited),
             )
 
 
-def _transfer_to_discovery(state: Workspace, applied: Conditions) -> None:
-    state.transfer = applied.transfer(medium=True, works=True, tropes=False)
+def _transfer_to_discovery(state: Workspace, applied: Conditions, edited: bool) -> None:
+    state.transfer = applied
     state.transfer_target = DISCOVERY
+    state.transfer_has_edits = edited
 
 
 def _render_dashboard(
@@ -696,7 +708,8 @@ def _render_association(
     *,
     selected: tuple[str, ...] = (),
     draft_pair: tuple[str | None, ...] = (),
-) -> None:
+    open_character=None,
+) -> tuple[str, ...] | None:
     count = len(dataset.characters) if scope is None else len(scope)
     if not count:
         st.info("현재 분석 범위에 해당하는 캐릭터가 없습니다.")
@@ -718,16 +731,24 @@ def _render_association(
         st.info("서로 다른 두 트로프를 선택하세요.")
         return
 
-    if analysis:
-        result = analysis.association(trope_a, trope_b, filters=filters)
+    cached = st.session_state.get("dg_association_result")
+    context = (
+        trope_a,
+        trope_b,
+        filters.medium,
+        filters.works,
+        filters.work_keys,
+        analysis.fingerprint if analysis else None,
+    )
+    if cached is not None and cached[0] is dataset and cached[1] == context:
+        result = cached[2]
     else:
-        cached = st.session_state.get("dg_association_result")
-        context = (trope_a, trope_b, filters.medium, filters.works, filters.work_keys)
-        if cached is not None and cached[0] is dataset and cached[1] == context:
-            result = cached[2]
-        else:
-            result = analyze_association(dataset, trope_a, trope_b, scope=scope)
-            st.session_state["dg_association_result"] = (dataset, context, result)
+        result = (
+            analysis.association(trope_a, trope_b, filters=filters)
+            if analysis
+            else analyze_association(dataset, trope_a, trope_b, scope=scope)
+        )
+        st.session_state["dg_association_result"] = (dataset, context, result)
     with st.container(key="ta_core_metrics"):
         first, second = st.columns(2)
         with first, st.container(key="ta_metric_core_1", border=True):
@@ -784,8 +805,17 @@ def _render_association(
         analysis=analysis,
         excluded=tuple(key for key in draft_pair if key is not None),
     )
-    render_evidence(dataset, selected, filters, scope)
-    render_comparison(dataset, trope_a, trope_b, filters, scope)
+    validate = analysis.validate if analysis else dataset.require_current_permission
+    render_evidence(
+        dataset,
+        selected,
+        filters,
+        scope,
+        open_character=open_character,
+        validate=validate,
+    )
+    render_comparison(dataset, trope_a, trope_b, filters, scope, validate=validate)
+    return selected
 
 
 def _format_metric(value: float | None, *, percentage: bool = False) -> str:

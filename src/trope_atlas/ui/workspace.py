@@ -33,7 +33,10 @@ class Workspace:
     medium: str | None = None
     sort: str = "이름"
     tabs: dict[str, int] = field(default_factory=dict)
+    sorts: dict[str, tuple[str, bool]] = field(default_factory=dict)
     history: list[tuple[str, object]] = field(default_factory=list)
     selected: tuple[str, ...] = ()
+    incoming: dict[str, Conditions] = field(default_factory=dict)
+    transfer_has_edits: bool = False
     transfer: Conditions | None = None
     transfer_target: str | None = None

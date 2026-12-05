@@ -70,7 +70,9 @@ def _nav_button(page: str, icon: str, route: str) -> None:
         )
 
 
-def render_portal(state: Workspace, dashboard, *, sources: set[str]) -> None:
+def render_portal(
+    state: Workspace, dashboard, catalog, *, sources: set[str], metadata=None
+) -> None:
     with st.container(key="ta_portal"):
         brand, links = st.columns((2, 3), vertical_alignment="center")
         brand.subheader("Trope Atlas")
@@ -93,7 +95,7 @@ def render_portal(state: Workspace, dashboard, *, sources: set[str]) -> None:
                 '<div class="ta-hero-text"><h1>캐릭터 유형을 발견하다</h1>'
                 "<p>트로프 조합으로 캐릭터의 공통점과 변화를 탐색합니다.</p></div>"
             )
-            search_form(state)
+            search_form(state, catalog, metadata=metadata)
         dashboard(compact=True)
         cards = (
             (ENTRIES[0], "person", "캐릭터와 기록된 특성"),
@@ -151,7 +153,9 @@ def render_navigation(
         render_portal(
             workspace,
             dashboard,
+            catalog,
             sources=sources,
+            metadata=metadata,
         )
     elif route == SEARCH:
         render_browse(dataset, workspace, catalog, metadata=metadata)
@@ -212,6 +216,7 @@ def confirm_transfer(
     except (OSError, DataLoadError, RuntimeError):
         workspace.transfer = None
         workspace.transfer_target = None
+        workspace.transfer_has_edits = False
         st.rerun()
     pending = workspace.transfer
     if pending is None:
@@ -220,18 +225,31 @@ def confirm_transfer(
     works = catalog["work"]
     target = workspace.transfer_target or ANALYSIS
     st.caption(f"선택한 조건을 {target}에 적용합니다.")
-    tropes = []
-    if target == ANALYSIS:
-        tropes = st.multiselect(
-            "조합",
-            tuple(labels),
-            default=list(pending.tropes),
-            format_func=trope_labels.__getitem__,
-            key="dg_transfer_tropes",
-            placeholder="항목을 선택하세요",
+    default = Conditions(AnalysisFilters(min_cooccurrence=DEFAULT_CANDIDATE_MINIMUM))
+    retained = workspace.edits.get(target, workspace.applied.get(target, default))
+    if workspace.transfer_has_edits:
+        st.caption(
+            "현재 적용된 분석 조건을 전달합니다. 미적용 편집 내용은 포함되지 않습니다."
         )
-    else:
-        st.caption("유형 발견은 전달한 범위 안에서 빈발 조합을 계산합니다.")
+    st.caption(
+        "해제한 조건은 대상 화면의 기존 편집값, 적용값 또는 기본값을 유지합니다."
+    )
+    include_tropes = st.checkbox(
+        "트로프 조합 전달", value=True, key="dg_transfer_include_tropes"
+    )
+    tropes = st.multiselect(
+        "조합",
+        tuple(labels),
+        default=list(pending.tropes),
+        format_func=trope_labels.__getitem__,
+        key="dg_transfer_tropes",
+        placeholder="항목을 선택하세요",
+        disabled=not include_tropes,
+    )
+    st.caption(f"조합 {len(tropes):,}개")
+    include_works = st.checkbox(
+        "작품 범위 전달", value=True, key="dg_transfer_include_works"
+    )
     work_keys = st.multiselect(
         "작품 범위",
         tuple(works),
@@ -239,6 +257,19 @@ def confirm_transfer(
         format_func=work_labels.__getitem__,
         key="dg_transfer_works",
         placeholder="항목을 선택하세요",
+        disabled=not include_works,
+    )
+    all_works = st.checkbox(
+        "모든 작품",
+        value=pending.filters.work_keys is None,
+        key="dg_transfer_all_works",
+        disabled=not include_works or bool(work_keys),
+    )
+    st.caption(
+        "작품 전체" if all_works and not work_keys else f"작품 {len(work_keys):,}개"
+    )
+    include_medium = st.checkbox(
+        "매체 범위 전달", value=True, key="dg_transfer_include_medium"
     )
     media = tuple(MEDIA)
     medium = st.selectbox(
@@ -247,11 +278,19 @@ def confirm_transfer(
         index=media.index(pending.filters.medium),
         format_func=MEDIA.__getitem__,
         key="dg_transfer_medium",
+        disabled=not include_medium,
+    )
+    minimum = pending.filters.min_cooccurrence
+    include_minimum = st.checkbox(
+        f"최소 등장 캐릭터 수 전달 · {minimum:,}명",
+        value=True,
+        key="dg_transfer_include_minimum",
     )
     cancel, confirm = st.columns(2)
     if cancel.button("취소", key="dg_transfer_cancel"):
         workspace.transfer = None
         workspace.transfer_target = None
+        workspace.transfer_has_edits = False
         st.rerun()
     if confirm.button("보내기", key="dg_transfer_confirm"):
         try:
@@ -260,18 +299,27 @@ def confirm_transfer(
             workspace.transfer = None
             workspace.transfer_target = None
             st.rerun()
-        workspace.applied[target] = Conditions(
+        selected_keys = None if all_works and not work_keys else tuple(work_keys)
+        chosen = Conditions(
             AnalysisFilters(
-                medium=medium,
-                work_keys=tuple(work_keys) or None,
-                min_cooccurrence=workspace.applied[target].filters.min_cooccurrence
-                if target in workspace.applied
-                else DEFAULT_CANDIDATE_MINIMUM,
+                medium=medium if include_medium else retained.filters.medium,
+                works=() if include_works else retained.filters.works,
+                work_keys=selected_keys
+                if include_works
+                else retained.filters.work_keys,
+                min_cooccurrence=minimum
+                if include_minimum
+                else retained.filters.min_cooccurrence,
             ),
-            tuple(tropes),
+            tuple(tropes) if include_tropes else retained.tropes,
         )
-        st.session_state["dg_analysis_seed"] = True
+        if target == DISCOVERY:
+            workspace.incoming[target] = chosen
+        else:
+            workspace.applied[target] = chosen
+            st.session_state["dg_analysis_seed"] = True
         workspace.transfer = None
         workspace.transfer_target = None
+        workspace.transfer_has_edits = False
         navigate(target)
         st.rerun()

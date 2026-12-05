@@ -4,6 +4,7 @@ from urllib.parse import quote
 
 import streamlit as st
 
+PRIMARY = {"light": "#667342", "dark": "#B9CE89"}
 ON_PRIMARY = {"light": "#FFFFFF", "dark": "#273211"}
 GRAPH_SECONDARY = {"light": "#A6B385", "dark": "#8EA565"}
 MEDIA_COLORS = {"animated": "#4477AA", "live": "#CC8844", "unknown": "#88919E"}
@@ -40,15 +41,15 @@ def _icon_styles() -> str:
 _STYLES = """
 <style>
 [data-testid="stElementContainer"]:has(.ta-layout-marker) {display:none}
-[data-testid="stAppViewContainer"] {
-  --ta-on-primary: #FFFFFF; --ta-selection: #E8ECD9; --ta-muted: #6A715A;
-  --ta-nav-heading: #DCE1CE; --ta-text: #363C2D; --ta-surface: #FFFFFC;
-  --ta-primary: #667342;
-}
-[data-testid="stAppViewContainer"]:has(.ta-dark) {
-  --ta-on-primary: #273211; --ta-selection: #3A482B; --ta-muted: #B0BE9D;
-  --ta-nav-heading: #B0BE9D; --ta-text: #E8EEDC; --ta-surface: #292F22;
-  --ta-primary: #B9CE89;
+[data-testid="stApp"] {
+  --ta-on-primary: light-dark(#FFFFFF, #273211);
+  --ta-selection: light-dark(#E8ECD9, #3A482B);
+  --ta-muted: light-dark(#6A715A, #B0BE9D);
+  --ta-nav-heading: light-dark(#DCE1CE, #B0BE9D);
+  --ta-text: light-dark(#363C2D, #E8EEDC);
+  --ta-surface: light-dark(#FFFFFC, #292F22);
+  --ta-primary: light-dark(#667342, #B9CE89);
+  --ta-border: light-dark(#DCE1CE, #48553A);
 }
 [data-testid="stMainBlockContainer"] {
   width: calc(100% - 64px); max-width: 960px; padding: 32px 0 48px;
@@ -185,14 +186,28 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 .st-key-ta_candidate_list button {justify-content:flex-start;padding:8px 50% 8px 12px;text-align:left;border:0;border-radius:0}
 .st-key-ta_candidate_list button > div {justify-content:flex-start}
 .st-key-ta_candidate_list button p {font-size:14px}
-.ta-candidate-heading {display:grid;grid-template-columns:2fr repeat(4, .5fr);padding:6px 12px;font-size:13px;font-weight:600}
 .ta-candidate-stats {display:grid;grid-template-columns:repeat(4,1fr);font-size:13px;pointer-events:none}
 .st-key-ta_candidate_list [data-testid="stElementContainer"]:has(.ta-candidate-stats) {
   position:absolute;right:0;top:50%;transform:translateY(-50%);width:50%;pointer-events:none;
 }
 @container (width < 640px) {
-  .ta-candidate-heading {font-size:11px}
   .ta-candidate-stats {font-size:11px}
+}
+[class*="st-key-ta_result_row_"] button[kind="primary"] {
+  background:var(--ta-selection); color:var(--ta-text); border-color:var(--ta-primary);
+}
+[class*="st-key-ta_result_row_"] button p {overflow-wrap:anywhere}
+[class*="st-key-dg_sort_"] button {min-height:36px;line-height:1.2}
+.st-key-ta_detail_work_card {padding:20px;background:var(--ta-surface);border-color:var(--ta-border)}
+:is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns)
+  > div > [data-testid="stHorizontalBlock"] {gap:16px;align-items:start}
+@container (width < 800px) {
+  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns)
+    > div > [data-testid="stHorizontalBlock"] {flex-direction:column}
+  :is(.st-key-ta_detail_work_columns,.st-key-ta_detail_character_columns)
+    > div > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width:100%;flex:auto;min-width:0;
+  }
 }
 </style>
 """
@@ -225,8 +240,7 @@ requestAnimationFrame(() => {
 
 
 def render_styles(width: int = 960, *, navigation: bool = False) -> None:
-    dark = " ta-dark" if st.context.theme.type == "dark" else ""
-    marker = f'<span hidden class="ta-layout-marker ta-width-{width}{dark}"></span>'
+    marker = f'<span hidden class="ta-layout-marker ta-width-{width}"></span>'
     script = _UI_BEHAVIOR if navigation else ""
     st.html(
         marker + _STYLES + _icon_styles() + script, unsafe_allow_javascript=navigation

@@ -111,6 +111,7 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
             korean=entry.get("name_ko", ""),
             characters=len(ids),
             definition=entry.get("definition_ko", ""),
+            aliases=tuple(entry.get("aliases_ko", []) + entry.get("aliases_en", [])),
             works=len({dataset.characters[id_].work_key for id_ in ids}),
             media=frozenset(dataset.characters[id_].medium for id_ in ids),
         )

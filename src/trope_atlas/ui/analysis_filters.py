@@ -83,7 +83,7 @@ def render_scope_filters(
         default=[key for key in defaults.work_keys or () if key in labels],
         placeholder="작품명 검색 · 미선택 시 모든 작품",
     )
-    return medium, tuple(selected) or None
+    return medium, tuple(selected) if selected or defaults.work_keys == () else None
 
 
 def render_candidate_minimum(prefix: str, default: int, *, in_details: bool) -> int:

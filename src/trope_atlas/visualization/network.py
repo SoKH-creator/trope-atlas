@@ -72,6 +72,7 @@ def network_figure(
     positions: Mapping[str, tuple[float, float]] | None = None,
     node_color: str = "#009E73",
     highlight: frozenset[str] | None = None,
+    highlight_color: str | None = None,
 ) -> go.Figure:
     if positions is None:
         positions = layout_positions(graph)
@@ -92,14 +93,23 @@ def network_figure(
         selected = highlight == frozenset((a, b))
         ax, ay = positions[a]
         bx, by = positions[b]
+        if selected and highlight_color:
+            traces.append(
+                go.Scatter(
+                    x=[ax, bx],
+                    y=[ay, by],
+                    mode="lines",
+                    line=dict(color=highlight_color, width=width + 5),
+                    hoverinfo="skip",
+                    showlegend=False,
+                )
+            )
         traces.append(
             go.Scatter(
                 x=[ax, bx],
                 y=[ay, by],
                 mode="lines",
-                line=dict(
-                    color=color, width=width + 2 if selected else width, dash=dash
-                ),
+                line=dict(color=color, width=width, dash=dash),
                 opacity=1 if highlight is None or selected else 0.28,
                 hoverinfo="skip",
                 showlegend=False,
@@ -147,7 +157,18 @@ def network_figure(
                 marker=dict(
                     size=_scale(frequencies, 12, 36),
                     color=node_color,
-                    line=dict(color="white", width=1),
+                    line=dict(
+                        color=[
+                            highlight_color or node_color
+                            if highlight and node in highlight
+                            else "white"
+                            for node in graph
+                        ],
+                        width=[
+                            3 if highlight and node in highlight else 1
+                            for node in graph
+                        ],
+                    ),
                 ),
                 hovertemplate="%{text}<br>등장 캐릭터 %{customdata:,}명<extra></extra>",
                 showlegend=False,
