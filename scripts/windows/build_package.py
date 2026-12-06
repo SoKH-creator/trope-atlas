@@ -1,4 +1,4 @@
-"""Build the offline Windows x64 ZIP with a uv-managed CPython runtime."""
+"""Build the Windows x64 bootstrap ZIP or a local standalone ZIP."""
 
 import argparse
 import os
@@ -10,6 +10,7 @@ import sys
 from importlib.metadata import distributions
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "TropeAtlas-Windows-x64"
@@ -69,10 +70,10 @@ def run(*args, **kwargs):
     return subprocess.run(args, cwd=ROOT, check=True, **kwargs)
 
 
-def copy_app(destination):
-    tracked = run("git", "ls-files", "-z", "--", *APP_PATHS, capture_output=True)
+def copy_app(destination, paths=APP_PATHS):
+    tracked = run("git", "ls-files", "-z", "--", *paths, capture_output=True)
     entries = set(tracked.stdout.decode("utf-8").split("\0")) - {""}
-    missing = set(APP_PATHS) - {"src/trope_atlas"} - entries
+    missing = set(paths) - {"src/trope_atlas"} - entries
     if missing:
         raise ValueError(f"Missing tracked application files: {', '.join(sorted(missing))}")
     for entry in sorted(entries):
@@ -131,8 +132,22 @@ def stage_package(uv, work, offline):
     verify_wheel_licenses(dependencies)
     shutil.move(dependencies, runtime / "Lib/site-packages")
     copy_app(package)
-    for name in ("Start Trope Atlas.cmd", "launch.py", "실행 안내.txt"):
+    for name in ("Start Trope Atlas.cmd", "launch.py"):
         shutil.copyfile(Path(__file__).with_name(name), package / name)
+    shutil.copyfile(Path(__file__).with_name("Standalone Guide.txt"), package / "실행 안내.txt")
+    return package
+
+
+def stage_bootstrap(work):
+    package = work / NAME
+    copy_app(package, (*APP_PATHS, "pyproject.toml", "uv.lock"))
+    for source, target in (
+        ("Start Bootstrap.cmd", "Start Trope Atlas.cmd"),
+        ("bootstrap.ps1", "bootstrap.ps1"),
+        ("launch.py", "launch.py"),
+        ("실행 안내.txt", "실행 안내.txt"),
+    ):
+        shutil.copyfile(Path(__file__).with_name(source), package / target)
     return package
 
 
@@ -168,29 +183,40 @@ def verify_wheel_licenses(dependencies):
         raise ValueError(f"Missing wheel license for {name} {distribution.version}")
 
 
-def build(uv, output, offline):
+def build(uv, output, offline, *, standalone=False):
     output.mkdir(parents=True, exist_ok=True)
+    target = output / f"{NAME}.zip"
+    if target.exists():
+        with ZipFile(target) as previous:
+            was_standalone = f"{NAME}/runtime/python.exe" in previous.namelist()
+        if was_standalone != standalone:
+            raise ValueError("Choose a different output directory for this package type.")
     with TemporaryDirectory(prefix="build-", dir=output) as temporary:
         work = Path(temporary)
-        stage_package(uv, work, offline)
+        if standalone:
+            stage_package(uv, work, offline)
+        else:
+            stage_bootstrap(work)
         archive = shutil.make_archive(str(work / NAME), "zip", work, NAME)
-        return Path(archive).replace(output / f"{NAME}.zip")
+        return Path(archive).replace(target)
 
 
 def main():
-    if (
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--standalone", action="store_true", help="Bundle runtime for local review")
+    parser.add_argument("--uv", default="uv", help="Path to uv for standalone builds")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--offline", action="store_true", help="Use only cached wheels in standalone builds")
+    args = parser.parse_args()
+    if args.standalone and (
         sys.platform != "win32"
         or sys.version_info[:3] != PYTHON_VERSION
         or struct.calcsize("P") != 8
         or platform.machine().upper() != "AMD64"
     ):
         raise SystemExit("Run this builder with uv-managed Windows x64 CPython 3.12.16.")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--uv", default="uv", help="Path to uv executable")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist")
-    parser.add_argument("--offline", action="store_true", help="Use only cached wheels")
-    args = parser.parse_args()
-    print(build(args.uv, args.output.resolve(), args.offline))
+    output = args.output or ROOT / "dist" / ("standalone" if args.standalone else "bootstrap")
+    print(build(args.uv, output.resolve(), args.offline, standalone=args.standalone))
 
 
 if __name__ == "__main__":

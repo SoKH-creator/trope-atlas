@@ -9,12 +9,12 @@ Trope Atlas 자체 소스코드 및 데이터 생성기 코드는 MIT 조건으�
 - `src/trope_atlas/data/demo_seed/` 및 `src/trope_atlas/data/demo_seed_v2/` 각각의 `animated.csv`, `live.csv`, `metadata.json`, `manifest.json`
 - `examples/characters.csv`, `examples/demo_animated.csv`, `examples/demo_live.csv`
 
-v2 생성용 별도 입력인 `scripts/demo_v2/design/`의 `name_pools.json`, `trope_catalog.json`, `work_titles.txt`, `generation_config.json`은 공개 및 라이선스 적용 범위를 확인 중입니다. 생성기 Python 코드는 MIT입니다.
+v2 생성용 별도 입력인 `scripts/demo_v2/design/`의 `name_pools.json`, `trope_catalog.json`, `work_titles.txt`, `generation_config.json`에도 CC0 1.0을 적용합니다. 생성기 Python 코드는 MIT입니다.
 
-## Windows x64 실행 패키지
+## Windows x64 자동 설치형 ZIP
 
-아래는 Python Build Standalone 20261201의 CPython 3.12.16 및 `uv.lock`의 Windows 실행 의존성입니다.
-휠의 라이선스 원문, 저작권 고지 및 NOTICE는 패키지의 `runtime/Lib/site-packages/` 아래 각 휠의 `*.dist-info`와 라이브러리 디렉터리에 보존됩니다.
+공개 자동 설치형 ZIP의 구성은 자체 코드, 가상 데이터, 설치·실행 스크립트, 잠금 파일 및 문서입니다. uv, Python, 설치된 라이브러리, 휠 및 제3자 런타임 DLL은 사용자의 컴퓨터에서 공식 배포 출처를 통해 취득합니다.
+휠의 라이선스 원문, 저작권 고지 및 NOTICE는 설치 폴더의 `.runtime/venv/Lib/site-packages/` 아래 각 휠의 `*.dist-info`와 라이브러리 디렉터리에 보존됩니다.
 표의 라이선스는 패키지 수준 요약입니다. 네이티브 라이브러리와 프런트엔드 자산의 조건은 각 구성 요소 고지를 따릅니다.
 
 | 구성 요소 | 버전 | 라이선스 | 의존 관계 |
@@ -69,9 +69,9 @@ v2 생성용 별도 입력인 `scripts/demo_v2/design/`의 `name_pools.json`, `t
 
 ### 내장 구성 요소
 
-- CPython 3.12.16의 PSF License Version 2와 역사적 조건, bzip2 및 Windows 런타임 고지는 `runtime/LICENSE.txt`에 있습니다. OpenSSL 3.5.10은 OpenSSL Project Authors의 Apache-2.0 코드입니다. Expat 2.9.0, libffi 3.8.2, Tcl/Tk 8.6.15, liblzma 5.8.4, Python zlib 1.4 및 별도 zlib DLL 1.3.1의 고지는 `LICENSES/`와 `runtime/Tk-license.terms`에 있습니다. SQLite 3.54.1 코어는 퍼블릭 도메인으로 제공됩니다. [CPython 라이선스](https://docs.python.org/3.12/license.html) · [Python Build Standalone 소스와 릴리스](https://github.com/astral-sh/python-build-standalone/releases/tag/20261201) · [SQLite 권리 안내](https://sqlite.org/copyright.html)
-- Microsoft Visual C++ CRT와 OpenMP DLL은 Microsoft 저작권 및 배포 조건의 적용을 받습니다. Python 및 휠에 포함된 DLL의 별도 재배포 근거 확인이 남아 있습니다. [Visual Studio 2022 재배포 목록](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution) · [Visual Studio 2026 재배포 목록](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)
-- NumPy의 OpenBLAS 0.3.34.237.2와 SciPy의 OpenBLAS 0.3.31.dev에는 LAPACK과 GCC 런타임이 포함됩니다. BSD 및 GCC Runtime Library Exception 3.1과 GPLv3 전문은 각 휠 LICENSE에 있습니다. 배포할 두 바이너리의 정확한 빌드 근거와 해당 소스 제공 범위는 확인 중입니다. [NumPy용 OpenBLAS 빌드 자료](https://pypi.org/project/scipy-openblas64/0.3.34.237.2/) · [GCC 예외 설명](https://www.gnu.org/licenses/gcc-exception-3.1-faq.html)
+- CPython 3.12.16의 PSF License Version 2와 역사적 조건, bzip2 및 Windows 런타임 고지는 설치된 CPython 디렉터리의 `LICENSE.txt`에 있습니다. OpenSSL 3.5.10은 OpenSSL Project Authors의 Apache-2.0 코드입니다. Expat 2.9.0, libffi 3.8.2, Tcl/Tk 8.6.15, liblzma 5.8.4, Python zlib 1.4 및 별도 zlib DLL 1.3.1의 고지는 `LICENSES/`와 설치된 CPython 디렉터리의 Tcl/Tk 고지에 있습니다. SQLite 3.54.1 코어는 퍼블릭 도메인으로 제공됩니다. [CPython 라이선스](https://docs.python.org/3.12/license.html) · [Python Build Standalone 소스와 릴리스](https://github.com/astral-sh/python-build-standalone/releases/tag/20261201) · [SQLite 권리 안내](https://sqlite.org/copyright.html)
+- Microsoft Visual C++ CRT와 OpenMP DLL은 Microsoft 저작권 및 배포 조건의 적용을 받습니다. 독립 실행형으로 전환하는 경우 별도 재배포 근거를 추가로 확인해야 합니다. [Visual Studio 2022 재배포 목록](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution) · [Visual Studio 2026 재배포 목록](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)
+- NumPy의 OpenBLAS 0.3.34.237.2와 SciPy의 OpenBLAS 0.3.31.dev에는 LAPACK과 GCC 런타임이 포함됩니다. BSD 및 GCC Runtime Library Exception 3.1과 GPLv3 전문은 각 휠 LICENSE에 있습니다. 독립 실행형에 포함할 두 바이너리의 정확한 빌드 근거와 해당 소스 제공 범위는 확인 중입니다. [NumPy용 OpenBLAS 빌드 자료](https://pypi.org/project/scipy-openblas64/0.3.34.237.2/) · [GCC 예외 설명](https://www.gnu.org/licenses/gcc-exception-3.1-faq.html)
 - Streamlit 1.68.0는 Streamlit Inc. (2018–2022)와 Snowflake Inc. (2022–2026)의 저작권 고지를 포함합니다. 해당 버전의 [Apache-2.0 전문](LICENSES/Apache-2.0.txt)을 동봉합니다. Plotly.py의 Plotly.js 4.1.1과 Streamlit 프런트엔드 잠금의 Plotly.js 4.3.0, deck.gl 9.4.1, KaTeX 고지 및 Plotly.py·PyDeck 번들의 MapLibre GL JS 6.9.0·5.14.0 고지는 `LICENSES/`에 있습니다. 기존 휠의 번들 내 고지와 Plotly labextension 고지도 보존합니다. 프런트엔드 전체의 전이 의존성 고지 대조는 확인 중입니다.
 - Streamlit에 포함된 Adobe Source Code Variable 1.026, Source Sans 3 Variable 3.052, Source Serif 4 Variable 4.005의 SIL OFL 1.1과 저작권·예약 이름 고지는 각각 `LICENSES/Source-*.txt`에 있습니다. KaTeX 폰트는 Design Science, Inc. (2009–2010), Khan Academy (2014–2018)의 저작권 및 폰트별 Reserved Font Name을 파일 내에 보존합니다. [SIL OFL 1.1 전문](LICENSES/OFL-1.1.txt)
 - Material Symbols Rounded 2.980 · Copyright 2026 Google LLC. All Rights Reserved. [Apache-2.0 전문](LICENSES/Apache-2.0.txt) · [Google Material Symbols 이용 조건](https://developers.google.com/fonts/docs/material_symbols)
@@ -84,7 +84,7 @@ certifi 2026.11.20은 CA 번들 `certifi/cacert.pem`을 포함합니다. tqdm 4.
 - [certifi 2026.11.20 소스](https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz)
 - [tqdm 4.70.1 소스](https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz)
 
-pytest·Ruff 및 그 개발 의존성과 빌드 도구 uv·Hatchling은 Windows 실행 패키지 구성에 포함되지 않습니다.
+pytest·Ruff 및 개발 의존성과 Hatchling은 사용자 실행 환경에 설치되지 않습니다.
 
 ## 연구 및 데이터 출처
 
