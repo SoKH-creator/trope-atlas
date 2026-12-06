@@ -1,5 +1,6 @@
 """Opt-in smoke test against the actual Windows distribution ZIP."""
 
+import json
 import os
 import re
 import socket
@@ -7,6 +8,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -29,6 +31,8 @@ stop = Path(sys.argv[1])
 msvcrt.kbhit = stop.exists
 msvcrt.getwch = lambda: '\\r'
 def capture_url(url):
+    if os.environ.get("TROPE_ATLAS_TEST_BROWSER_FAILURE"):
+        raise OSError("browser unavailable")
     temporary = stop.with_suffix('.tmp')
     temporary.write_text(url, encoding='utf-8')
     temporary.replace(stop.with_suffix('.url'))
@@ -135,8 +139,12 @@ def test_packaged_server_lifecycle(package, monkeypatch):
     python = package / "runtime/python.exe"
     with socket.socket() as occupied:
         occupied.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        occupied.bind(("127.0.0.1", 8501))
-        occupied.listen()
+        try:
+            occupied.bind(("127.0.0.1", 8501))
+            occupied.listen()
+        except OSError as error:
+            if error.winerror != 10048:
+                raise
         for attempt in range(2):
             stop = package / f"stop-{attempt}"
             command = [python, "-I", "-B", "-X", "utf8", "-c", LAUNCH, stop]
@@ -152,23 +160,52 @@ def test_packaged_server_lifecycle(package, monkeypatch):
                     assert launcher.poll() is None, launcher.stdout.read().decode("utf-8")
                     url = handoff.read_text(encoding="utf-8")
                     assert url.startswith("http://127.0.0.1:")
-                    assert not url.endswith(":8501")
-                    with urlopen(url + "/_stcore/health", timeout=5) as response:
+                    port = urlsplit(url).port
+                    assert port != 8501
+                    with urlopen(url + "_stcore/health", timeout=5) as response:
                         assert response.read().strip() == b"ok"
                     with urlopen(url, timeout=5) as response:
                         assert b"Streamlit" in response.read()
-                    duplicate = subprocess.run(
-                        command, cwd=package, capture_output=True, timeout=10
+                    handoff.unlink()
+                    duplicate = subprocess.run(command, cwd=package, capture_output=True, timeout=10)
+                    assert duplicate.returncode == 0, duplicate.stdout.decode("utf-8")
+                    assert handoff.read_text(encoding="utf-8") == url
+                    assert launcher.poll() is None
+                    handoff.unlink()
+                    failed_browser = subprocess.run(
+                        command, cwd=package, capture_output=True, timeout=10,
+                        env={**os.environ, "TROPE_ATLAS_TEST_BROWSER_FAILURE": "1"},
                     )
-                    assert duplicate.returncode == 1
-                    assert "이미 Trope Atlas가 실행 중" in duplicate.stdout.decode("utf-8")
+                    assert failed_browser.returncode == 1
+                    assert url in failed_browser.stdout.decode("utf-8")
+                    assert not handoff.exists()
+                    state = package / "data/launcher-session.json"
+                    original = state.read_bytes()
+                    port, route, pid, folder = json.loads(original)
+                    try:
+                        for record in (
+                            [port, route, pid, str(package.parent)],
+                            [port, route, os.getpid(), folder],
+                            None,
+                        ):
+                            if record is None:
+                                state.unlink()
+                            else:
+                                state.write_text(json.dumps(record), encoding="utf-8")
+                            rejected = subprocess.run(
+                                command, cwd=package, capture_output=True, timeout=10,
+                            )
+                            assert rejected.returncode == 1
+                            assert url not in rejected.stdout.decode("utf-8")
+                            assert not handoff.exists()
+                    finally:
+                        state.write_bytes(original)
                 finally:
                     stop.touch()
                     launcher.wait(timeout=15)
                 assert launcher.returncode == 0
                 with pytest.raises(OSError):
-                    with socket.create_connection(("127.0.0.1", int(url.rsplit(":", 1)[1])),
-                                                  timeout=1):
+                    with socket.create_connection(("127.0.0.1", port), timeout=1):
                         pass
     assert not (package / "must-not-use").exists()
 

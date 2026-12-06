@@ -40,6 +40,22 @@ function Invoke-Uv {
     if ($LASTEXITCODE -ne 0) { throw "uv 작업 실패 (종료 코드 $LASTEXITCODE)" }
 }
 
+function Test-LauncherActive {
+    $stream = $null
+    try {
+        $stream = [IO.File]::Open((Join-Path $data 'launcher.lock'), 'Open', 'ReadWrite', 'ReadWrite')
+        $stream.Lock(0, 1)
+        return $false
+    } catch [IO.FileNotFoundException] {
+        return $false
+    } catch [IO.IOException] {
+        if (($_.Exception.HResult -band 0xffff) -ne 33) { throw }
+        return $true
+    } finally {
+        if ($stream) { $stream.Dispose() }
+    }
+}
+
 try {
     Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1')
     Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Archive/Microsoft.PowerShell.Archive.psd1')
@@ -51,8 +67,18 @@ try {
         $lock = [IO.File]::Open((Join-Path $data 'bootstrap.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
     } catch [IO.IOException] {
         if (($_.Exception.HResult -band 0xffff) -ne 32) { throw }
-        Write-Host '이 폴더에서 이미 Trope Atlas가 실행 중입니다. 기존 창을 이용하세요.'
+        if ((Test-LauncherActive) -and (Test-Path -LiteralPath $python -PathType Leaf)) {
+            & $python -I -B -X utf8 'launch.py' --reconnect
+            if ($LASTEXITCODE -ne 3) { exit $LASTEXITCODE }
+        }
+        Write-Host '이 폴더에서 Trope Atlas를 설치하거나 시작하고 있습니다. 잠시 후 다시 실행하세요.'
         exit 1
+    }
+
+    # The launcher can still own its lock if the previous bootstrap was interrupted.
+    if ((Test-LauncherActive) -and (Test-Path -LiteralPath $python -PathType Leaf)) {
+        & $python -I -B -X utf8 'launch.py' --reconnect
+        if ($LASTEXITCODE -ne 3) { exit $LASTEXITCODE }
     }
 
     # Keep uv configuration and the managed interpreter scoped to this process and folder.
