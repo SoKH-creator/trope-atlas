@@ -45,7 +45,7 @@ DEMO_V2_HASHES = {
 }
 DEMO_SOURCES = (DEMO_SOURCE, DEMO_V2_SOURCE)
 DEMO_V2_NAME = "Trope Atlas 가상 캐릭터 시연"
-DEMO_V2_CREDIT = f"{DEMO_V2_SOURCE} · 버전 2 · seed 120052 · 가상 데이터 · CC0-1.0 선언"
+DEMO_V2_CREDIT = f"{DEMO_V2_SOURCE} · 버전 2 · seed 120052 · 가상 데이터 · CC0-1.0 적용 확인 중"
 
 
 def _v2_bytes(filename: str) -> bytes:

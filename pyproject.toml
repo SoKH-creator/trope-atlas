@@ -40,6 +40,8 @@ only-include = [
     "docs",
     "examples",
     "LICENSE",
+    "LICENSES/Apache-2.0.txt",
+    "THIRD_PARTY_NOTICES.md",
     "pyproject.toml",
     "README.md",
     "scripts",

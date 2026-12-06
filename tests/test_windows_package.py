@@ -84,7 +84,12 @@ def package(tmp_path, monkeypatch):
         assert {
             path.split("/")[0] for path in paths
         } == {".streamlit", "src", "runtime", "app.py", "LICENSE", "README.md", "AI_USAGE.md",
+              "THIRD_PARTY_NOTICES.md", "LICENSES",
               "Start Trope Atlas.cmd", "launch.py", "실행 안내.txt", "examples"}
+        assert {path for path in paths if path.startswith("LICENSES/")} == {
+            "LICENSES/Apache-2.0.txt",
+        }
+        assert {"runtime/LICENSE.txt", "runtime/Tk-license.terms"} <= set(paths)
         for path in paths:
             if path.startswith("src/") and not path.endswith(".py"):
                 assert re.fullmatch(
