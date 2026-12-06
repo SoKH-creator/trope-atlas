@@ -18,6 +18,11 @@ from trope_atlas.analysis.character_map import (
 from trope_atlas.analysis.filters import AnalysisFilters
 from trope_atlas.data.demo import DEMO_V2_SOURCE
 from trope_atlas.data.text import search_key
+from trope_atlas.ui.resources import (
+    MAP_GUIDANCE,
+    SHARED_TROPES_GUIDANCE,
+    SIMILARITY_GUIDANCE,
+)
 
 from . import submission_scope
 from .browse import open_detail
@@ -175,6 +180,7 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
         state.selections["character"] = focus
 
     st.header(MAP)
+    st.caption(MAP_GUIDANCE)
     _conditions(state, catalog)
     from .eras import ERAS
     from .portal import DISCOVERY
@@ -251,7 +257,7 @@ def _cached_fit(state, attr, identity, fit, validate, *, run):
 
 def _overall(state, workspace, catalog, population, visible, highlighted, validate):
     st.caption(
-        "지도는 전체 스냅샷의 트로프 기록을 2차원으로 배치합니다. 좌표축에 특성 의미는 없으며, 지도 거리와 원본 유사도는 별개입니다. 분석 범위 밖은 숨깁니다."
+        "지도는 전체 스냅샷의 트로프 기록을 2차원으로 배치합니다. 좌표축에 특성 의미는 없으며, 분석 범위 밖은 숨깁니다."
     )
     st.session_state["d5_projection"] = state.projection
     projection = st.radio(
@@ -464,6 +470,7 @@ def _similarity(
     with st.container(key=layout):
         listing, details = st.columns((2, 1))
         with listing:
+            st.caption(SIMILARITY_GUIDANCE)
             choice = render_selectable_results(
                 rows,
                 columns,
@@ -492,6 +499,7 @@ def _similarity(
                 row = next(row for row in rows if row.character_id == choice)
                 _entity(workspace, catalog, choice, "similar")
                 st.caption(f"공통 트로프 {len(row.shared)}개")
+                st.caption(SHARED_TROPES_GUIDANCE)
                 _evidence(catalog, row.shared)
     validate_panel(validate)
 

@@ -55,6 +55,7 @@ from trope_atlas.ui.explorer import (
     retain_expansion_selection,
     validate_panel,
 )
+from trope_atlas.ui.guidance import render_data_guidance, render_data_intro
 from trope_atlas.ui.labels import trope_label
 from trope_atlas.ui.portal import (
     ANALYSIS,
@@ -72,6 +73,7 @@ from trope_atlas.ui.portal import (
     render_navigation,
 )
 from trope_atlas.ui.resources import (
+    ASSOCIATION_GUIDANCE,
     CONFIDENCE,
     DEMO_NOTICE,
     DEMO_V2_NOTICE,
@@ -124,7 +126,7 @@ def render_home() -> None:
     )
     render_styles(width, navigation=active)
     if not active:
-        st.title("Trope Atlas")
+        render_data_intro()
     show_controls = not active or route == MANAGEMENT
     reuse = False
     remember = False
@@ -159,11 +161,6 @@ def render_home() -> None:
     else:
         source = st.session_state["data_source"]
     allowed = source in sources
-    if not allowed:
-        st.info(_BLOCKED)
-        st.link_button(
-            "ALOHA 연구진 배포 페이지", "https://cs.uwaterloo.ca/~jhoey/research/aloha/"
-        )
     if show_controls and source == _DEMO_SOURCE:
         source_area.caption(DEMO_NOTICE)
     elif show_controls and source == DEMO_V2_NAME:
@@ -179,6 +176,16 @@ def render_home() -> None:
         remember = source_area.checkbox("다음 시작에 이 선택 저장", key="dg_remember")
     if show_controls and source == _STORE_SOURCE:
         reload_requested = _local_csv_controls() or reload_requested
+    if not allowed:
+        source_area.info(_BLOCKED)
+        source_area.caption(
+            "로컬 ALOHA는 출처 안내용입니다. CSV 등록은 로컬 SQLite에서 진행합니다."
+        )
+        source_area.link_button(
+            "ALOHA 연구진 배포 페이지", "https://cs.uwaterloo.ca/~jhoey/research/aloha/"
+        )
+    if not active:
+        render_data_guidance()
     if (
         active
         and route == MANAGEMENT
@@ -791,6 +798,7 @@ def _render_association(
         with first, st.container(key="ta_metric_core_1", border=True):
             st.metric(LIFT, _format_metric(result.lift))
             st.caption("1은 두 트로프가 독립일 때의 기대 수준입니다.")
+            st.caption(ASSOCIATION_GUIDANCE)
             swatches = " · ".join(
                 f'<span style="color:{color}">●</span> {label}'
                 for color, label in zip(

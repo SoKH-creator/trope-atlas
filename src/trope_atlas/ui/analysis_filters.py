@@ -6,7 +6,7 @@ import streamlit as st
 from trope_atlas.analysis import AnalysisFilters
 from trope_atlas.data import Dataset, Medium, WorkKey
 from trope_atlas.ui.labels import work_label
-from trope_atlas.ui.resources import MEDIA
+from trope_atlas.ui.resources import EXPANSION_MINIMUM_GUIDANCE, MEDIA
 
 _MEDIUM = "analysis_medium"
 _WORKS = "analysis_works"
@@ -88,14 +88,11 @@ def render_scope_filters(
 
 def render_candidate_minimum(prefix: str, default: int, *, in_details: bool) -> int:
     settings = st.expander("세부 설정") if in_details else st.container()
-    if in_details:
-        settings.caption(
-            "함께 등장한 캐릭터 수가 너무 적은 조합을 후보 목록에서 제외합니다."
-        )
     return settings.number_input(
         "최소 등장 캐릭터 수",
         min_value=1,
         step=1,
         value=default,
         key=prefix + "minimum",
+        help=EXPANSION_MINIMUM_GUIDANCE,
     )

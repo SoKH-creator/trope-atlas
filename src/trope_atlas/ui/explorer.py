@@ -13,7 +13,7 @@ from trope_atlas.data.search import (
 )
 from trope_atlas.ui.labels import character_label, trope_label, work_label
 from trope_atlas.ui.pagination import render_page_numbers
-from trope_atlas.ui.resources import LIFT, MEDIA, SUPPORT
+from trope_atlas.ui.resources import EXPANSION_DRAFT_GUIDANCE, LIFT, MEDIA, SUPPORT
 from trope_atlas.ui.result_table import (
     ordered_rows,
     page_slice,
@@ -239,9 +239,7 @@ def _render_expansion_page(
     top, page, pages = page_slice(ordered, page_state, page_name, candidate_limit)
     offset = (page - 1) * candidate_limit
     draft = st.session_state.get(draft_widget, ())
-    st.caption(
-        "후보를 클릭하여 조합에 추가하거나 제거할 수 있습니다. 분석 실행 시 반영됩니다."
-    )
+    st.caption(EXPANSION_DRAFT_GUIDANCE)
     st.caption(f"후보 {total:,}개 중 {offset + 1:,}–{offset + len(top):,} 표시")
     render_page_numbers(page_state, page_name, page, pages, "top")
     render_sort_headers(

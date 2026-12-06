@@ -22,3 +22,17 @@ DEMO_V2_DETAILS = (
     "발견되는 조합을 실제 창작 경향이나 인과관계의 근거로 해석할 수 없습니다. "
     "명칭은 독자 작성했으며 실존 대상과 우연히 일치할 수 있습니다."
 )
+
+
+ASSOCIATION_GUIDANCE = "향상도는 각 트로프의 등장 빈도를 고려한 동시 등장 지표입니다. 실제 등장 수와 함께 확인해 주세요."
+EXPANSION_MINIMUM_GUIDANCE = (
+    "기존 조합과 후보 트로프를 모두 가진 캐릭터의 최소 등장 수를 지정합니다."
+)
+EXPANSION_DRAFT_GUIDANCE = "후보 선택 후 분석 실행을 눌러야 변경된 조합이 적용됩니다."
+TRANSFER_GUIDANCE = "마지막으로 분석을 실행하여 적용한 조건을 전달합니다."
+CANDIDATE_GUIDANCE = "발견된 조합은 설정한 통계 조건을 충족하는 유형 후보입니다."
+MAP_GUIDANCE = "지도상의 거리와 실제 트로프 유사도는 다를 수 있습니다."
+SIMILARITY_GUIDANCE = (
+    "동일 작품이나 유사한 장르의 캐릭터는 높은 유사도를 보일 수 있습니다."
+)
+SHARED_TROPES_GUIDANCE = "기준 캐릭터와 비교 캐릭터에게 모두 기록된 트로프입니다."

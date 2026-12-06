@@ -14,12 +14,18 @@ from trope_atlas.ui.analysis_filters import DEFAULT_CANDIDATE_MINIMUM
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
 from trope_atlas.ui.character_map import DISPLAY, HIGHLIGHT, MAP, POPULATION, render_map
 from trope_atlas.ui.eras import ERAS, render_eras
+from trope_atlas.ui.guidance import (
+    render_guide,
+    render_home_intro,
+    render_project_intro,
+)
 from trope_atlas.ui.resources import (
     DEMO_NOTICE,
     DEMO_V2_DETAILS,
     DEMO_V2_NOTICE,
     KIND_LABELS,
     MEDIA,
+    TRANSFER_GUIDANCE,
 )
 from trope_atlas.ui.workspace import Conditions, Workspace
 
@@ -35,8 +41,8 @@ MENU_GROUPS = (
     ("분석 결과 시각화", (MAP, ERAS), ("scatter_plot", "timeline")),
     (
         "데이터 및 안내",
-        ("데이터 현황", "분석 방법", MANAGEMENT),
-        ("database", "description", "settings"),
+        ("데이터 현황", "분석 방법", "프로젝트 소개", MANAGEMENT),
+        ("database", "description", "info", "settings"),
     ),
 )
 
@@ -109,14 +115,15 @@ def render_portal(
     state: Workspace, dashboard, catalog, *, sources: set[str], metadata=None
 ) -> None:
     with st.container(key="ta_portal"):
-        brand, links = st.columns((2, 3), vertical_alignment="center")
-        brand.subheader("Trope Atlas")
+        links = st.container()
         for col, page in zip(
-            links.columns(3), (SEARCH, MANAGEMENT, "분석 방법"), strict=True
+            links.columns(5),
+            (SEARCH, "데이터 현황", MANAGEMENT, "분석 방법", "프로젝트 소개"),
+            strict=True,
         ):
             col.button(
                 page,
-                key=f"ta_top_{page}",
+                key="ta_portal_data" if page == "데이터 현황" else f"ta_top_{page}",
                 on_click=navigate,
                 args=(page,),
                 width="stretch",
@@ -126,10 +133,7 @@ def render_portal(
         elif DEMO_SOURCE in sources:
             st.caption(DEMO_NOTICE)
         with st.container(key="ta_hero"):
-            st.html(
-                '<div class="ta-hero-text"><h1>캐릭터 유형을 발견하다</h1>'
-                "<p>트로프 조합으로 캐릭터의 공통점과 변화를 탐색합니다.</p></div>"
-            )
+            render_home_intro()
             search_form(state, catalog, metadata=metadata)
         dashboard(compact=True)
         cards = (
@@ -152,28 +156,6 @@ def render_portal(
                         args=(page,),
                         width="stretch",
                     )
-        with st.expander("프로젝트 소개 · 분석 방법 · 데이터 현황 및 출처"):
-            render_methods(DEMO_V2_SOURCE in sources)
-            st.button(
-                "데이터 현황",
-                key="ta_portal_data",
-                on_click=navigate,
-                args=("데이터 현황",),
-            )
-
-
-def render_methods(v2: bool = False) -> None:
-    if v2:
-        st.write(DEMO_V2_DETAILS)
-    st.write(
-        "등장 비율(Support)은 분석 범위에서 트로프 또는 조합이 등장하는 캐릭터의 비율입니다."
-    )
-    st.write(
-        "연관성(lift)은 관측 동시 등장 수를 독립일 때의 기대 등장 수로 나눈 값입니다."
-    )
-    st.write(
-        "조건부 등장 비율(Confidence, A → B)은 A를 가진 캐릭터 중 B도 가진 비율입니다."
-    )
 
 
 def render_navigation(
@@ -214,8 +196,9 @@ def render_navigation(
     elif route == ERAS and submission_scope.SHOW_ERAS:
         render_eras(dataset, workspace, catalog, analysis)
     elif route == "분석 방법":
-        st.header(route)
-        render_methods(DEMO_V2_SOURCE in sources)
+        render_guide()
+    elif route == "프로젝트 소개":
+        render_project_intro()
 
 
 @st.dialog("분석 조건 전달", on_dismiss="ignore")
@@ -263,10 +246,8 @@ def confirm_transfer(
         retained = Conditions(current.filters, current.tropes)
     elif target == ERAS and workspace.eras:
         retained = workspace.eras.conditions
-    if workspace.transfer_has_edits:
-        st.caption(
-            "현재 적용된 분석 조건을 전달합니다. 미적용 편집 내용은 포함되지 않습니다."
-        )
+    if st.session_state.get("dg_route") in {ANALYSIS, DISCOVERY}:
+        st.caption(TRANSFER_GUIDANCE)
     if workspace.transfer_context:
         st.caption(workspace.transfer_context)
     accept_exclusion = True

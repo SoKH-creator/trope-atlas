@@ -75,7 +75,8 @@ def test_applied_transfer_preserves_entire_and_and_defers_discovery():
     transfer.click().run()
     assert app.multiselect(key="dg_transfer_tropes").value == [a, b, c, d]
     assert any(
-        "미적용 편집 내용은 포함되지 않습니다" in item.value for item in app.caption
+        "마지막으로 분석을 실행하여 적용한 조건을 전달합니다." in item.value
+        for item in app.caption
     )
     app.button(key="dg_transfer_cancel").click().run()
     assert app.multiselect(key="evidence_extra").value == []

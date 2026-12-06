@@ -26,6 +26,7 @@ _ICON_PATHS = {
     "timeline": "M3 17l5-6 5 2 7-7M4 21h16",
     "database": "M4 6v12c0 2 4 3 8 3s8-1 8-3V6M4 12c0 2 4 3 8 3s8-1 8-3M20 6c0 2-4 3-8 3S4 8 4 6s4-3 8-3 8 1 8 3Z",
     "description": "M5 3h10l4 4v14H5zM8 10h8m-8 4h8m-8 4h6",
+    "info": "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM12 11v6m0-10h.01",
     "settings": "m10 3-1 3-3 1-3 3 2 2-1 4 3 3 3-1 2 3 4-2 1-3 4-1v-4l-3-2-1-4-4-1-2 2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
 }
 
@@ -115,14 +116,26 @@ button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-pri
 [data-testid="stDialog"]:has(.st-key-ta_enlarged_chart) [role="dialog"] {width:min(94vw,1600px);max-width:none}
 [data-testid="stForm"]:has(.st-key-dg_search) {max-width:720px}
 .st-key-ta_search_box {max-width:720px}
+.st-key-ta_guide_cards > [data-testid="stVerticalBlock"] {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.st-key-ta_guide [data-testid="stMarkdownContainer"] table {max-width:100%}
+.st-key-ta_guide [data-testid="stMarkdownContainer"] :is(th,td) {
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+@media (max-width:768px) {
+  .st-key-ta_guide_cards > [data-testid="stVerticalBlock"] {grid-template-columns:1fr}
+}
 .st-key-ta_hero .st-key-ta_search_box {margin-inline:auto}
 .st-key-ta_search_suggestions button {min-height:40px; text-align:left; justify-content:flex-start}
 .st-key-ta_search_suggestions button:is(:focus-visible, :hover) {
   outline:2px solid var(--ta-primary); outline-offset:-2px; background:var(--ta-selection)
 }
 [data-testid="stForm"]:has(.st-key-dg_search) [data-testid="stTextInputRootElement"], [data-testid="stForm"]:has(.st-key-dg_search) button {min-height:44px}
-.ta-hero-text {text-align:center}
-.ta-hero-text h1 {padding:0; margin:0 0 8px; font-size:36px; line-height:1.2}
+.st-key-ta_home_intro [data-testid="stMarkdownContainer"] {text-align:center}
+.st-key-ta_home_intro [data-testid="stMarkdownContainer"] h1 {padding:0; margin:0 0 8px; font-size:36px; line-height:1.2}
 .st-key-ta_metrics {text-align:center}
 .st-key-ta_metrics [data-testid="stMetricValue"] * {font-size:28px; color:var(--ta-primary); text-align:center}
 .st-key-ta_metrics [data-testid="stMetricLabel"] p {font-size:13px; color:var(--ta-muted)}

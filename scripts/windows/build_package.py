@@ -45,6 +45,16 @@ def copy_app(destination):
         if relative.parts[0] == "src" and not (
             relative.suffix == ".py"
             or (
+                relative.parent == Path("src/trope_atlas/ui/copy")
+                and relative.name
+                in {
+                    "HOME.md",
+                    "PROJECT_INTRO.md",
+                    "ANALYSIS_GUIDE.md",
+                    "DATA_SELECTION.md",
+                }
+            )
+            or (
                 relative.parent.name in {"demo_seed", "demo_seed_v2"}
                 and relative.name in {"animated.csv", "live.csv", "manifest.json", "metadata.json"}
             )

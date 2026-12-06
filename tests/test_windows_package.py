@@ -88,8 +88,10 @@ def package(tmp_path, monkeypatch):
         for path in paths:
             if path.startswith("src/") and not path.endswith(".py"):
                 assert re.fullmatch(
-                    r"src/trope_atlas/data/demo_seed(?:_v2)?/"
-                    r"(?:animated\.csv|live\.csv|manifest\.json|metadata\.json)", path
+                    r"src/trope_atlas/(?:data/demo_seed(?:_v2)?/"
+                    r"(?:animated\.csv|live\.csv|manifest\.json|metadata\.json)"
+                    r"|ui/copy/(?:HOME|PROJECT_INTRO|ANALYSIS_GUIDE|DATA_SELECTION)\.md)",
+                    path,
                 )
             assert not path.endswith((".sqlite", ".sqlite3", ".db", ".store-key"))
         assert {path for path in paths if path.startswith("examples/")} == {

@@ -26,7 +26,7 @@ from trope_atlas.ui.analysis_filters import work_labels
 from trope_atlas.ui.explorer import render_evidence, render_expansion, validate_panel
 from trope_atlas.ui.labels import trope_label
 from trope_atlas.ui.portal import ANALYSIS, DISCOVERY, ERAS, MAP, available_route
-from trope_atlas.ui.resources import LIFT, MEDIA, SUPPORT
+from trope_atlas.ui.resources import CANDIDATE_GUIDANCE, LIFT, MEDIA, SUPPORT
 from trope_atlas.ui.result_table import (
     ordered_rows,
     render_selectable_results,
@@ -233,6 +233,7 @@ def _render_automatic_results(dataset, workspace, applied, validate, open_charac
     validate_panel(validate)
     settings, result = applied.settings, applied.result
     rows = result.candidates
+    st.caption(CANDIDATE_GUIDANCE)
     sizes = ", ".join(map(str, settings.sizes))
     st.caption(
         f"실행 조건 · 조합 크기 {sizes} · 최소 {settings.min_count:,}명 · "
