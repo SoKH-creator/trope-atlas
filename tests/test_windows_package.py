@@ -83,7 +83,7 @@ def package(tmp_path, monkeypatch):
         ]
         assert {
             path.split("/")[0] for path in paths
-        } == {".streamlit", "src", "runtime", "app.py", "LICENSE",
+        } == {".streamlit", "src", "runtime", "app.py", "LICENSE", "README.md", "AI_USAGE.md",
               "Start Trope Atlas.cmd", "launch.py", "실행 안내.txt", "examples"}
         for path in paths:
             if path.startswith("src/") and not path.endswith(".py"):

@@ -16,6 +16,8 @@ APP_PATHS = (
     "app.py",
     ".streamlit/config.toml",
     "LICENSE",
+    "README.md",
+    "AI_USAGE.md",
     "src/trope_atlas",
     "examples/README.md",
     "examples/characters.csv",

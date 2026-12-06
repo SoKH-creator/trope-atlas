@@ -24,9 +24,9 @@ DEMO_V2_DETAILS = (
 )
 
 
-ASSOCIATION_GUIDANCE = "향상도는 각 트로프의 등장 빈도를 고려한 동시 등장 지표입니다. 실제 등장 수와 함께 확인해 주세요."
+ASSOCIATION_GUIDANCE = "연관성(Lift)은 각 트로프의 등장 빈도를 고려한 동시 등장 지표입니다. 실제 등장 수와 함께 확인해 주세요."
 EXPANSION_MINIMUM_GUIDANCE = (
-    "기존 조합과 후보 트로프를 모두 가진 캐릭터의 최소 등장 수를 지정합니다."
+    "기존 조합과 후보 트로프를 모두 가진 캐릭터의 최소 인원수를 지정합니다."
 )
 EXPANSION_DRAFT_GUIDANCE = "후보 선택 후 분석 실행을 눌러야 변경된 조합이 적용됩니다."
 TRANSFER_GUIDANCE = "마지막으로 분석을 실행하여 적용한 조건을 전달합니다."

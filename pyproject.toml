@@ -33,6 +33,7 @@ select = ["E4", "E7", "E9", "F", "I"]
 [tool.hatch.build.targets.sdist]
 only-include = [
     ".github",
+    "AI_USAGE.md",
     ".streamlit/config.toml",
     "app.py",
     "data/README.md",
