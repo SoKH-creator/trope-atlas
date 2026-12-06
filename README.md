@@ -49,7 +49,9 @@ Windows 실행 패키지는 공개 릴리스에서 제공할 예정입니다.
 
 처음 사용하는 경우 기본으로 선택된 **Trope Atlas 가상 캐릭터 시연**을 이용하는 것을 권장합니다.
 
-최초 설치에는 인터넷 연결과 저장 공간이 필요합니다. 관리자 권한은 필요하지 않습니다. 정상 설치 이후에는 별도의 재설치 없이 프로그램을 실행할 수 있으며, 동봉된 가상 시연 데이터는 인터넷 연결 없이 분석할 수 있습니다.
+최초 실행에서 설치하려면 인터넷 연결과 2 GB 이상의 여유 공간이 필요합니다. 관리자 권한이나 사전 개발 환경 구성은 필요하지 않습니다. 정상 설치 이후에는 `.runtime/`의 전용 실행 환경을 재사용하며, 동봉한 시연 데이터와 등록한 로컬 데이터를 오프라인에서 분석할 수 있습니다.
+
+사용자 데이터와 분석 파일은 `data/`에 저장됩니다. 실행 환경을 제거하려면 프로그램을 종료한 뒤 `.runtime/`을 삭제하세요. 재설치하려면 인터넷에 연결해 같은 CMD를 실행하고 설치에 동의하세요. 설치 로그는 `data/bootstrap.log`, 실행 로그는 `data/launcher.log`에 있습니다.
 
 프로그램을 종료하려면 실행 창에서 Enter를 누릅니다.
 
@@ -133,6 +135,30 @@ ALOHA 연구진의 데이터 제공에 감사드립니다.
 
 6. 해당 데이터를 로컬에서 읽고 변환·분석할 수 있음을 확인한 후 **등록 및 가져오기**를 누릅니다.
 7. 이후 실행에서는 **로컬 SQLite → 데이터 확인**을 통해 등록한 데이터를 다시 사용할 수 있습니다.
+
+GUI의 **등록 및 가져오기**는 한 번에 CSV 하나를 가져옵니다. 두 파일을 순차적으로 가져와도 하나의 데이터셋으로 합쳐지지 않습니다. 두 매체를 함께 분석하려면 아래 절차를 사용하세요.
+
+#### Windows 자동 설치형 패키지에서 두 매체 일괄 가져오기
+
+데이터의 취득 및 로컬 이용 조건은 사용자 본인이 확인해야 합니다. 각 파일을 로컬에서 읽고 변환·분석할 수 있음을 확인한 경우에만 `--confirm-local-use`를 사용하세요. 일괄 가져오기는 `data/`의 활성 SQLite 스냅샷을 교체할 수 있습니다. 기존 데이터와 등록 기록을 보존하려면 프로그램을 종료하고 먼저 `data/` 폴더를 백업하세요.
+
+자동 설치를 완료한 뒤 프로그램을 종료하고, 압축을 푼 프로그램 폴더에서 PowerShell을 엽니다. 아래 두 경로를 실제 CSV 위치로 바꾸고, 각 명령이 성공한 뒤 다음 명령을 실행하세요.
+
+```powershell
+$python = (Resolve-Path '.runtime/venv/Scripts/python.exe').Path
+$store = Join-Path (Get-Location).Path 'data'
+$cli = "import runpy,sys; from pathlib import Path; sys.path.insert(0, str(Path('src').resolve())); runpy.run_module('trope_atlas.data', run_name='__main__')"
+$animated = 'C:\Datasets\ALOHA\char_features_animated.csv'
+$live = 'C:\Datasets\ALOHA\char_features_live.csv'
+
+& $python -I -B -X utf8 -c $cli --data-dir $store register $animated --source user:aloha-animated --confirm-local-use
+& $python -I -B -X utf8 -c $cli --data-dir $store register $live --source user:aloha-live --confirm-local-use
+& $python -I -B -X utf8 -c $cli --data-dir $store ingest $animated $live --media animated live
+& $python -I -B -X utf8 -c $cli --data-dir $store verify
+& $python -I -B -X utf8 -c $cli --data-dir $store summary
+```
+
+`--media`의 매체 순서는 CSV 경로의 순서와 일치해야 합니다. `verify`로 저장소 무결성을 확인하고 `summary`에서 애니메이션과 실사 집계를 확인합니다. `Start Trope Atlas.cmd`를 다시 실행하고 **로컬 SQLite → 데이터 확인**을 선택해 통합 데이터로 분석을 시작하세요.
 
 데이터 선택 화면의 **로컬 ALOHA** 항목은 공식 데이터 출처를 안내하기 위한 항목입니다. 실제 데이터 등록은 **로컬 SQLite**에서 진행합니다.
 
