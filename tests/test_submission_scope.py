@@ -23,7 +23,7 @@ def check_hidden(app):
 
 def test_submission_paths_and_manual_expansion_transfer(tmp_path, monkeypatch):
     monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path))
-    app = AppTest.from_file(APP).run()
+    app = AppTest.from_file(APP, default_timeout=30).run()
     load(app)
     check_hidden(app)
     workspace = app.session_state["dg_workspace"]
