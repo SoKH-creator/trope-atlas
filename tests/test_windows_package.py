@@ -13,6 +13,9 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 import pytest
+from streamlit.proto.BackMsg_pb2 import BackMsg
+from streamlit.proto.ForwardMsg_pb2 import ForwardMsg
+from websockets.sync.client import connect
 
 ARCHIVE = os.environ.get("TROPE_ATLAS_TEST_WINDOWS_ZIP")
 pytestmark = pytest.mark.skipif(
@@ -132,6 +135,26 @@ def package(tmp_path, monkeypatch):
     return destination / "TropeAtlas-Windows-x64"
 
 
+def assert_data_selection_stream(url):
+    request = BackMsg()
+    request.rerun_script.SetInParent()
+    address = urlsplit(url)
+    with connect(
+        url.replace("http://", "ws://", 1) + "_stcore/stream",
+        origin=f"{address.scheme}://{address.netloc}",
+        subprotocols=["streamlit"],
+        open_timeout=5,
+        proxy=None,
+    ) as session:
+        session.send(request.SerializeToString())
+        deadline = time.monotonic() + 25
+        while (remaining := deadline - time.monotonic()) > 0:
+            message = ForwardMsg.FromString(session.recv(timeout=remaining))
+            if message.delta.new_element.button.label == "데이터 확인":
+                return
+        pytest.fail("Streamlit did not send the data selection controls")
+
+
 def test_packaged_server_lifecycle(package, monkeypatch):
     monkeypatch.setenv("PYTHONPATH", str(TESTS))
     monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(package / "must-not-use"))
@@ -166,6 +189,7 @@ def test_packaged_server_lifecycle(package, monkeypatch):
                         assert response.read().strip() == b"ok"
                     with urlopen(url, timeout=5) as response:
                         assert b"Streamlit" in response.read()
+                    assert_data_selection_stream(url)
                     handoff.unlink()
                     duplicate = subprocess.run(command, cwd=package, capture_output=True, timeout=10)
                     assert duplicate.returncode == 0, duplicate.stdout.decode("utf-8")

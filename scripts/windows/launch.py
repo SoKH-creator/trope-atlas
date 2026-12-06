@@ -21,16 +21,25 @@ NO_ACTIVE_LAUNCHER = 3
 
 # Isolated Python ignores PYTHONPATH. Add only the bundled application source.
 SERVER_CODE = """
+import _winapi
 import json
+import msvcrt
 import os
 import sys
 import threading
+import time
 from pathlib import Path
 
 def watch_launcher():
-    # EOF also arrives when the launcher is forcibly terminated.
-    sys.stdin.buffer.read()
-    os._exit(0)
+    # A blocking read on Windows stdin can stall NumPy's native initialization.
+    # The launcher only closes the pipe, so poll it without consuming any data.
+    pipe = msvcrt.get_osfhandle(0)
+    try:
+        while True:
+            _winapi.PeekNamedPipe(pipe, 0)
+            time.sleep(0.2)
+    finally:
+        os._exit(0)
 
 threading.Thread(target=watch_launcher, daemon=True).start()
 record, port, route, folder = sys.argv[1:5]
