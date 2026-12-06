@@ -1,6 +1,6 @@
 import pytest
+from synthetic_inputs import load_csv
 
-from trope_atlas.data import load_csv
 from trope_atlas.data.search import (
     get_character_detail,
     get_group_detail,

@@ -1,11 +1,11 @@
 import pytest
+from synthetic_inputs import load_csv
 
 from trope_atlas.analysis.frequent_pairs import (
     FrequentPair,
     FrequentPairsResult,
     analyze_frequent_pairs,
 )
-from trope_atlas.data import load_csv
 from trope_atlas.visualization.network import build_network, network_figure
 
 
@@ -81,3 +81,30 @@ def test_layout_colors_and_bounded_scaling():
     assert min(count.data[-1].marker.size) == 12
     assert max(count.data[-1].marker.size) == 36
     assert "Count 100<br>Support 40.00%<br>Lift 0.5" in count.data[3].text[0]
+
+
+@pytest.mark.parametrize("separation", [0.25, 1.9, 3.0])
+def test_disconnected_layout_keeps_geometry_and_separates_boxes(separation):
+    pairs = (
+        FrequentPair("A", "B", 1, 1, 1, 1, 1),
+        FrequentPair("C", "D", 1, 1, 1, 1, 1),
+    )
+    graph, _ = build_network(FrequentPairsResult(1, 2, pairs))
+    positions = {
+        "A": (0, 0),
+        "B": (1, 1),
+        "C": (separation, 0),
+        "D": (separation + 1, 1),
+    }
+    figure = network_figure(graph, positions=positions)
+    a, b, c, d = figure.data[-1].x
+    assert b - a == pytest.approx(1)
+    assert d - c == pytest.approx(1)
+    assert b < c
+    if separation == 1.9:
+        assert c - a == pytest.approx(0.75 * separation)
+    if separation == 3.0:
+        assert c - b < 0.2
+    low, high = figure.layout.xaxis.range
+    assert low < a < d < high
+    assert figure.to_json() == network_figure(graph, positions=positions).to_json()

@@ -1,0 +1,121 @@
+# genre | Korean title | English title
+범죄·수사|새벽의 증언|Testimony at Dawn
+범죄·수사|빈 서랍의 지문|Fingerprints in the Empty Drawer
+범죄·수사|빗속의 목격자|Witness in the Rain
+범죄·수사|사라진 열쇠의 행방|Where the Missing Key Went
+범죄·수사|정오의 거짓말|A Lie at Noon
+범죄·수사|폐역의 통화 기록|Calls from the Abandoned Station
+범죄·수사|회색 골목의 약속|Pact in the Gray Alley
+범죄·수사|검은 장부의 마지막 장|The Final Page of the Black Ledger
+범죄·수사|닫힌 방의 발자국|Footprints in a Locked Room
+범죄·수사|야간 순찰의 기록|Notes from the Night Patrol
+범죄·수사|새벽의 증언|Testimony at Dawn
+범죄·수사|목격자 없는 거리|A Street Without Witnesses
+범죄·수사|강 건너의 공범|Accomplice Across the River
+범죄·수사|누락된 진술서|The Missing Deposition
+범죄·수사|서쪽 부두의 거래|The Deal at West Pier
+범죄·수사|잠복의 계절|Season of Surveillance
+범죄·수사|거짓 알리바이의 끝|The End of a False Alibi
+범죄·수사|녹슨 배지|The Rusted Badge
+범죄·수사|도시의 두 번째 그림자|The City's Second Shadow
+범죄·수사|마지막 신문 배달|The Last Newspaper Delivery
+정치·사회|침묵의 의회|The Silent Assembly
+정치·사회|벽 너머의 광장|The Square Beyond the Wall
+정치·사회|빈 의자의 주인|The Owner of the Empty Seat
+정치·사회|유리로 된 연단|A Podium of Glass
+정치·사회|아홉 번째 청원|The Ninth Petition
+정치·사회|지워진 경계선|The Erased Border
+정치·사회|마을의 두 깃발|Two Flags Over the Village
+정치·사회|봉인된 투표함|The Sealed Ballot Box
+정치·사회|우리의 이름으로|In Our Names
+정치·사회|광장에 남은 목소리|Voices Left in the Square
+정치·사회|침묵의 의회|The Silent Assembly
+정치·사회|의장석 아래의 편지|Letters Beneath the Chair
+정치·사회|종이 왕관의 무게|The Weight of a Paper Crown
+정치·사회|낡은 헌장의 여백|Margins of the Old Charter
+정치·사회|열리지 않는 시청|The City Hall That Stays Shut
+정치·사회|대표 없는 도시|A City Without Delegates
+정치·사회|철문 앞의 봄|Spring at the Iron Gate
+정치·사회|스무 개의 서명|Twenty Signatures
+정치·사회|한밤의 공청회|The Midnight Hearing
+정치·사회|강변의 시민회|The Riverside Citizens' Council
+모험·생존|돌아갈 수 없는 해안|The Shore Beyond Return
+모험·생존|바람이 멎은 협곡|The Canyon Without Wind
+모험·생존|지도 밖의 마을|The Village Off the Map
+모험·생존|달빛 아래의 구조선|Rescue Ship Under Moonlight
+모험·생존|눈 덮인 고개의 약속|Pact at the Snowbound Pass
+모험·생존|마지막 우물까지|To the Last Well
+모험·생존|파도 뒤의 섬|The Island Behind the Waves
+모험·생존|길 잃은 나침반|The Lost Compass
+모험·생존|북쪽 숲의 오두막|Cabin in the Northern Woods
+모험·생존|검은 빙하를 건너|Across the Black Glacier
+모험·생존|사막 끝의 정거장|Station at the Desert's Edge
+모험·생존|물에 잠긴 길|The Submerged Road
+모험·생존|안개 속의 등반대|Climbers in the Mist
+모험·생존|폭풍이 지나간 항구|Harbor After the Storm
+모험·생존|한 장 남은 지도|The Last Map Sheet
+모험·생존|별을 따라 걷는 사람들|Those Who Walk by Starlight
+모험·생존|버려진 산악 기지|The Abandoned Mountain Base
+모험·생존|바다에 남긴 신호|Signals Left at Sea
+모험·생존|철새가 돌아오는 고원|Plateau of Returning Birds
+모험·생존|고장 난 풍향계|The Broken Weathervane
+인간관계·성장|여름이 남긴 편지|Letters Left by Summer
+인간관계·성장|창가의 빈 화분|The Empty Pot by the Window
+인간관계·성장|겨울 정류장의 두 사람|Two at the Winter Bus Stop
+인간관계·성장|다섯 번째 합주|The Fifth Rehearsal
+인간관계·성장|낡은 운동화의 여행|The Journey of Worn Sneakers
+인간관계·성장|목요일의 식탁|The Thursday Table
+인간관계·성장|우리 동네 수리점|The Neighborhood Repair Shop
+인간관계·성장|졸업식 전날의 비|Rain Before Graduation
+인간관계·성장|봄을 기다리는 정원|A Garden Waiting for Spring
+인간관계·성장|서툰 인사의 거리|A Street of Awkward Greetings
+인간관계·성장|다시 만나는 오후|An Afternoon to Meet Again
+인간관계·성장|작은 빵집의 불빛|Lights of a Small Bakery
+인간관계·성장|할머니의 재봉 상자|Grandmother's Sewing Box
+인간관계·성장|도서관 마지막 좌석|The Last Seat in the Library
+인간관계·성장|돌아온 친구의 일기|Diary of a Returning Friend
+인간관계·성장|늦은 저녁의 전화|A Late Evening Call
+인간관계·성장|서른 번째 생일의 약속|A Promise on the Thirtieth Birthday
+인간관계·성장|강변에서 배운 노래|A Song Learned by the River
+인간관계·성장|다락방의 작은 무대|A Small Stage in the Attic
+인간관계·성장|내일의 엽서|Postcard for Tomorrow
+과학·기술|일곱 번째 궤도|The Seventh Orbit
+과학·기술|빛을 잃은 관측소|The Observatory Without Light
+과학·기술|유리 온실의 방정식|Equations in the Glasshouse
+과학·기술|기억을 재는 기계|The Machine That Measures Memory
+과학·기술|얼음 아래의 신호|Signals Beneath the Ice
+과학·기술|잠들지 않는 실험실|The Sleepless Laboratory
+과학·기술|목성 너머의 편지|A Letter Beyond Jupiter
+과학·기술|해저 정원의 기록|Records of the Undersea Garden
+과학·기술|침묵하는 전파망|The Silent Radio Network
+과학·기술|시계가 틀린 도시|The City of Unsynced Clocks
+과학·기술|실패한 발사 기록|Logs of a Failed Launch
+과학·기술|세 번째 해석|The Third Interpretation
+과학·기술|대기권의 작은 균열|A Small Rift in the Atmosphere
+과학·기술|태양풍의 경고|Solar Wind Warning
+과학·기술|빗물을 읽는 사람들|Those Who Read the Rain
+과학·기술|회로 위의 약속|A Promise on the Circuit
+과학·기술|인공 숲의 겨울|Winter in the Artificial Forest
+과학·기술|흐려진 현미경|The Fogged Microscope
+과학·기술|중력의 잔향|Echoes of Gravity
+과학·기술|정전 이후의 별|Stars After the Blackout
+전쟁·분쟁|국경의 마지막 불빛|The Last Light at the Border
+전쟁·분쟁|휴전선의 나무|The Tree at the Ceasefire Line
+전쟁·분쟁|철교 아래의 휴식|A Rest Beneath the Steel Bridge
+전쟁·분쟁|이름 없는 군의관|The Unnamed Field Medic
+전쟁·분쟁|흰 깃발의 행방|Where the White Flag Went
+전쟁·분쟁|남겨진 참호|The Trench Left Behind
+전쟁·분쟁|귀환을 기다리는 역|Station Waiting for Return
+전쟁·분쟁|전령의 빈 가방|The Courier's Empty Satchel
+전쟁·분쟁|두 진영의 식탁|A Table Between Two Sides
+전쟁·분쟁|마지막 보급 열차|The Last Supply Train
+전쟁·분쟁|지워진 부대 번호|The Erased Unit Number
+전쟁·분쟁|고요한 전초 기지|The Quiet Outpost
+전쟁·분쟁|산등성이의 무전기|The Radio on the Ridge
+전쟁·분쟁|전쟁이 끝난 뒤의 우편|Mail After the War
+전쟁·분쟁|강 건너의 구조대|Rescuers Across the River
+전쟁·분쟁|병사의 두 이름|A Soldier's Two Names
+전쟁·분쟁|돌아오지 않는 호송대|The Convoy That Never Returns
+전쟁·분쟁|폐허의 합의문|The Accord in the Ruins
+전쟁·분쟁|새벽 이전의 휴전|Ceasefire Before Dawn
+전쟁·분쟁|고향으로 향하는 다리|The Bridge Toward Home

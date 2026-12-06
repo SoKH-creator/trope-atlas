@@ -2,8 +2,9 @@ from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
+from synthetic_inputs import load_aloha_zip, load_csv, load_csvs
 
-from trope_atlas.data import DataLoadError, load_aloha_zip, load_csv, load_csvs
+from trope_atlas.data import DataLoadError
 
 HEADER = "feature,char_id,work,char_name\n"
 ANIMATED = "char_features_animated.csv"

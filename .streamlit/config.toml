@@ -4,3 +4,42 @@ headless = true
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+font = "system-ui, Malgun Gothic, sans-serif"
+headingFontSizes = ["1.75rem", "1.25rem", "1rem", "1rem", "1rem", "1rem"]
+baseRadius = "8px"
+buttonRadius = "6px"
+showWidgetBorder = true
+
+[theme.light]
+backgroundColor = "#F6F6EE"
+secondaryBackgroundColor = "#FFFFFC"
+primaryColor = "#667342"
+textColor = "#363C2D"
+borderColor = "#DCE1CE"
+grayColor = "#6A715A"
+grayBackgroundColor = "#E8ECD9"
+
+[theme.light.sidebar]
+backgroundColor = "#393F2D"
+secondaryBackgroundColor = "#393F2D"
+primaryColor = "#667342"
+textColor = "#FFFFFF"
+borderColor = "#DCE1CE"
+
+[theme.dark]
+backgroundColor = "#1C2117"
+secondaryBackgroundColor = "#292F22"
+primaryColor = "#B9CE89"
+textColor = "#E8EEDC"
+borderColor = "#48553A"
+grayColor = "#B0BE9D"
+grayBackgroundColor = "#3A482B"
+
+[theme.dark.sidebar]
+backgroundColor = "#141910"
+secondaryBackgroundColor = "#141910"
+primaryColor = "#B9CE89"
+textColor = "#E8EEDC"
+borderColor = "#48553A"

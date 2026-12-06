@@ -1,7 +1,7 @@
 import pytest
+from synthetic_inputs import load_csvs
 
 from trope_atlas.analysis import AnalysisFilters, analyze_expansion
-from trope_atlas.data import load_csvs
 from trope_atlas.data.search import get_evidence_characters
 
 

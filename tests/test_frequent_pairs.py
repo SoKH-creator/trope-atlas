@@ -4,6 +4,7 @@ from itertools import combinations
 
 import numpy as np
 import pytest
+from synthetic_inputs import load_csvs
 
 from trope_atlas.analysis import (
     AnalysisFilters,
@@ -11,7 +12,6 @@ from trope_atlas.analysis import (
     analyze_frequent_pairs,
 )
 from trope_atlas.analysis.frequent_pairs import _top_indices
-from trope_atlas.data import load_csvs
 
 
 @pytest.fixture

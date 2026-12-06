@@ -1,0 +1,602 @@
+[
+  {
+    "id": "T001",
+    "name_ko": "정의 중시",
+    "name_en": "Justice Driven",
+    "definition_ko": "정의의 실현을 중요한 행동 목적으로 삼음"
+  },
+  {
+    "id": "T002",
+    "name_ko": "규칙 준수",
+    "name_en": "Rule Following",
+    "definition_ko": "정해진 규칙과 절차를 지키려 함"
+  },
+  {
+    "id": "T003",
+    "name_ko": "개인의 자유",
+    "name_en": "Personal Freedom",
+    "definition_ko": "개인의 선택과 자율성을 중시함"
+  },
+  {
+    "id": "T004",
+    "name_ko": "책임감",
+    "name_en": "Sense of Duty",
+    "definition_ko": "자신에게 주어진 책임을 중요하게 여김"
+  },
+  {
+    "id": "T005",
+    "name_ko": "이상주의",
+    "name_en": "Idealism",
+    "definition_ko": "현실적 한계보다 이상적인 가치를 추구함"
+  },
+  {
+    "id": "T006",
+    "name_ko": "실용주의",
+    "name_en": "Pragmatism",
+    "definition_ko": "실제 효과와 현실적인 해결을 우선함"
+  },
+  {
+    "id": "T007",
+    "name_ko": "목적 우선",
+    "name_en": "Ends Before Means",
+    "definition_ko": "수단보다 목적 달성을 중요하게 여김"
+  },
+  {
+    "id": "T008",
+    "name_ko": "명예 중시",
+    "name_en": "Honor Bound",
+    "definition_ko": "자신의 명예와 행동 규범을 중시함"
+  },
+  {
+    "id": "T009",
+    "name_ko": "야망",
+    "name_en": "Ambition",
+    "definition_ko": "높은 지위나 영향력, 성취를 추구함"
+  },
+  {
+    "id": "T010",
+    "name_ko": "평등 중시",
+    "name_en": "Egalitarianism",
+    "definition_ko": "사람들을 동등하게 대우하는 가치를 추구함"
+  },
+  {
+    "id": "T011",
+    "name_ko": "낙관주의",
+    "name_en": "Optimism",
+    "definition_ko": "상황과 미래를 긍정적으로 바라봄"
+  },
+  {
+    "id": "T012",
+    "name_ko": "냉소적 태도",
+    "name_en": "Cynicism",
+    "definition_ko": "타인의 동기나 이상적 가치를 회의적으로 바라봄"
+  },
+  {
+    "id": "T013",
+    "name_ko": "감정 절제",
+    "name_en": "Emotional Restraint",
+    "definition_ko": "자신의 감정 표현을 의식적으로 억제함"
+  },
+  {
+    "id": "T014",
+    "name_ko": "다혈질",
+    "name_en": "Short Temper",
+    "definition_ko": "분노하거나 흥분하기 쉬움"
+  },
+  {
+    "id": "T015",
+    "name_ko": "신중함",
+    "name_en": "Cautious Nature",
+    "definition_ko": "행동하기 전에 위험과 결과를 충분히 고려함"
+  },
+  {
+    "id": "T016",
+    "name_ko": "호기심",
+    "name_en": "Curiosity",
+    "definition_ko": "새로운 사실이나 미지의 대상에 관심이 많음"
+  },
+  {
+    "id": "T017",
+    "name_ko": "자신감",
+    "name_en": "Self Confidence",
+    "definition_ko": "자신의 판단과 능력을 신뢰함"
+  },
+  {
+    "id": "T018",
+    "name_ko": "열등감",
+    "name_en": "Inferiority Complex",
+    "definition_ko": "자신이 다른 사람보다 부족하다고 느끼는 경향"
+  },
+  {
+    "id": "T019",
+    "name_ko": "완고함",
+    "name_en": "Stubbornness",
+    "definition_ko": "자신의 결정이나 입장을 쉽게 바꾸지 않음"
+  },
+  {
+    "id": "T020",
+    "name_ko": "공감 능력",
+    "name_en": "Empathy",
+    "definition_ko": "다른 사람의 감정과 처지를 이해하려 함"
+  },
+  {
+    "id": "T021",
+    "name_ko": "독립 행동",
+    "name_en": "Independent Action",
+    "definition_ko": "타인의 도움이나 협력 없이 행동하는 경향"
+  },
+  {
+    "id": "T022",
+    "name_ko": "독자 판단",
+    "name_en": "Independent Judgment",
+    "definition_ko": "외부의 지시보다 자신의 판단을 우선함"
+  },
+  {
+    "id": "T023",
+    "name_ko": "장기 계획",
+    "name_en": "Long Term Planning",
+    "definition_ko": "장기간에 걸친 목표와 행동 계획을 세움"
+  },
+  {
+    "id": "T024",
+    "name_ko": "충동적 행동",
+    "name_en": "Impulsive Action",
+    "definition_ko": "충분한 숙고 없이 즉각 행동함"
+  },
+  {
+    "id": "T025",
+    "name_ko": "전투 선호",
+    "name_en": "Enjoyment of Combat",
+    "definition_ko": "전투나 싸움 자체에서 즐거움을 느낌"
+  },
+  {
+    "id": "T026",
+    "name_ko": "폭력적 해결",
+    "name_en": "Violent Resolution",
+    "definition_ko": "문제를 해결하는 수단으로 물리력을 자주 선택함"
+  },
+  {
+    "id": "T027",
+    "name_ko": "협상 우선",
+    "name_en": "Negotiation First",
+    "definition_ko": "충돌보다 대화와 협상을 우선함"
+  },
+  {
+    "id": "T028",
+    "name_ko": "기만",
+    "name_en": "Deception",
+    "definition_ko": "거짓 정보나 의도 은폐를 통해 목적을 달성함"
+  },
+  {
+    "id": "T029",
+    "name_ko": "위험 감수",
+    "name_en": "Risk Taking",
+    "definition_ko": "목적을 위해 상당한 위험을 감수함"
+  },
+  {
+    "id": "T030",
+    "name_ko": "강경한 집행",
+    "name_en": "Strict Enforcement",
+    "definition_ko": "규칙이나 자신의 기준을 엄격하고 강하게 집행함"
+  },
+  {
+    "id": "T031",
+    "name_ko": "자기희생",
+    "name_en": "Self Sacrifice",
+    "definition_ko": "타인이나 목적을 위해 자신의 이익과 안전을 포기함"
+  },
+  {
+    "id": "T032",
+    "name_ko": "복수 집착",
+    "name_en": "Revenge Obsession",
+    "definition_ko": "복수가 행동의 지속적이고 핵심적인 동기가 됨"
+  },
+  {
+    "id": "T033",
+    "name_ko": "자비",
+    "name_en": "Mercy",
+    "definition_ko": "처벌하거나 해칠 수 있는 상대에게 관용을 베풂"
+  },
+  {
+    "id": "T034",
+    "name_ko": "도덕적 갈등",
+    "name_en": "Moral Conflict",
+    "definition_ko": "상충하는 윤리적 가치 사이에서 갈등함"
+  },
+  {
+    "id": "T035",
+    "name_ko": "죄책감",
+    "name_en": "Guilt",
+    "definition_ko": "자신의 행동이나 결과에 대해 도덕적 책임을 느낌"
+  },
+  {
+    "id": "T036",
+    "name_ko": "도덕적 타협",
+    "name_en": "Moral Compromise",
+    "definition_ko": "상황에 따라 자신의 윤리적 기준을 양보함"
+  },
+  {
+    "id": "T037",
+    "name_ko": "잔혹성",
+    "name_en": "Cruelty",
+    "definition_ko": "타인에게 불필요한 고통을 가하는 경향"
+  },
+  {
+    "id": "T038",
+    "name_ko": "생명 존중",
+    "name_en": "Respect for Life",
+    "definition_ko": "타인의 생명을 해치는 일을 피하려 함"
+  },
+  {
+    "id": "T039",
+    "name_ko": "도덕적 위선",
+    "name_en": "Moral Hypocrisy",
+    "definition_ko": "자신이 주장하는 윤리와 실제 행동이 불일치함"
+  },
+  {
+    "id": "T040",
+    "name_ko": "약속 준수",
+    "name_en": "Promise Keeping",
+    "definition_ko": "불이익이 있더라도 자신의 약속을 지키려 함"
+  },
+  {
+    "id": "T041",
+    "name_ko": "강한 충성심",
+    "name_en": "Strong Loyalty",
+    "definition_ko": "특정 인물이나 집단에 지속적으로 헌신함"
+  },
+  {
+    "id": "T042",
+    "name_ko": "유대 중시",
+    "name_en": "Value of Bonds",
+    "definition_ko": "타인과 맺는 관계를 삶의 중요한 가치로 여김"
+  },
+  {
+    "id": "T043",
+    "name_ko": "보호 본능",
+    "name_en": "Protective Instinct",
+    "definition_ko": "가까운 사람이나 약자를 적극적으로 보호하려 함"
+  },
+  {
+    "id": "T044",
+    "name_ko": "타인 불신",
+    "name_en": "Distrust of Others",
+    "definition_ko": "다른 사람을 쉽게 신뢰하지 않음"
+  },
+  {
+    "id": "T045",
+    "name_ko": "권위 불신",
+    "name_en": "Distrust of Authority",
+    "definition_ko": "제도적 권력이나 상급자의 판단을 신뢰하지 않음"
+  },
+  {
+    "id": "T046",
+    "name_ko": "타인 이용",
+    "name_en": "Manipulation of Others",
+    "definition_ko": "자신의 이익을 위해 타인의 행동을 유도하거나 이용함"
+  },
+  {
+    "id": "T047",
+    "name_ko": "경쟁 관계",
+    "name_en": "Rivalry",
+    "definition_ko": "특정 인물과 지속적인 경쟁 관계를 형성함"
+  },
+  {
+    "id": "T048",
+    "name_ko": "후배 지도",
+    "name_en": "Mentorship",
+    "definition_ko": "경험이 부족한 다른 인물의 성장에 관여함"
+  },
+  {
+    "id": "T049",
+    "name_ko": "정서적 의존",
+    "name_en": "Emotional Dependence",
+    "definition_ko": "특정 인물에게 정서적으로 크게 의존함"
+  },
+  {
+    "id": "T050",
+    "name_ko": "사회적 고립",
+    "name_en": "Social Isolation",
+    "definition_ko": "타인과의 관계가 제한되거나 단절되어 있음"
+  },
+  {
+    "id": "T051",
+    "name_ko": "법 집행자",
+    "name_en": "Law Enforcer",
+    "definition_ko": "법이나 공적 질서를 집행하는 역할"
+  },
+  {
+    "id": "T052",
+    "name_ko": "집단 지도자",
+    "name_en": "Group Leader",
+    "definition_ko": "조직이나 집단을 이끄는 지위에 있음"
+  },
+  {
+    "id": "T053",
+    "name_ko": "범죄 조직원",
+    "name_en": "Criminal Organization Member",
+    "definition_ko": "범죄를 주요 활동으로 삼는 조직에 속함"
+  },
+  {
+    "id": "T054",
+    "name_ko": "군인",
+    "name_en": "Soldier",
+    "definition_ko": "군사 조직에 소속되어 활동함"
+  },
+  {
+    "id": "T055",
+    "name_ko": "수사관",
+    "name_en": "Investigator",
+    "definition_ko": "사건이나 미지의 사실을 조사하는 역할"
+  },
+  {
+    "id": "T056",
+    "name_ko": "의료인",
+    "name_en": "Medical Professional",
+    "definition_ko": "타인의 치료와 건강 관리를 담당함"
+  },
+  {
+    "id": "T057",
+    "name_ko": "연구자",
+    "name_en": "Researcher",
+    "definition_ko": "지식의 발견과 연구를 주요 활동으로 삼음"
+  },
+  {
+    "id": "T058",
+    "name_ko": "상인",
+    "name_en": "Merchant",
+    "definition_ko": "상품이나 서비스의 거래를 주요 활동으로 삼음"
+  },
+  {
+    "id": "T059",
+    "name_ko": "반체제 활동가",
+    "name_en": "Rebel Activist",
+    "definition_ko": "기존 권력이나 체제에 조직적으로 저항함"
+  },
+  {
+    "id": "T060",
+    "name_ko": "일반 시민",
+    "name_en": "Ordinary Civilian",
+    "definition_ko": "특수한 공적·군사적 역할 없이 일상적인 사회생활을 영위함"
+  },
+  {
+    "id": "T061",
+    "name_ko": "가족의 상실",
+    "name_en": "Loss of Family",
+    "definition_ko": "가족의 죽음이나 영구적인 이별을 경험함"
+  },
+  {
+    "id": "T062",
+    "name_ko": "배신 경험",
+    "name_en": "Betrayal Experienced",
+    "definition_ko": "신뢰했던 인물이나 조직의 배신을 경험함"
+  },
+  {
+    "id": "T063",
+    "name_ko": "과거의 실패",
+    "name_en": "Past Failure",
+    "definition_ko": "중요한 목표의 실패가 현재 행동에 영향을 미침"
+  },
+  {
+    "id": "T064",
+    "name_ko": "과거의 잘못",
+    "name_en": "Past Wrongdoing",
+    "definition_ko": "과거에 도덕적으로 문제가 있는 행동을 저지름"
+  },
+  {
+    "id": "T065",
+    "name_ko": "이전의 적",
+    "name_en": "Former Enemy",
+    "definition_ko": "현재 협력하는 인물이나 집단과 과거 적대 관계였음"
+  },
+  {
+    "id": "T066",
+    "name_ko": "차별 경험",
+    "name_en": "Discrimination Experienced",
+    "definition_ko": "사회적 편견이나 차별을 경험함"
+  },
+  {
+    "id": "T067",
+    "name_ko": "특권적 성장 환경",
+    "name_en": "Privileged Upbringing",
+    "definition_ko": "풍부한 자원이나 높은 사회적 지위를 누리며 성장함"
+  },
+  {
+    "id": "T068",
+    "name_ko": "빈곤 경험",
+    "name_en": "Poverty Experienced",
+    "definition_ko": "경제적 결핍을 경험함"
+  },
+  {
+    "id": "T069",
+    "name_ko": "고향의 상실",
+    "name_en": "Loss of Homeland",
+    "definition_ko": "고향이나 생활 기반을 잃고 떠난 경험이 있음"
+  },
+  {
+    "id": "T070",
+    "name_ko": "유일한 생존자",
+    "name_en": "Sole Survivor",
+    "definition_ko": "특정 사건이나 집단에서 홀로 살아남음"
+  },
+  {
+    "id": "T071",
+    "name_ko": "주인공",
+    "name_en": "Protagonist",
+    "definition_ko": "이야기의 중심적인 사건과 전개를 이끄는 인물"
+  },
+  {
+    "id": "T072",
+    "name_ko": "대립자",
+    "name_en": "Antagonist",
+    "definition_ko": "중심 인물의 목표나 행동에 대립하는 인물"
+  },
+  {
+    "id": "T073",
+    "name_ko": "조력자",
+    "name_en": "Supporting Ally",
+    "definition_ko": "중심 인물의 목표 달성이나 성장을 도움"
+  },
+  {
+    "id": "T074",
+    "name_ko": "안티히어로",
+    "name_en": "Antihero",
+    "definition_ko": "전통적인 영웅상과 거리가 있는 중심적 영웅 인물"
+  },
+  {
+    "id": "T075",
+    "name_ko": "대비 인물",
+    "name_en": "Character Foil",
+    "definition_ko": "다른 인물과의 대비를 통해 그 특성을 부각함"
+  },
+  {
+    "id": "T076",
+    "name_ko": "희극적 조역",
+    "name_en": "Comic Relief",
+    "definition_ko": "이야기의 긴장을 완화하는 희극적 역할을 담당함"
+  },
+  {
+    "id": "T077",
+    "name_ko": "마지못한 영웅",
+    "name_en": "Reluctant Hero",
+    "definition_ko": "원치 않았던 영웅적 책임이나 역할을 맡게 됨"
+  },
+  {
+    "id": "T078",
+    "name_ko": "숨겨진 대립자",
+    "name_en": "Hidden Antagonist",
+    "definition_ko": "처음에는 드러나지 않은 적대적 역할을 수행함"
+  },
+  {
+    "id": "T079",
+    "name_ko": "예측 불가능한 변수",
+    "name_en": "Wild Card",
+    "definition_ko": "어느 진영이나 목표에도 쉽게 예측되지 않는 영향을 미침"
+  },
+  {
+    "id": "T080",
+    "name_ko": "비극적 인물",
+    "name_en": "Tragic Figure",
+    "definition_ko": "상실이나 파멸 등의 비극이 서사의 핵심을 형성함"
+  },
+  {
+    "id": "T081",
+    "name_ko": "정신적 성장",
+    "name_en": "Coming of Age",
+    "definition_ko": "경험을 통해 미성숙한 상태에서 성장함"
+  },
+  {
+    "id": "T082",
+    "name_ko": "속죄",
+    "name_en": "Redemption",
+    "definition_ko": "과거의 잘못을 바로잡거나 보상하려 함"
+  },
+  {
+    "id": "T083",
+    "name_ko": "신념의 붕괴",
+    "name_en": "Fall from Ideals",
+    "definition_ko": "기존에 중요하게 여겼던 신념을 포기하거나 위반함"
+  },
+  {
+    "id": "T084",
+    "name_ko": "환멸",
+    "name_en": "Disillusionment",
+    "definition_ko": "이상적으로 여겼던 대상의 현실을 깨닫고 실망함"
+  },
+  {
+    "id": "T085",
+    "name_ko": "두려움 극복",
+    "name_en": "Overcoming Fear",
+    "definition_ko": "자신의 핵심적인 두려움을 극복함"
+  },
+  {
+    "id": "T086",
+    "name_ko": "관계 회복",
+    "name_en": "Reconciliation",
+    "definition_ko": "단절되거나 훼손된 인간관계를 회복함"
+  },
+  {
+    "id": "T087",
+    "name_ko": "권력에 의한 타락",
+    "name_en": "Corruption by Power",
+    "definition_ko": "권력의 획득이나 유지 과정에서 도덕적으로 타락함"
+  },
+  {
+    "id": "T088",
+    "name_ko": "정체성 발견",
+    "name_en": "Identity Discovery",
+    "definition_ko": "자신의 정체성이나 삶의 목적을 새롭게 이해함"
+  },
+  {
+    "id": "T089",
+    "name_ko": "소속 변경",
+    "name_en": "Changing Allegiance",
+    "definition_ko": "기존에 충성했던 집단이나 진영을 떠나 다른 편에 섬"
+  },
+  {
+    "id": "T090",
+    "name_ko": "책임의 수용",
+    "name_en": "Accepting Responsibility",
+    "definition_ko": "회피하던 책임이나 역할을 자발적으로 받아들임"
+  },
+  {
+    "id": "T091",
+    "name_ko": "전략적 사고",
+    "name_en": "Strategic Thinking",
+    "definition_ko": "목표 달성을 위해 상황과 자원을 체계적으로 분석함"
+  },
+  {
+    "id": "T092",
+    "name_ko": "근접 전투 능력",
+    "name_en": "Close Combat Skill",
+    "definition_ko": "근거리 전투에 숙련되어 있음"
+  },
+  {
+    "id": "T093",
+    "name_ko": "사격 능력",
+    "name_en": "Marksmanship",
+    "definition_ko": "원거리 투사 무기를 능숙하게 다룸"
+  },
+  {
+    "id": "T094",
+    "name_ko": "기술 전문성",
+    "name_en": "Technical Expertise",
+    "definition_ko": "공학이나 기계 등 전문 기술을 능숙하게 활용함"
+  },
+  {
+    "id": "T095",
+    "name_ko": "관찰력",
+    "name_en": "Keen Observation",
+    "definition_ko": "세부적인 변화나 단서를 잘 포착함"
+  },
+  {
+    "id": "T096",
+    "name_ko": "적응력",
+    "name_en": "Adaptability",
+    "definition_ko": "새로운 상황이나 환경에 유연하게 대응함"
+  },
+  {
+    "id": "T097",
+    "name_ko": "지도력",
+    "name_en": "Leadership Skill",
+    "definition_ko": "타인을 조직하고 공동 목표로 이끄는 능력을 보유함"
+  },
+  {
+    "id": "T098",
+    "name_ko": "강한 체력",
+    "name_en": "Physical Endurance",
+    "definition_ko": "지속적인 신체 활동이나 피로를 견디는 능력이 뛰어남"
+  },
+  {
+    "id": "T099",
+    "name_ko": "안경 착용",
+    "name_en": "Glasses Wearing",
+    "definition_ko": "안경을 일반적인 외형적 특징으로 지님"
+  },
+  {
+    "id": "T100",
+    "name_ko": "악기 연주",
+    "name_en": "Musical Performance",
+    "definition_ko": "하나 이상의 악기를 연주하는 특징이 있음"
+  }
+]

@@ -8,8 +8,19 @@ version = "0.1.0"
 description = "Local exploration of character and trope relationships"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-license = "MIT"
-dependencies = ["pandas", "numpy", "scipy", "networkx", "plotly", "streamlit"]
+license = "MIT AND CC0-1.0"
+license-files = ["LICENSE", "LICENSES/CC0-1.0.txt"]
+dependencies = [
+    "pandas",
+    "numpy",
+    "scipy",
+    "networkx",
+    "plotly",
+    "streamlit",
+    "scikit-learn>=1.8,<2",
+    "umap-learn>=0.5.11,<0.6",
+    "threadpoolctl>=3,<4",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
@@ -19,3 +30,26 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    ".github",
+    "AI_USAGE.md",
+    ".streamlit/config.toml",
+    "app.py",
+    "data/README.md",
+    "docs",
+    "examples",
+    "LICENSE",
+    "LICENSES",
+    "THIRD_PARTY_NOTICES.md",
+    "pyproject.toml",
+    "README.md",
+    "scripts",
+    "src",
+    "tests",
+    "uv.lock",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trope_atlas"]
