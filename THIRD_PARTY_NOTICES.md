@@ -2,12 +2,18 @@
 
 ## 자체 코드와 시연 데이터
 
-Trope Atlas 자체 소스코드는 [MIT](LICENSE) 조건으로 제공됩니다.
-가상 데이터 v1·v2와 `examples/`의 합성 CSV 3개는 프로젝트에서 작성했습니다. v1·v2 매니페스트의 CC0-1.0 표기는 기존 선언이며, 배포 시 적용 여부와 대상은 권리자의 최종 확인을 기다리고 있습니다. 합성 예제도 별도 승인 대상입니다. [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)
+Trope Atlas 자체 소스코드 및 데이터 생성기 코드는 MIT 조건으로 제공됩니다. [MIT 전문](LICENSE)
+
+자체 제작 가상 데이터 v1·v2의 배포 파일과 아래 합성 CSV에는 CC0 1.0을 적용합니다. [CC0 1.0 전문](LICENSES/CC0-1.0.txt)
+
+- `src/trope_atlas/data/demo_seed/` 및 `src/trope_atlas/data/demo_seed_v2/` 각각의 `animated.csv`, `live.csv`, `metadata.json`, `manifest.json`
+- `examples/characters.csv`, `examples/demo_animated.csv`, `examples/demo_live.csv`
+
+v2 생성용 별도 입력인 `scripts/demo_v2/design/`의 `name_pools.json`, `trope_catalog.json`, `work_titles.txt`, `generation_config.json`은 공개 및 라이선스 적용 범위를 확인 중입니다. 생성기 Python 코드는 MIT입니다.
 
 ## Windows x64 실행 패키지
 
-아래는 Python 3.12.16 및 `uv.lock`의 Windows 실행 의존성입니다.
+아래는 Python Build Standalone 20261201의 CPython 3.12.16 및 `uv.lock`의 Windows 실행 의존성입니다.
 휠의 라이선스 원문, 저작권 고지 및 NOTICE는 패키지의 `runtime/Lib/site-packages/` 아래 각 휠의 `*.dist-info`와 라이브러리 디렉터리에 보존됩니다.
 표의 라이선스는 패키지 수준 요약입니다. 네이티브 라이브러리와 프런트엔드 자산의 조건은 각 구성 요소 고지를 따릅니다.
 
@@ -63,10 +69,20 @@ Trope Atlas 자체 소스코드는 [MIT](LICENSE) 조건으로 제공됩니다.
 
 ### 내장 구성 요소
 
-- CPython 3.12.16의 PSF License Version 2, 역사적 라이선스와 일부 내장 구성 요소 고지는 `runtime/LICENSE.txt`에 있으며 Tk 고지는 `runtime/Tk-license.terms`에 있습니다. 런타임에서 확인된 구성에는 OpenSSL 3.5.10, SQLite 3.54.1, Python zlib 1.4 및 별도 zlib DLL 1.3.1, Expat 2.9.0, Tcl/Tk 8.6.15, libffi 8 ABI이 포함됩니다. [Python 라이선스](https://docs.python.org/3.12/license.html)
-- Microsoft Visual C++ Distributable Code는 Python 런타임과 여러 휠에 있습니다. 해당 Microsoft 조건과 Python의 Windows 바이너리 고지가 적용됩니다. [Microsoft 재배포 조건](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files)
-- Streamlit 1.68.0 소스의 저작권 고지는 Copyright (c) Streamlit Inc. (2018–2022), Snowflake Inc. (2022–2026)입니다. 배포 휠에 별도 LICENSE 파일이 없어 [Apache License 2.0 원문](LICENSES/Apache-2.0.txt)을 동봉합니다. 배포 전 프런트엔드 번들의 추가 고지 범위를 확인할 예정입니다.
-- NumPy·SciPy의 OpenBLAS/LAPACK 및 GCC 런타임 예외 고지는 각 휠 LICENSE에 있습니다. llvmlite는 LLVM 예외와 제3자 고지를, PyArrow는 Arrow C++ 라이브러리의 LICENSE 및 NOTICE를 제공합니다. Pillow의 이미지·폰트 라이브러리 고지와 Plotly의 브라우저 자산 고지도 해당 휠과 함께 제공됩니다. FreeType이 포함된 Pillow 배포의 고지는 “Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.”입니다.
+- CPython 3.12.16의 PSF License Version 2와 역사적 조건, bzip2 및 Windows 런타임 고지는 `runtime/LICENSE.txt`에 있습니다. OpenSSL 3.5.10은 OpenSSL Project Authors의 Apache-2.0 코드입니다. Expat 2.9.0, libffi 3.8.2, Tcl/Tk 8.6.15, liblzma 5.8.4, Python zlib 1.4 및 별도 zlib DLL 1.3.1의 고지는 `LICENSES/`와 `runtime/Tk-license.terms`에 있습니다. SQLite 3.54.1 코어는 퍼블릭 도메인으로 제공됩니다. [CPython 라이선스](https://docs.python.org/3.12/license.html) · [Python Build Standalone 소스와 릴리스](https://github.com/astral-sh/python-build-standalone/releases/tag/20261201) · [SQLite 권리 안내](https://sqlite.org/copyright.html)
+- Microsoft Visual C++ CRT와 OpenMP DLL은 Microsoft 저작권 및 배포 조건의 적용을 받습니다. Python 및 휠에 포함된 DLL의 별도 재배포 근거 확인이 남아 있습니다. [Visual Studio 2022 재배포 목록](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution) · [Visual Studio 2026 재배포 목록](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)
+- NumPy의 OpenBLAS 0.3.34.237.2와 SciPy의 OpenBLAS 0.3.31.dev에는 LAPACK과 GCC 런타임이 포함됩니다. BSD 및 GCC Runtime Library Exception 3.1과 GPLv3 전문은 각 휠 LICENSE에 있습니다. 배포할 두 바이너리의 정확한 빌드 근거와 해당 소스 제공 범위는 확인 중입니다. [NumPy용 OpenBLAS 빌드 자료](https://pypi.org/project/scipy-openblas64/0.3.34.237.2/) · [GCC 예외 설명](https://www.gnu.org/licenses/gcc-exception-3.1-faq.html)
+- Streamlit 1.68.0는 Streamlit Inc. (2018–2022)와 Snowflake Inc. (2022–2026)의 저작권 고지를 포함합니다. 해당 버전의 [Apache-2.0 전문](LICENSES/Apache-2.0.txt)을 동봉합니다. Plotly.py의 Plotly.js 4.1.1과 Streamlit 프런트엔드 잠금의 Plotly.js 4.3.0, deck.gl 9.4.1, KaTeX 고지 및 Plotly.py·PyDeck 번들의 MapLibre GL JS 6.9.0·5.14.0 고지는 `LICENSES/`에 있습니다. 기존 휠의 번들 내 고지와 Plotly labextension 고지도 보존합니다. 프런트엔드 전체의 전이 의존성 고지 대조는 확인 중입니다.
+- Streamlit에 포함된 Adobe Source Code Variable 1.026, Source Sans 3 Variable 3.052, Source Serif 4 Variable 4.005의 SIL OFL 1.1과 저작권·예약 이름 고지는 각각 `LICENSES/Source-*.txt`에 있습니다. KaTeX 폰트는 Design Science, Inc. (2009–2010), Khan Academy (2014–2018)의 저작권 및 폰트별 Reserved Font Name을 파일 내에 보존합니다. [SIL OFL 1.1 전문](LICENSES/OFL-1.1.txt)
+- Material Symbols Rounded 2.980 · Copyright 2026 Google LLC. All Rights Reserved. [Apache-2.0 전문](LICENSES/Apache-2.0.txt) · [Google Material Symbols 이용 조건](https://developers.google.com/fonts/docs/material_symbols)
+- llvmlite 0.50.0, Numba, Pillow 및 PyArrow의 휠에 있는 LICENSE와 NOTICE를 보존합니다. Portions of this software are copyright © 1996–2002, 2006 The FreeType Project (https://freetype.org). All rights reserved. This software is based in part on the work of the Independent JPEG Group. [LLVM 22.1.0 업스트림 고지](LICENSES/LLVM-22.1.0.txt) · [libjpeg-turbo 3.2.0의 IJG 고지](LICENSES/libjpeg-turbo-3.2.0-README.ijg.txt)
+
+### MPL 적용 파일과 소스
+
+certifi 2026.11.20은 CA 번들 `certifi/cacert.pem`을 포함합니다. tqdm 4.70.1에는 `LICENCE`에 표시된 파일별 MPL 및 MIT 조건이 적용됩니다. 두 휠의 원래 파일과 고지를 보존합니다. 아래는 설치 버전에 대응하는 배포 소스이며, 소스 배포의 SHA-256은 `uv.lock`에도 기록돼 있습니다. [MPL 2.0 전문](LICENSES/MPL-2.0.txt)
+
+- [certifi 2026.11.20 소스](https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz)
+- [tqdm 4.70.1 소스](https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz)
 
 pytest·Ruff 및 그 개발 의존성과 빌드 도구 uv·Hatchling은 Windows 실행 패키지 구성에 포함되지 않습니다.
 

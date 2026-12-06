@@ -14,11 +14,34 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "TropeAtlas-Windows-x64"
 PYTHON_VERSION = (3, 12, 16)
+PYTHON_BUILD = "20261201"
+LICENSE_PATHS = (
+    "LICENSES/Apache-2.0.txt",
+    "LICENSES/CC0-1.0.txt",
+    "LICENSES/Expat-2.9.0.txt",
+    "LICENSES/KaTeX.txt",
+    "LICENSES/LLVM-22.1.0.txt",
+    "LICENSES/MPL-2.0.txt",
+    "LICENSES/MapLibre-GL-JS.txt",
+    "LICENSES/OFL-1.1.txt",
+    "LICENSES/OpenSSL-3.5.10.txt",
+    "LICENSES/Plotly.js.txt",
+    "LICENSES/Source-Code-Pro.txt",
+    "LICENSES/Source-Sans.txt",
+    "LICENSES/Source-Serif.txt",
+    "LICENSES/Tcl-8.6.15.txt",
+    "LICENSES/deck.gl-9.4.1.txt",
+    "LICENSES/libffi-3.8.2.txt",
+    "LICENSES/libjpeg-turbo-3.2.0-README.ijg.txt",
+    "LICENSES/liblzma-5.8.4.txt",
+    "LICENSES/zlib-1.3.1.txt",
+    "LICENSES/zlib-1.4.txt",
+)
 APP_PATHS = (
     "app.py",
     ".streamlit/config.toml",
     "LICENSE",
-    "LICENSES/Apache-2.0.txt",
+    *LICENSE_PATHS,
     "THIRD_PARTY_NOTICES.md",
     "README.md",
     "AI_USAGE.md",
@@ -81,10 +104,13 @@ def copy_app(destination):
 
 
 def stage_package(uv, work, offline):
+    source = Path(sys.base_prefix)
+    build_marker = source / "BUILD"
+    if not build_marker.is_file() or build_marker.read_text(encoding="ascii").strip() != PYTHON_BUILD:
+        raise ValueError(f"Expected audited CPython standalone build {PYTHON_BUILD}.")
     package = work / NAME
     runtime = package / "runtime"
     runtime.mkdir(parents=True)
-    source = Path(sys.base_prefix)
     for name in RUNTIME_FILES:
         shutil.copyfile(source / name, runtime / name)
     shutil.copyfile(source / "tcl/tk8.6/license.terms", runtime / "Tk-license.terms")

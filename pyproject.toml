@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Local exploration of character and trope relationships"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-license = "MIT"
+license = "MIT AND CC0-1.0"
+license-files = ["LICENSE", "LICENSES/CC0-1.0.txt"]
 dependencies = [
     "pandas",
     "numpy",
@@ -40,7 +41,7 @@ only-include = [
     "docs",
     "examples",
     "LICENSE",
-    "LICENSES/Apache-2.0.txt",
+    "LICENSES",
     "THIRD_PARTY_NOTICES.md",
     "pyproject.toml",
     "README.md",

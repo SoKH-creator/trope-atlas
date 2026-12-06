@@ -88,6 +88,25 @@ def package(tmp_path, monkeypatch):
               "Start Trope Atlas.cmd", "launch.py", "실행 안내.txt", "examples"}
         assert {path for path in paths if path.startswith("LICENSES/")} == {
             "LICENSES/Apache-2.0.txt",
+            "LICENSES/CC0-1.0.txt",
+            "LICENSES/Expat-2.9.0.txt",
+            "LICENSES/KaTeX.txt",
+            "LICENSES/LLVM-22.1.0.txt",
+            "LICENSES/MPL-2.0.txt",
+            "LICENSES/MapLibre-GL-JS.txt",
+            "LICENSES/OFL-1.1.txt",
+            "LICENSES/OpenSSL-3.5.10.txt",
+            "LICENSES/Plotly.js.txt",
+            "LICENSES/Source-Code-Pro.txt",
+            "LICENSES/Source-Sans.txt",
+            "LICENSES/Source-Serif.txt",
+            "LICENSES/Tcl-8.6.15.txt",
+            "LICENSES/deck.gl-9.4.1.txt",
+            "LICENSES/libffi-3.8.2.txt",
+            "LICENSES/libjpeg-turbo-3.2.0-README.ijg.txt",
+            "LICENSES/liblzma-5.8.4.txt",
+            "LICENSES/zlib-1.3.1.txt",
+            "LICENSES/zlib-1.4.txt",
         }
         assert {"runtime/LICENSE.txt", "runtime/Tk-license.terms"} <= set(paths)
         for path in paths:
