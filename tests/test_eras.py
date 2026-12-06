@@ -24,7 +24,7 @@ from trope_atlas.analysis.eras import (
 from trope_atlas.analysis.filters import AnalysisFilters
 from trope_atlas.data import SQLiteStore, demo, load_csvs
 from trope_atlas.data.local_confirmation import register_csv, revoke_csv
-from trope_atlas.ui import eras
+from trope_atlas.ui import eras, submission_scope
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
 
@@ -160,6 +160,7 @@ def test_v1_has_fictional_years():
 
 
 def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
+    monkeypatch.setattr(submission_scope, "SHOW_ERAS", True)
     monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path))
     discover = Mock(wraps=eras.discover_eras)
     monkeypatch.setattr(eras, "discover_eras", discover)
@@ -305,6 +306,7 @@ def test_gui_period_metrics_discovery_and_transfer(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("mutation", ["permission", "file", "seal"])
 def test_d6_invalid_snapshot_hides_results(tmp_path, monkeypatch, mutation):
+    monkeypatch.setattr(submission_scope, "SHOW_ERAS", True)
     path = tmp_path / "user.csv"
     path.write_text("feature,char_id,work,char_name\nA,1,Same,One\n", encoding="utf8")
     monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path / "store"))

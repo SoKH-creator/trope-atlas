@@ -9,6 +9,7 @@ from trope_atlas.data.demo import (
     DEMO_V2_NAME,
     DEMO_V2_SOURCE,
 )
+from trope_atlas.ui import submission_scope
 from trope_atlas.ui.analysis_filters import DEFAULT_CANDIDATE_MINIMUM
 from trope_atlas.ui.browse import render_browse, render_detail, search_form
 from trope_atlas.ui.character_map import DISPLAY, HIGHLIGHT, MAP, POPULATION, render_map
@@ -40,20 +41,32 @@ MENU_GROUPS = (
 )
 
 
+def available_route(route: str) -> str:
+    return HOME if route == ERAS and not submission_scope.SHOW_ERAS else route
+
+
 def navigate(route: str) -> None:
+    route = available_route(route)
     if route == MANAGEMENT:
-        st.session_state["dg_return_route"] = st.session_state.get("dg_route", HOME)
+        st.session_state["dg_return_route"] = available_route(
+            st.session_state.get("dg_route", HOME)
+        )
     st.session_state["dg_route"] = route
 
 
 def follow_link(workspace: Workspace, target: str) -> None:
-    source = st.session_state.get("dg_route", HOME)
+    target = available_route(target)
+    source = available_route(st.session_state.get("dg_route", HOME))
     if source != target or target == DISCOVERY:
         workspace.link_history.append((target, source, workspace.discovery_mode))
     navigate(target)
 
 
 def render_link_back(workspace: Workspace, route: str) -> None:
+    if not submission_scope.SHOW_ERAS:
+        workspace.link_history[:] = [
+            link for link in workspace.link_history if ERAS not in link[:2]
+        ]
     if route == "상세" or not workspace.link_history:
         return
     target, source, mode = workspace.link_history[-1]
@@ -67,14 +80,16 @@ def render_link_back(workspace: Workspace, route: str) -> None:
 
 
 def render_menu() -> str:
-    route = st.session_state.get("dg_route", HOME)
+    route = available_route(st.session_state.get("dg_route", HOME))
+    st.session_state["dg_route"] = route
     with st.sidebar, st.container(key="ta_menu"):
         st.header("Trope Atlas")
         _nav_button(HOME, "home", route)
         for title, pages, icons in MENU_GROUPS:
             st.html(f'<div class="ta-nav-heading">{title}</div>')
             for page, icon in zip(pages, icons, strict=True):
-                _nav_button(page, icon, route)
+                if available_route(page) == page:
+                    _nav_button(page, icon, route)
     return route
 
 
@@ -122,11 +137,13 @@ def render_portal(
             (ENTRIES[1], "movie", "작품별 등장인물"),
             (ENTRIES[2], "diamond", "서사 요소와 특성"),
             (DISCOVERY, "hub", "반복되는 트로프 조합"),
-            (MAP, "scatter_plot", "전체 지도와 X/Y 특성 비교"),
+            (MAP, "scatter_plot", "전체 지도와 유사 캐릭터 탐색"),
             (ERAS, "timeline", "연대기와 캐릭터 유형 변천"),
         )
         with st.container(key="ta_home_cards"):
             for page, icon, description in cards:
+                if available_route(page) != page:
+                    continue
                 with st.container(key=f"ta_card_{icon}"):
                     st.button(
                         f"**{page}**  \n{description}",
@@ -194,7 +211,7 @@ def render_navigation(
             st.write(DEMO_V2_DETAILS)
     elif route == MAP:
         render_map(dataset, workspace, catalog, analysis)
-    elif route == ERAS:
+    elif route == ERAS and submission_scope.SHOW_ERAS:
         render_eras(dataset, workspace, catalog, analysis)
     elif route == "분석 방법":
         st.header(route)
@@ -216,6 +233,9 @@ def confirm_transfer(
     labels = catalog["trope"]
     works = catalog["work"]
     target = workspace.transfer_target or ANALYSIS
+    if available_route(target) != target:
+        workspace.clear_transfer()
+        st.rerun()
     detail_focus = workspace.detail_transfer_focus
     if target == MAP and isinstance(detail_focus, str):
         st.caption("현재 표시 범위 밖의 캐릭터를 보려면 지도 범위를 전체로 변경합니다.")

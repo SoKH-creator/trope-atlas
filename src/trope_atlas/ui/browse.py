@@ -114,8 +114,10 @@ def open_detail(state: Workspace, entry: Entry) -> None:
 
 
 def _back(state: Workspace) -> None:
+    from trope_atlas.ui.portal import navigate
+
     route, _ = state.history.pop()
-    st.session_state["dg_route"] = route
+    navigate(route)
 
 
 @contextmanager
@@ -583,10 +585,12 @@ def render_detail(
         return
     validate = analysis.validate if analysis else dataset.require_current_permission
     validate_panel(validate)
-    _, (kind, key) = state.history[-1]
+    from trope_atlas.ui.portal import available_route
+
+    origin, (kind, key) = state.history[-1]
     entry = catalog[kind][key]
     st.button(
-        f"← {state.history[-1][0]} / {KIND_LABELS[kind]} 상세",
+        f"← {available_route(origin)} / {KIND_LABELS[kind]} 상세",
         key="dg_detail_back",
         on_click=_back,
         args=(state,),
@@ -637,7 +641,7 @@ def _detail_actions(dataset, state, entry, analysis, tab_key):
 
     from trope_atlas.analysis.eras import resolve_years
     from trope_atlas.ui.eras import ERAS
-    from trope_atlas.ui.portal import DISCOVERY
+    from trope_atlas.ui.portal import DISCOVERY, available_route
 
     year = entry.year
     if entry.source in DEMO_SOURCES or analysis:
@@ -678,7 +682,9 @@ def _detail_actions(dataset, state, entry, analysis, tab_key):
         state.transfer_target = DISCOVERY
         state.transfer_scope_only = True
         state.transfer_work_only = True
-    if actions[1].button("연대기에서 보기", key="dg_detail_timeline"):
+    if available_route(ERAS) == ERAS and actions[1].button(
+        "연대기에서 보기", key="dg_detail_timeline"
+    ):
         if year is None:
             actions[1].info(
                 "작품 시작 연도가 미확인이어서 연대기에서 선택할 수 없습니다."

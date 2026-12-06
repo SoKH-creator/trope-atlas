@@ -25,7 +25,7 @@ from trope_atlas.data import Dataset
 from trope_atlas.ui.analysis_filters import work_labels
 from trope_atlas.ui.explorer import render_evidence, render_expansion, validate_panel
 from trope_atlas.ui.labels import trope_label
-from trope_atlas.ui.portal import ANALYSIS, DISCOVERY, MAP
+from trope_atlas.ui.portal import ANALYSIS, DISCOVERY, ERAS, MAP, available_route
 from trope_atlas.ui.resources import LIFT, MEDIA, SUPPORT
 from trope_atlas.ui.result_table import (
     ordered_rows,
@@ -528,9 +528,9 @@ def _render_candidate_details(
     scope_name = "선택한 쌍" if pair else "전체 조합"
     if st.button(f"{scope_name}을 분포도로 전달", key="d5_auto_transfer"):
         target = MAP
-    from .eras import ERAS
-
-    if st.button(f"{scope_name}을 시대별 탐색으로 전달", key="d6_auto_transfer"):
+    if available_route(ERAS) == ERAS and st.button(
+        f"{scope_name}을 시대별 탐색으로 전달", key="d6_auto_transfer"
+    ):
         target = ERAS
     if target is not None:
         workspace.transfer = Conditions(filters, keys)
@@ -792,9 +792,9 @@ def _render_manual(
         workspace.transfer = Conditions(filters, selected)
         workspace.transfer_target = MAP
         st.rerun()
-    if st.button("시대별 탐색으로 조건 전달", key="d6_manual_transfer"):
-        from .eras import ERAS
-
+    if available_route(ERAS) == ERAS and st.button(
+        "시대별 탐색으로 조건 전달", key="d6_manual_transfer"
+    ):
         workspace.transfer = Conditions(filters, selected)
         workspace.transfer_target = ERAS
         st.rerun()

@@ -14,6 +14,7 @@ from trope_atlas.data import SQLiteStore, load_csv, load_csvs, permissions
 from trope_atlas.data.demo import DEMO_MEDIA, DEMO_V2_FILES
 from trope_atlas.data.local_confirmation import register_csv
 from trope_atlas.data.model import Character
+from trope_atlas.ui import submission_scope
 from trope_atlas.ui.character_map import DISPLAY, MAP
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
@@ -139,6 +140,7 @@ def fake_fit(self):
 
 
 def test_gui_axes_filter_transfer_and_no_map_refit(monkeypatch, tmp_path):
+    monkeypatch.setattr(submission_scope, "SHOW_TRAIT_COMPARISON", True)
     monkeypatch.setenv("TROPE_ATLAS_DATA_DIR", str(tmp_path))
     fit = Mock(side_effect=fake_fit)
     monkeypatch.setattr(CharacterVectors, "fit_map", lambda self: fit(self))

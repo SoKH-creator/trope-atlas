@@ -19,6 +19,7 @@ from trope_atlas.analysis.filters import AnalysisFilters
 from trope_atlas.data.demo import DEMO_V2_SOURCE
 from trope_atlas.data.text import search_key
 
+from . import submission_scope
 from .browse import open_detail
 from .explorer import validate_panel
 from .resources import MEDIA
@@ -182,6 +183,8 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
         (DISCOVERY, "수동 조합 탐색으로 조건 전달", "d5_discovery_transfer"),
         (ERAS, "시대별 탐색으로 조건 전달", "d6_map_transfer"),
     ):
+        if target == ERAS and not submission_scope.SHOW_ERAS:
+            continue
         if st.button(label, key=key):
             workspace.transfer = Conditions(
                 state.conditions.filters, state.conditions.tropes
@@ -203,6 +206,12 @@ def render_map(dataset, workspace: Workspace, catalog, analysis=None):
             else ""
         )
     )
+    if not submission_scope.SHOW_TRAIT_COMPARISON:
+        st.subheader("전체 캐릭터 지도")
+        _overall(state, workspace, catalog, population, visible, highlighted, validate)
+        validate()
+        return
+
     main, axes = st.tabs(
         ("전체 캐릭터 지도", "캐릭터 특성 비교"),
         key="d5_tab",

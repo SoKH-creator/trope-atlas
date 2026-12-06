@@ -280,7 +280,8 @@ def _render_expansion_page(
                     width="stretch",
                 )
                 st.html(f'<div class="ta-candidate-stats">{stats}</div>')
-                if changed and draft_widget == _EVIDENCE_EXTRA:
+                if changed:
+                    # The draft multiselect and edit notice live outside this fragment.
                     st.rerun()
     render_page_numbers(page_state, page_name, page, pages, "bottom")
     validate_panel(validate)

@@ -4,6 +4,8 @@ import pytest
 from app_actions import DISCOVERY, apply, auto_discovery, load, nav, search
 from streamlit.testing.v1 import AppTest
 
+from trope_atlas.ui import submission_scope
+
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 
 
@@ -148,6 +150,7 @@ def test_character_detail_uses_active_tab_and_preserves_selection(monkeypatch):
 
 
 def test_work_detail_does_not_invent_year_or_keep_revoked_data(tmp_path, monkeypatch):
+    monkeypatch.setattr(submission_scope, "SHOW_ERAS", True)
     from trope_atlas.data import SQLiteStore
     from trope_atlas.data.local_confirmation import register_csv, revoke_csv
 
@@ -175,7 +178,8 @@ def test_work_detail_does_not_invent_year_or_keep_revoked_data(tmp_path, monkeyp
     assert app.error
 
 
-def test_era_navigation_leaves_other_analysis_state_intact():
+def test_era_navigation_leaves_other_analysis_state_intact(monkeypatch):
+    monkeypatch.setattr(submission_scope, "SHOW_ERAS", True)
     app = AppTest.from_file(APP_PATH).run()
     load(app)
     workspace = app.session_state["dg_workspace"]

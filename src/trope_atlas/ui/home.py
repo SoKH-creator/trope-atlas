@@ -65,6 +65,7 @@ from trope_atlas.ui.portal import (
     MANAGEMENT,
     MAP,
     SEARCH,
+    available_route,
     confirm_transfer,
     render_link_back,
     render_menu,
@@ -230,7 +231,7 @@ def render_home() -> None:
                         "시작 설정을 저장할 수 없습니다. 현재 데이터는 사용할 수 있습니다."
                     )
             if show_controls and route == MANAGEMENT:
-                route = st.session_state.get("dg_return_route", HOME)
+                route = available_route(st.session_state.get("dg_return_route", HOME))
                 if source_changed:
                     route = HOME
                 st.session_state["dg_route"] = route
@@ -393,6 +394,11 @@ def _render_dataset(
         )
     else:
         _render_analysis(dataset, analysis, route, state, catalog)
+    if (
+        state.transfer_target
+        and available_route(state.transfer_target) != state.transfer_target
+    ):
+        state.clear_transfer()
     if state.transfer is not None:
         confirm_transfer(
             state,
@@ -664,6 +670,8 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
                 (MAP, "분포도로 조건 전달"),
                 (ERAS, "시대별 탐색으로 조건 전달"),
             ):
+                if available_route(target) != target:
+                    continue
                 st.button(
                     label,
                     key=f"dg_association_send_{target}",
