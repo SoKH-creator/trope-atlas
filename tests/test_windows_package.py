@@ -80,19 +80,32 @@ for source in ("소금유리 연대기 시연", "합성 예제", "매체 비교 
 @pytest.fixture
 def package(tmp_path, monkeypatch):
     windows = Path(os.environ["SystemRoot"])
-    monkeypatch.setenv("PATH", os.pathsep.join((str(windows / "System32"), str(windows))))
+    monkeypatch.setenv(
+        "PATH", os.pathsep.join((str(windows / "System32"), str(windows)))
+    )
     destination = tmp_path / "깨끗한 Windows 폴더"
     with ZipFile(ARCHIVE) as archive:
         prefix = "TropeAtlas-Windows-x64/"
         paths = [
-            name.removeprefix(prefix) for name in archive.namelist()
+            name.removeprefix(prefix)
+            for name in archive.namelist()
             if not name.endswith("/")
         ]
-        assert {
-            path.split("/")[0] for path in paths
-        } == {".streamlit", "src", "runtime", "app.py", "LICENSE", "README.md", "AI_USAGE.md",
-              "THIRD_PARTY_NOTICES.md", "LICENSES",
-              "Start Trope Atlas.cmd", "launch.py", "실행 안내.txt", "examples"}
+        assert {path.split("/")[0] for path in paths} == {
+            ".streamlit",
+            "src",
+            "runtime",
+            "app.py",
+            "LICENSE",
+            "README.md",
+            "AI_USAGE.md",
+            "THIRD_PARTY_NOTICES.md",
+            "LICENSES",
+            "Start Trope Atlas.cmd",
+            "launch.py",
+            "실행 안내.txt",
+            "examples",
+        }
         assert {path for path in paths if path.startswith("LICENSES/")} == {
             "LICENSES/Apache-2.0.txt",
             "LICENSES/CC0-1.0.txt",
@@ -126,8 +139,10 @@ def package(tmp_path, monkeypatch):
                 )
             assert not path.endswith((".sqlite", ".sqlite3", ".db", ".store-key"))
         assert {path for path in paths if path.startswith("examples/")} == {
-            "examples/README.md", "examples/characters.csv",
-            "examples/demo_animated.csv", "examples/demo_live.csv",
+            "examples/README.md",
+            "examples/characters.csv",
+            "examples/demo_animated.csv",
+            "examples/demo_live.csv",
         }
         command = archive.read(prefix + "Start Trope Atlas.cmd")
         assert command.isascii() and b"\n" not in command.replace(b"\r\n", b"")
@@ -180,7 +195,9 @@ def test_packaged_server_lifecycle(package, monkeypatch):
                     while not handoff.exists() and launcher.poll() is None:
                         assert time.monotonic() < deadline
                         time.sleep(0.2)
-                    assert launcher.poll() is None, launcher.stdout.read().decode("utf-8")
+                    assert launcher.poll() is None, launcher.stdout.read().decode(
+                        "utf-8"
+                    )
                     url = handoff.read_text(encoding="utf-8")
                     assert url.startswith("http://127.0.0.1:")
                     port = urlsplit(url).port
@@ -191,13 +208,18 @@ def test_packaged_server_lifecycle(package, monkeypatch):
                         assert b"Streamlit" in response.read()
                     assert_data_selection_stream(url)
                     handoff.unlink()
-                    duplicate = subprocess.run(command, cwd=package, capture_output=True, timeout=10)
+                    duplicate = subprocess.run(
+                        command, cwd=package, capture_output=True, timeout=10
+                    )
                     assert duplicate.returncode == 0, duplicate.stdout.decode("utf-8")
                     assert handoff.read_text(encoding="utf-8") == url
                     assert launcher.poll() is None
                     handoff.unlink()
                     failed_browser = subprocess.run(
-                        command, cwd=package, capture_output=True, timeout=10,
+                        command,
+                        cwd=package,
+                        capture_output=True,
+                        timeout=10,
                         env={**os.environ, "TROPE_ATLAS_TEST_BROWSER_FAILURE": "1"},
                     )
                     assert failed_browser.returncode == 1
@@ -217,7 +239,10 @@ def test_packaged_server_lifecycle(package, monkeypatch):
                             else:
                                 state.write_text(json.dumps(record), encoding="utf-8")
                             rejected = subprocess.run(
-                                command, cwd=package, capture_output=True, timeout=10,
+                                command,
+                                cwd=package,
+                                capture_output=True,
+                                timeout=10,
                             )
                             assert rejected.returncode == 1
                             assert url not in rejected.stdout.decode("utf-8")
@@ -236,7 +261,19 @@ def test_packaged_server_lifecycle(package, monkeypatch):
 
 def test_packaged_demo_features(package):
     result = subprocess.run(
-        [package / "runtime/python.exe", "-I", "-B", "-X", "utf8", "-c", FEATURES, str(TESTS)],
-        cwd=package, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300,
+        [
+            package / "runtime/python.exe",
+            "-I",
+            "-B",
+            "-X",
+            "utf8",
+            "-c",
+            FEATURES,
+            str(TESTS),
+        ],
+        cwd=package,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=300,
     )
     assert result.returncode == 0, result.stdout.decode("utf-8", errors="replace")

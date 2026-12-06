@@ -75,7 +75,9 @@ def copy_app(destination, paths=APP_PATHS):
     entries = set(tracked.stdout.decode("utf-8").split("\0")) - {""}
     missing = set(paths) - {"src/trope_atlas"} - entries
     if missing:
-        raise ValueError(f"Missing tracked application files: {', '.join(sorted(missing))}")
+        raise ValueError(
+            f"Missing tracked application files: {', '.join(sorted(missing))}"
+        )
     for entry in sorted(entries):
         relative = Path(entry)
         if relative.parts[0] == "src" and not (
@@ -92,7 +94,8 @@ def copy_app(destination, paths=APP_PATHS):
             )
             or (
                 relative.parent in DEMO_DIRS
-                and relative.name in {"animated.csv", "live.csv", "manifest.json", "metadata.json"}
+                and relative.name
+                in {"animated.csv", "live.csv", "manifest.json", "metadata.json"}
             )
         ):
             raise ValueError(f"Unexpected application file: {relative}")
@@ -107,7 +110,10 @@ def copy_app(destination, paths=APP_PATHS):
 def stage_package(uv, work, offline):
     source = Path(sys.base_prefix)
     build_marker = source / "BUILD"
-    if not build_marker.is_file() or build_marker.read_text(encoding="ascii").strip() != PYTHON_BUILD:
+    if (
+        not build_marker.is_file()
+        or build_marker.read_text(encoding="ascii").strip() != PYTHON_BUILD
+    ):
         raise ValueError(f"Expected audited CPython standalone build {PYTHON_BUILD}.")
     package = work / NAME
     runtime = package / "runtime"
@@ -115,7 +121,9 @@ def stage_package(uv, work, offline):
     for name in RUNTIME_FILES:
         shutil.copyfile(source / name, runtime / name)
     shutil.copyfile(source / "tcl/tk8.6/license.terms", runtime / "Tk-license.terms")
-    ignored = shutil.ignore_patterns("__pycache__", "*.pyc", "site-packages", "ensurepip")
+    ignored = shutil.ignore_patterns(
+        "__pycache__", "*.pyc", "site-packages", "ensurepip"
+    )
     for name in ("DLLs", "Lib"):
         shutil.copytree(source / name, runtime / name, ignore=ignored)
 
@@ -124,9 +132,19 @@ def stage_package(uv, work, offline):
     env["UV_NO_ENV_FILE"] = "1"
     options = ["--offline"] if offline else []
     run(
-        uv, "--no-config", "sync", "--locked", "--no-dev",
-        "--no-install-project", "--no-build", "--link-mode", "copy",
-        "--python", source / "python.exe", *options, env=env,
+        uv,
+        "--no-config",
+        "sync",
+        "--locked",
+        "--no-dev",
+        "--no-install-project",
+        "--no-build",
+        "--link-mode",
+        "copy",
+        "--python",
+        source / "python.exe",
+        *options,
+        env=env,
     )
     dependencies = work / "dependencies/Lib/site-packages"
     verify_wheel_licenses(dependencies)
@@ -134,7 +152,9 @@ def stage_package(uv, work, offline):
     copy_app(package)
     for name in ("Start Trope Atlas.cmd", "launch.py"):
         shutil.copyfile(Path(__file__).with_name(name), package / name)
-    shutil.copyfile(Path(__file__).with_name("Standalone Guide.txt"), package / "실행 안내.txt")
+    shutil.copyfile(
+        Path(__file__).with_name("Standalone Guide.txt"), package / "실행 안내.txt"
+    )
     return package
 
 
@@ -157,7 +177,8 @@ def verify_wheel_licenses(dependencies):
         files = distribution.files or ()
         metadata_dir = next(
             (
-                file.parent for file in files
+                file.parent
+                for file in files
                 if file.name == "METADATA" and file.parent.suffix == ".dist-info"
             ),
             None,
@@ -166,7 +187,9 @@ def verify_wheel_licenses(dependencies):
             raise ValueError(f"Missing wheel metadata for {name}")
         declared = distribution.metadata.get_all("License-File") or ()
         for filename in declared:
-            if not distribution.locate_file(metadata_dir / "licenses" / filename).is_file():
+            if not distribution.locate_file(
+                metadata_dir / "licenses" / filename
+            ).is_file():
                 raise ValueError(f"Missing declared license for {name}: {filename}")
         if any(
             file.is_relative_to(metadata_dir)
@@ -190,7 +213,9 @@ def build(uv, output, offline, *, standalone=False):
         with ZipFile(target) as previous:
             was_standalone = f"{NAME}/runtime/python.exe" in previous.namelist()
         if was_standalone != standalone:
-            raise ValueError("Choose a different output directory for this package type.")
+            raise ValueError(
+                "Choose a different output directory for this package type."
+            )
     with TemporaryDirectory(prefix="build-", dir=output) as temporary:
         work = Path(temporary)
         if standalone:
@@ -203,10 +228,16 @@ def build(uv, output, offline, *, standalone=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--standalone", action="store_true", help="Bundle runtime for local review")
+    parser.add_argument(
+        "--standalone", action="store_true", help="Bundle runtime for local review"
+    )
     parser.add_argument("--uv", default="uv", help="Path to uv for standalone builds")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--offline", action="store_true", help="Use only cached wheels in standalone builds")
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Use only cached wheels in standalone builds",
+    )
     args = parser.parse_args()
     if args.standalone and (
         sys.platform != "win32"
@@ -214,8 +245,12 @@ def main():
         or struct.calcsize("P") != 8
         or platform.machine().upper() != "AMD64"
     ):
-        raise SystemExit("Run this builder with uv-managed Windows x64 CPython 3.12.16.")
-    output = args.output or ROOT / "dist" / ("standalone" if args.standalone else "bootstrap")
+        raise SystemExit(
+            "Run this builder with uv-managed Windows x64 CPython 3.12.16."
+        )
+    output = args.output or ROOT / "dist" / (
+        "standalone" if args.standalone else "bootstrap"
+    )
     print(build(args.uv, output.resolve(), args.offline, standalone=args.standalone))
 
 
