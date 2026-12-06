@@ -5,6 +5,7 @@ import sqlite3
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from contextlib import ExitStack, closing, contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -34,6 +35,7 @@ from .permissions import (
     Grant,
     _authorize,
     _registered_paths,
+    file_state,
     require_current,
 )
 from .permissions import SCHEMA_VERSION as CSV_SCHEMA_VERSION
@@ -118,6 +120,15 @@ class _MigrationRequired(Exception):
     pass
 
 
+@dataclass(frozen=True)
+class _ReadReceipt:
+    state: tuple
+    key: bytes
+    source_states: tuple
+    grants: tuple[Grant, ...]
+    records: list[tuple]
+
+
 class SQLiteStore:
     """Canonical local CSV store, separate from replaceable analysis caches."""
 
@@ -126,6 +137,82 @@ class SQLiteStore:
         self._confirmation_registry = _registry_path(self.directory.parent)
         self.path = self.directory / "trope_atlas.sqlite3"
         self._key_path = self.directory / ".store-key"
+        self._receipt: _ReadReceipt | None = None
+        self._snapshot: tuple[Dataset, str] | None = None
+
+    def _store_state(self) -> tuple:
+        # A reader can update -shm without changing the database or WAL.
+        wal = self.path.with_suffix(".sqlite3-wal")
+        journal = self.path.with_suffix(".sqlite3-journal")
+        wal_state = self._file_header_state(wal, 32)
+        # SQLite can create an empty WAL while opening the first reader.
+        return (
+            self._file_header_state(self.path, 100),
+            file_state(self._key_path),
+            wal_state if wal_state[1] else (None, b""),
+            file_state(journal),
+        )
+
+    @staticmethod
+    def _file_header_state(path: Path, size: int) -> tuple:
+        try:
+            with path.open("rb") as file:
+                return file_state(path), file.read(size)
+        except FileNotFoundError:
+            return (None, b"")
+
+    @staticmethod
+    def _source_states(grants: tuple[Grant, ...]) -> tuple:
+        return tuple(file_state(grant.path) for grant in grants)
+
+    @contextmanager
+    def _active_read(self, *, full: bool = False):
+        try:
+            with self._read_transaction() as (db, key, before):
+                receipt = self._receipt
+                if (
+                    full
+                    or receipt is None
+                    or (receipt.state, receipt.key) != (before, key)
+                    or receipt.source_states != self._source_states(receipt.grants)
+                ):
+                    self._receipt = None
+                    self._snapshot = None
+                    records, grants = self._validate_active(
+                        db, key, check_sources=False
+                    )
+                    sources = self._source_states(grants)
+                    if grants:
+                        require_current(grants)
+                    receipt = _ReadReceipt(before, key, sources, grants, records)
+                elif receipt.grants:
+                    require_current(receipt.grants, full=False)
+
+                if (
+                    before != self._store_state()
+                    or receipt.source_states != self._source_states(receipt.grants)
+                ):
+                    raise DataLoadError(
+                        "SOURCE_PERMISSION_BLOCKED: inputs changed during validation."
+                    )
+                self._receipt = receipt
+                yield db, key, receipt.records, receipt.grants
+                if (
+                    before != self._store_state()
+                    or receipt.source_states != self._source_states(receipt.grants)
+                ):
+                    raise DataLoadError(
+                        "SOURCE_PERMISSION_BLOCKED: inputs changed during read."
+                    )
+        except (OSError, ValueError):
+            self._receipt = None
+            self._snapshot = None
+            raise
+
+    def verify(self) -> str:
+        """Run an explicit full seal and source verification."""
+        with self._active_read(full=True) as (db, _, records, grants):
+            return self._fingerprint(db, records, grants)
 
     def _key(self, *, create: bool) -> bytes:
         if any(path.resolve() != path for path in (self.path, self._key_path)):
@@ -223,6 +310,7 @@ class SQLiteStore:
         *,
         version: int = SCHEMA_VERSION,
         replacing: frozenset[str] = frozenset(),
+        check_sources: bool = True,
     ) -> tuple[list[tuple], tuple[Grant, ...]]:
         seal = db.execute("SELECT digest FROM store_seal WHERE id = 1").fetchone()
         if not seal or not hmac.compare_digest(
@@ -251,7 +339,7 @@ class SQLiteStore:
                     and grant.revision == revision
                     and _json(grant.manifest()) == manifest
                 ):
-                    if (
+                    if check_sources and (
                         grant.confirmation_registry is not None
                         or source == DEMO_V2_SOURCE
                     ):
@@ -270,16 +358,18 @@ class SQLiteStore:
         return records, tuple(grants)
 
     @contextmanager
-    def _read_transaction(self) -> Iterator[tuple[sqlite3.Connection, bytes]]:
+    def _read_transaction(self) -> Iterator[tuple[sqlite3.Connection, bytes, tuple]]:
         # Enter the transaction before yielding so a caller error cannot trigger a retry.
         with ExitStack() as stack:
+            state = self._store_state()
             try:
                 transaction = stack.enter_context(self._transaction())
             except _MigrationRequired:
                 with self._transaction(write=True, create=False):
                     pass
+                state = self._store_state()
                 transaction = stack.enter_context(self._transaction())
-            yield transaction
+            yield (*transaction, state)
 
     @property
     def metadata(self) -> MetadataRepository:
@@ -289,18 +379,20 @@ class SQLiteStore:
     def _metadata_transaction(
         self, *, write: bool = False
     ) -> Iterator[sqlite3.Connection]:
-        transaction = (
-            self._transaction(write=True, create=False)
-            if write
-            else self._read_transaction()
-        )
-        with transaction as (db, key):
+        if not write:
+            with self._active_read() as (db, _, records, _):
+                if not records:
+                    raise _blocked()
+                yield db
+            return
+        self._receipt = None
+        self._snapshot = None
+        with self._transaction(write=True, create=False) as (db, key):
             records, _ = self._validate_active(db, key)
             if not records:
                 raise _blocked()
             yield db
-            if write:
-                self._seal(db, key)
+            self._seal(db, key)
 
     def load(self) -> Dataset:
         """Read active, currently authorized data in a single consistent transaction."""
@@ -308,9 +400,11 @@ class SQLiteStore:
 
     def load_snapshot(self) -> tuple[Dataset, str]:
         """Load data and its fingerprint from the same validated read view."""
-        with self._read_transaction() as (db, key):
-            records, grants = self._validate_active(db, key)
+        with self._active_read() as (db, _, records, grants):
             fingerprint = self._fingerprint(db, records, grants)
+            snapshot = self._snapshot
+            if snapshot is not None and snapshot[1] == fingerprint:
+                return snapshot
             builder = _DatasetBuilder()
             builder.sources.extend(
                 SourceReport(row[1], row[5], row[6], row[7]) for row in records
@@ -329,7 +423,10 @@ class SQLiteStore:
                     )
                     builder.character_to_tropes[character_key] = set()
                 builder.character_to_tropes[character_key].add(trope)
-            return builder.finish(grants, canonical=True), fingerprint
+            snapshot = builder.finish(grants, canonical=True), fingerprint
+            require_current(grants, full=False)
+            self._snapshot = snapshot
+            return snapshot
 
     def ingest_csvs(
         self,
@@ -339,6 +436,8 @@ class SQLiteStore:
         max_csv_bytes: int = DEFAULT_MAX_CSV_BYTES,
     ) -> tuple[str, ...]:
         """Atomically replace the snapshots represented by a batch of approved CSVs."""
+        self._receipt = None
+        self._snapshot = None
         files = tuple(map(Path, paths))
         selections = (None,) * len(files) if media is None else tuple(media)
         if not files or len(selections) != len(files):
@@ -385,8 +484,7 @@ class SQLiteStore:
 
     @contextmanager
     def _validated_fingerprint(self) -> Iterator[tuple[str, bytes, tuple[str, ...]]]:
-        with self._read_transaction() as (db, key):
-            records, grants = self._validate_active(db, key)
+        with self._active_read() as (db, key, records, grants):
             statuses = tuple(sorted({grant.status for grant in grants}))
             yield self._fingerprint(db, records, grants), key, statuses
 

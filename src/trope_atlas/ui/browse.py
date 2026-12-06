@@ -83,16 +83,22 @@ def _search_box(state, catalog, route, *, kinds, metadata):
 def search_suggestions(catalog, state, *, kinds=None, metadata=None):
     if not state.query.strip():
         return []
+    kinds = tuple(catalog) if kinds is None else tuple(kinds)
+    matches = _browse_matches(kinds, catalog, state, metadata)
+    if kinds in state.search_suggestions:
+        return state.search_suggestions[kinds]
     candidates = []
-    for kind in catalog if kinds is None else kinds:
-        rows, reviewed = _matches(kind, catalog, state, metadata)
+    for kind in kinds:
+        rows, reviewed = matches[kind]
         candidates.extend(
             replace(entry, aliases=(*entry.aliases, reviewed[entry.key].matched_label))
             if entry.key in reviewed
             else entry
             for entry in rows
         )
-    return search_catalog(candidates, state.query, sort="빈도")[:8]
+    suggestions = search_catalog(candidates, state.query, sort="빈도")[:8]
+    state.search_suggestions[kinds] = suggestions
+    return suggestions
 
 
 def open_detail(state: Workspace, entry: Entry) -> None:
@@ -203,10 +209,30 @@ def _filter_changed(state: Workspace) -> None:
     state.sort = st.session_state["dg_browse_sort"]
 
 
-def _matches(kind, catalog, state, metadata):
+def _browse_matches(kinds, catalog, state, metadata):
+    context = (state.query, state.medium, state.sort)
+    if state.search_context != context:
+        state.search_context = context
+        state.search_matches.clear()
+        state.search_suggestions.clear()
+    missing = tuple(kind for kind in kinds if kind not in state.search_matches)
+    if missing:
+        aliases = (
+            metadata.reviewed_name_matches(missing, state.query)
+            if metadata is not None and state.query.strip()
+            else {}
+        )
+        for kind in missing:
+            state.search_matches[kind] = _matches(
+                kind, catalog, state, aliases.get(kind, ())
+            )
+    return {kind: state.search_matches[kind] for kind in kinds}
+
+
+def _matches(kind, catalog, state, aliases):
     entries = catalog[kind]
     reviewed = {}
-    if metadata is not None and state.query.strip():
+    if aliases:
         by_id = (
             {key.work_id: key for key in entries}
             if kind == "work"
@@ -214,7 +240,7 @@ def _matches(kind, catalog, state, metadata):
         )
         reviewed = {
             by_id[match.entity_id]: match
-            for match in metadata.name_matches(kind, state.query)
+            for match in aliases
             if match.entity_id in by_id and match.label_id is not None
         }
     allowed_tropes = None
@@ -250,6 +276,8 @@ def _browse_panel(
     metadata: MetadataRepository | None = None,
     validate=None,
 ) -> None:
+    if st.session_state.get("dg_route") == "상세":
+        st.rerun()
     validate_panel(validate)
     is_candidates = kind is None and state.tabs.get("kind") == len(KIND_LABELS) + 1
     search_kinds = (
@@ -315,7 +343,7 @@ def _browse_panel(
             if tab == "전체"
             else (next(key for key, label in KIND_LABELS.items() if label == tab),)
         )
-        groups = {kind_: _matches(kind_, catalog, state, metadata) for kind_ in active}
+        groups = _browse_matches(active, catalog, state, metadata)
         if tab == "전체":
             for candidate, (rows, reviewed) in groups.items():
                 if not rows:
@@ -340,7 +368,7 @@ def _browse_panel(
             st.info(SEARCH_EMPTY)
         validate_panel(validate)
         return
-    rows, reviewed = _matches(kind, catalog, state, metadata)
+    rows, reviewed = _browse_matches((kind,), catalog, state, metadata)[kind]
     _results(
         dataset,
         state,

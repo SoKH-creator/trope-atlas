@@ -144,7 +144,7 @@ class Dataset:
         )
 
     def require_current_permission(self) -> None:
-        require_current(self._grants)
+        require_current(self._grants, full=not self.canonical)
 
     def resolve_work(self, title: str, *, medium: Medium | None = None) -> WorkKey:
         keys = [

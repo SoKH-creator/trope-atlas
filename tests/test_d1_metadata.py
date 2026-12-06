@@ -164,6 +164,14 @@ def test_reviewed_search_pagination_and_permission_revocation(database, monkeypa
     before = repo.digests()
     repo.review("label", one, "reviewed", "reader", evidence_ids=proofs)
     repo.review("label", two, "reviewed", "reader", evidence_ids=other)
+    expected = tuple(
+        match for match in repo.name_matches("character", "별") if match.label_id
+    )
+    assert repo.reviewed_name_matches(("character", "work", "trope"), "별") == {
+        "character": expected,
+        "work": (),
+        "trope": (),
+    }
     after = repo.digests()
     assert before[0] != after[0] and before[1] == after[1]
     assert after == repo.digests()

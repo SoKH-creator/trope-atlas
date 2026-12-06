@@ -68,11 +68,13 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
     tropes = {
         source: _unique(rows["tropes"], "name_en") for source, rows in metadata.items()
     }
+    character_works = {}
     for char_id, character in dataset.characters.items():
         entry = names.get(character.source_id, {}).get(
             (character.source_char_id or character.char_id,), {}
         )
         key = character.internal_id
+        character_works[char_id] = character.work_key
         catalog["character"][key] = Entry(
             "character",
             key,
@@ -80,7 +82,7 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
             character.source_id,
             korean=entry.get("name_ko", ""),
             aliases=tuple(entry.get("aliases_ko", []) + entry.get("aliases_en", [])),
-            work=character.work_key,
+            work=character_works[char_id],
             medium=character.medium,
             tropes=len(dataset.character_to_tropes.get(char_id, ())),
         )
@@ -112,7 +114,7 @@ def build_catalog(dataset: Dataset) -> dict[Kind, dict]:
             characters=len(ids),
             definition=entry.get("definition_ko", ""),
             aliases=tuple(entry.get("aliases_ko", []) + entry.get("aliases_en", [])),
-            works=len({dataset.characters[id_].work_key for id_ in ids}),
+            works=len({character_works[id_] for id_ in ids}),
             media=frozenset(dataset.characters[id_].medium for id_ in ids),
         )
     return catalog

@@ -22,6 +22,7 @@ def main() -> int:
     )
     ingest.add_argument("paths", nargs="+")
     ingest.add_argument("--media", nargs="+", choices=("animated", "live", "unknown"))
+    commands.add_parser("verify", help="Run a full integrity and source check")
     commands.add_parser("summary", help="Read canonical counts from the active store")
     commands.add_parser(
         "clear-cache", help="Clear authenticated app-owned analysis entries"
@@ -59,6 +60,8 @@ def main() -> int:
         elif args.command == "revoke":
             revoke_csv(args.source, data_dir=args.data_dir)
             result = {"confirmation_revoked": args.source}
+        elif args.command == "verify":
+            result = {"fingerprint": store.verify()}
         elif args.command == "clear-cache":
             ResultCache(store).clear()
             result = {"cache_cleared": True}

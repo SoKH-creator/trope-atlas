@@ -9,6 +9,9 @@ from trope_atlas.analysis import AnalysisFilters
 from trope_atlas.data import WorkKey
 
 if TYPE_CHECKING:
+    from trope_atlas.data.metadata import NameMatch
+
+    from .catalog import Entry, Kind
     from .character_map import MapState
     from .eras import EraState
 
@@ -38,6 +41,13 @@ class Workspace:
     pair_edits: dict[str, tuple[str | None, ...]] = field(default_factory=dict)
     analysis_widgets: dict[str, object] = field(default_factory=dict)
     query: str = ""
+    search_context: tuple[str, str | None, str] | None = None
+    search_matches: dict[Kind, tuple[list[Entry], dict[object, NameMatch]]] = field(
+        default_factory=dict, repr=False
+    )
+    search_suggestions: dict[tuple[Kind, ...], list[Entry]] = field(
+        default_factory=dict, repr=False
+    )
     medium: str | None = None
     sort: str = "이름"
     tabs: dict[str, int] = field(default_factory=dict)

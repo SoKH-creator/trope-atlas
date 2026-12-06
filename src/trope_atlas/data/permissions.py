@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from .demo import (
@@ -173,7 +174,26 @@ def _registered_paths(registry: Path) -> set[Path]:
     return _REVIEWED_GRANTS.keys() | _SYNTHETIC_INPUTS.keys() | _paths(registry)
 
 
-def require_current(grants: tuple[Grant, ...]) -> None:
+def file_state(path: Path) -> tuple[int, ...] | None:
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
+@lru_cache(maxsize=64)
+def _verify_csv_state(grant: Grant, state: tuple[int, ...] | None) -> None:
+    from .loading import DEFAULT_MAX_CSV_BYTES, _csv_bytes
+
+    _csv_bytes(grant, DEFAULT_MAX_CSV_BYTES)
+    if state != file_state(grant.path):
+        raise DataLoadError(
+            "SOURCE_PERMISSION_BLOCKED: source changed during validation."
+        )
+
+
+def require_current(grants: tuple[Grant, ...], *, full: bool = True) -> None:
     from .loading import DEFAULT_MAX_CSV_BYTES, _csv_bytes
 
     if not grants:
@@ -190,4 +210,7 @@ def require_current(grants: tuple[Grant, ...]) -> None:
             DEMO_SOURCE,
             DEMO_V2_SOURCE,
         ):
-            _csv_bytes(grant, DEFAULT_MAX_CSV_BYTES)
+            if full:
+                _csv_bytes(grant, DEFAULT_MAX_CSV_BYTES)
+            else:
+                _verify_csv_state(grant, file_state(grant.path))

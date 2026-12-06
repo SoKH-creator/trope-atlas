@@ -789,49 +789,70 @@ class MetadataRepository:
         """Resolve all reviewed matches in one authorized read for ranked UI search."""
         return tuple(self._iter_name_matches(kind, query))
 
+    def reviewed_name_matches(
+        self, kinds: tuple[EntityKind, ...], query: str
+    ) -> dict[EntityKind, tuple[NameMatch, ...]]:
+        """Return alias-only matches for several lists in one authorized read."""
+        with self._transaction() as db:
+            return {
+                kind: tuple(self._read_name_matches(db, kind, query, aliases_only=True))
+                for kind in kinds
+            }
+
     def _iter_name_matches(self, kind: EntityKind, query: str):
+        with self._transaction() as db:
+            yield from self._read_name_matches(db, kind, query)
+
+    def _read_name_matches(self, db, kind, query, *, aliases_only=False):
         if kind not in _ORIGINAL:
             raise ValueError("Supply a valid entity kind.")
         key = search_key(query)
         original_column = _ORIGINAL[kind]
         search_column = "title_search_key" if kind == "work" else "name_search_key"
-        with self._transaction() as db:
-            rows = db.execute(
-                f"""
-                SELECT {kind}_id, {original_column}, source_id, {search_column}
-                FROM {kind} WHERE record_status = 'active' AND (
-                    instr({search_column}, ?) > 0 OR EXISTS (
-                        SELECT 1 FROM localized_label l WHERE l.entity_kind = ?
-                          AND l.entity_id = {kind}.{kind}_id AND l.review_status = 'reviewed'
-                          AND instr(l.normalized_key, ?) > 0
-                    )
-                ) ORDER BY {kind}_id
-            """,
-                (key, kind, key),
+        alias_filter = f"""
+            {kind}_id IN (
+                SELECT entity_id FROM localized_label
+                WHERE entity_kind = ? AND review_status = 'reviewed'
+                AND instr(normalized_key, ?) > 0
             )
-            for entity_id, original, source, normalized in rows:
-                if key in normalized:
-                    match = NameMatch(kind, entity_id, original, original, source)
-                else:
-                    match = next(
-                        (
-                            NameMatch(
-                                kind,
-                                entity_id,
-                                original,
-                                row["label_text"],
-                                row["source_id"],
-                                row["label_id"],
-                                row["language"],
-                                row["evidence_ids"],
-                            )
-                            for row in self._labels(db, kind, entity_id)
-                            if key in row["normalized_key"]
-                        ),
-                        None,
-                    )
-                if match is not None:
-                    yield match
+        """
+        # Original-name matches take priority even when an alias also matches.
+        predicate = (
+            f"NOT (instr({search_column}, ?) > 0) AND {alias_filter}"
+            if aliases_only
+            else f"instr({search_column}, ?) > 0 OR {alias_filter}"
+        )
+        rows = db.execute(
+            f"""
+            SELECT {kind}_id, {original_column}, source_id, {search_column}
+            FROM {kind} WHERE record_status = 'active' AND ({predicate})
+            ORDER BY {kind}_id
+            """,
+            (key, kind, key),
+        )
+        for entity_id, original, source, normalized in rows:
+            if key in normalized:
+                match = NameMatch(kind, entity_id, original, original, source)
+            else:
+                match = next(
+                    (
+                        NameMatch(
+                            kind,
+                            entity_id,
+                            original,
+                            row["label_text"],
+                            row["source_id"],
+                            row["label_id"],
+                            row["language"],
+                            row["evidence_ids"],
+                        )
+                        for row in self._labels(db, kind, entity_id)
+                        if key in row["normalized_key"]
+                    ),
+                    None,
+                )
+            if match is not None:
+                yield match
 
     def digests(self) -> tuple[str, str]:
         """Return deterministic (metadata, current metadata rights) SHA-256 digests."""

@@ -144,6 +144,16 @@ SQLite 대시보드는 WorkKey와 내부 트로프 ID를 사용합니다. 기존
 uv run --no-sync python -m trope_atlas.data --data-dir "<absolute-data-dir>" clear-cache
 ```
 
+일반 화면 조작에서는 검증된 SQLite 스냅샷을 재사용합니다. 최초 로딩,
+수입·메타데이터 쓰기, 파일 변경 감지 및 수동 검증에서 전체 seal을 확인합니다.
+읽을 때 현재 이용 확인과 철회 상태를 검사합니다. 실패한 스냅샷의 기존 결과는
+표시하지 않습니다. 이 검사 정책은 우발적 변경·손상을 감지하며, 파일 상태
+감지를 의도적으로 회피하는 로컬 변조에는 완전한 방어를 보장하지 않습니다.
+
+```sh
+uv run --no-sync python -m trope_atlas.data --data-dir "<absolute-data-dir>" verify
+```
+
 권한 철회, 지원하지 않는 스키마 또는 원본 저장소 무결성 실패 시 기존
 DB와 원본을 보존하세요. 기존 저장소 복구에는 권한과 무결성이 확인된
 자료와 사용자의 명시적 작업이 필요합니다. 합성 자료로 계속 작업하려면

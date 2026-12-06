@@ -158,8 +158,12 @@ def test_aloha_requires_source_specific_confirmation(tmp_path, monkeypatch):
         analysis.summary()
     store.ingest_csvs([animated, live])
     analysis = StoreAnalysis.load(store)
+    peer = StoreAnalysis.load(SQLiteStore(data))
     assert analysis.summary().report.character_count == 2
+    assert peer.summary() == analysis.summary()
     revoke_csv("user:aloha-animated")
     with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
         analysis.summary()
+    with pytest.raises(DataLoadError, match="SOURCE_PERMISSION_BLOCKED"):
+        peer.summary()
     assert load_csv(live).report.character_count == 1

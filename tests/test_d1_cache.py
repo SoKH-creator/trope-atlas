@@ -284,7 +284,7 @@ def test_fingerprint_and_key_versions(populated, monkeypatch):
         with monkeypatch.context() as patch:
             patch.setattr(store_module, name, "different")
             assert store.fingerprint() != original
-    with store._read_transaction() as (db, key):
+    with store._read_transaction() as (db, key, _):
         records, grants = store._validate_active(db, key)
         with monkeypatch.context() as patch:
             patch.setattr(store_module, "SCHEMA_VERSION", 99)
@@ -376,3 +376,40 @@ def test_layout_seed_and_version_miss(populated, monkeypatch):
     )
     assert result.positions(graph) == default
     assert sum(kind == "network_layout" for kind, _, _ in manifest(result.cache)) == 3
+
+
+@pytest.mark.parametrize("journal", ["delete", "wal"])
+def test_reused_snapshot_rechecks_changes_in_another_session(
+    populated, monkeypatch, journal
+):
+    store, _, _ = populated
+    peer = SQLiteStore(store.directory.parent)
+    calls = 0
+    digest = store_module._digest
+
+    def counted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return digest(*args, **kwargs)
+
+    monkeypatch.setattr(store_module, "_digest", counted)
+    with closing(sqlite3.connect(store.path)) as writer:
+        assert writer.execute(f"PRAGMA journal_mode={journal}").fetchone() == (journal,)
+        analysis = StoreAnalysis.load(store)
+        other = StoreAnalysis.load(peer)
+        assert calls == 2
+        for current in (analysis, other):
+            current.validate()
+            assert current.summary().report.character_count == 3
+            assert current.cache.store.load_snapshot()[0] is current.dataset
+        assert calls == 2
+        assert store.verify() == analysis.fingerprint
+        assert calls == 3
+
+        # Retain the writer connection so WAL changes are seen before checkpoint.
+        with writer:
+            writer.execute("UPDATE character SET source_name='Edited'")
+        for current in (analysis, other):
+            with pytest.raises(DataLoadError, match="store integrity"):
+                current.summary()
+        assert calls == 5
