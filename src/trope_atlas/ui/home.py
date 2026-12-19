@@ -600,8 +600,9 @@ def _render_analysis(dataset, analysis, route, state, catalog) -> None:
             on_click=_discard_edits,
             args=(state, condition_key, prefix),
         )
+        action = "빈발 조합 탐색" if is_auto else "분석 실행"
         notice.caption(
-            "편집 중인 조건이 있습니다. 아래 결과에는 마지막으로 적용한 조건이 표시됩니다."
+            f"편집 중인 조건이 있습니다. ‘{action}’을 누르면 결과와 목록에 반영됩니다."
         )
     filters = applied.filters
     scope = filters.scope(dataset)
@@ -765,9 +766,6 @@ def _render_association(
         st.info("서로 다른 두 트로프를 고르고 조건을 적용하세요.")
         return
     trope_a, trope_b = selected[:2]
-    st.caption(
-        f"적용한 조합 · {trope_label(dataset, trope_a)} + {trope_label(dataset, trope_b)}"
-    )
     if trope_a == trope_b:
         reset_evidence(keep_expansion=True)
         st.info("서로 다른 두 트로프를 선택하세요.")
@@ -793,6 +791,11 @@ def _render_association(
             else analyze_association(dataset, trope_a, trope_b, scope=scope)
         )
         st.session_state["dg_association_result"] = (dataset, context, result)
+    # Reserve the result area above the pair metrics while reusing the expansion count.
+    summary = st.container()
+    evidence = st.container()
+    st.subheader("두 트로프의 연관성")
+    st.text(f"{trope_label(dataset, trope_a)} + {trope_label(dataset, trope_b)}")
     with st.container(key="ta_core_metrics"):
         first, second = st.columns(2)
         with first, st.container(key="ta_metric_core_1", border=True):
@@ -849,19 +852,18 @@ def _render_association(
         scope,
         analysis=analysis,
         excluded=tuple(key for key in draft_pair if key is not None),
+        summary=summary,
+        base_count=result.cooccurrence_count,
     )
-    preview = selected
-    if tuple(draft_pair) == (trope_a, trope_b):
-        preview = (trope_a, trope_b, *st.session_state.get("evidence_extra", ()))
-    render_evidence(
-        dataset,
-        preview,
-        filters,
-        scope,
-        open_character=open_character,
-        validate=validate,
-        preview=preview != selected,
-    )
+    with evidence:
+        render_evidence(
+            dataset,
+            selected,
+            filters,
+            scope,
+            open_character=open_character,
+            validate=validate,
+        )
     render_comparison(dataset, trope_a, trope_b, filters, scope, validate=validate)
     return selected
 

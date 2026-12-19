@@ -155,14 +155,16 @@ def render_expansion(
     filters: AnalysisFilters,
     scope: frozenset[str] | None,
     *,
+    summary,
     analysis: StoreAnalysis | None = None,
     allow_add: bool = True,
     candidate_limit: int = _EXPANSION_LIMIT,
     draft_widget: str = _EVIDENCE_EXTRA,
     draft_limit: int | None = None,
     excluded: Collection[str] = (),
+    base_count: int | None = None,
 ) -> tuple[str, ...]:
-    st.subheader("조합 확장")
+    st.subheader("추가할 트로프 찾기")
     labels = {key: trope_label(dataset, key) for key in tropes}
     applied = tuple(
         key
@@ -187,8 +189,14 @@ def render_expansion(
             )
         )
         cache[draft_widget] = (dataset, context, result)
-    st.text("현재 조합  " + " + ".join(map(labels.__getitem__, selected)))
-    st.caption(f"확장 조합 일치 캐릭터 {result.matching_count:,}명")
+    with summary:
+        st.subheader(f"적용한 조건에 맞는 캐릭터 {result.matching_count:,}명")
+        st.text(" + ".join(map(labels.__getitem__, selected)))
+        if base_count is not None and len(selected) > 2:
+            st.caption(
+                f"기본 두 조건에 맞는 {base_count:,}명 중 "
+                f"{len(selected)}개 조건을 모두 만족하는 캐릭터입니다."
+            )
     if not result.candidates:
         st.info("현재 조합과 필터에 해당하는 추가 후보가 없습니다.")
         return selected
@@ -295,16 +303,14 @@ def render_evidence(
     name: str = "evidence",
     open_character=None,
     validate=None,
-    preview: bool = False,
 ) -> None:
     validate_panel(validate)
-    st.subheader("등장 캐릭터·작품")
+    if name == "automatic_evidence":
+        st.subheader("등장 캐릭터·작품")
     open_key = _EVIDENCE_OPEN if name == "evidence" else f"dg_{name}_open"
     if not st.checkbox("해당 캐릭터 보기", key=open_key):
         return
 
-    if preview:
-        st.caption("편집 중인 확장 후보의 등장 목록 미리보기입니다.")
     context = (
         frozenset(selected),
         filters.medium,
@@ -327,8 +333,8 @@ def render_evidence(
         cache[name] = (dataset, context, matches)
         pages[name] = 1
         pages.pop(f"{name}_detail", None)
-    st.caption("목록에는 현재 확장 조합을 모두 만족하는 캐릭터가 표시됩니다.")
-    st.caption(f"해당 캐릭터 전체 일치 {matches.total:,}명")
+    if name == "automatic_evidence":
+        st.caption(f"해당 캐릭터 전체 일치 {matches.total:,}명")
     if len(selected) > 2 and not filters.meets_minimum(matches.total):
         st.info(
             f"선택 조합은 최소 동시 등장 수 {filters.min_cooccurrence:,}건 미만입니다."

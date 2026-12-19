@@ -425,9 +425,40 @@ requestAnimationFrame(() => {
 """
 
 
+_BUSY = """
+<style>
+[data-testid="stStatusWidgetRunningIcon"] {
+  width:auto !important;
+  min-width:max-content;
+  white-space:nowrap;
+  gap:7px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--text-color,inherit);
+}
+[data-testid="stStatusWidgetRunningIcon"] > :is(svg,img) {display:none !important}
+[data-testid="stStatusWidgetRunningIcon"]::before {
+  content:"";
+  width:13px;
+  height:13px;
+  border:2px solid currentColor;
+  border-right-color:transparent;
+  border-radius:50%;
+  animation:ta-working .85s linear infinite;
+}
+[data-testid="stStatusWidgetRunningIcon"]::after {content:"처리 중"}
+@keyframes ta-working {to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce) {
+  [data-testid="stStatusWidgetRunningIcon"]::before {animation:none}
+}
+</style>
+"""
+
+
 def render_styles(width: int = 960, *, navigation: bool = False) -> None:
     marker = f'<span hidden class="ta-layout-marker ta-width-{width}"></span>'
     script = _UI_BEHAVIOR if navigation else ""
     st.html(
-        marker + _STYLES + _icon_styles() + script, unsafe_allow_javascript=navigation
+        marker + _STYLES + _BUSY + _icon_styles() + script,
+        unsafe_allow_javascript=navigation,
     )
