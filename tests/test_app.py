@@ -41,6 +41,12 @@ def trope_id(app: AppTest, name: str) -> str:
     return app.session_state["d1_synthetic_dataset"].stable_trope_id(name)
 
 
+def assert_matches(app: AppTest, count: int) -> None:
+    assert f"적용한 조건에 맞는 캐릭터 {count:,}명" in [s.value for s in app.subheader]
+    if app.checkbox(key="evidence_open").value:
+        assert app.session_state["evidence_results"]["evidence"][2].total == count
+
+
 def test_home_renders() -> None:
     app = AppTest.from_file(str(APP_PATH)).run()
 
@@ -496,7 +502,7 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     apply(app)
     assert association_metrics(app)["동시 등장 수"] == "106"
     app.checkbox(key="evidence_open").check().run()
-    assert "해당 캐릭터 전체 일치 106명" in [c.value for c in app.caption]
+    assert_matches(app, 106)
 
     def rows():
         return [b for b in app.button if (b.key or "").startswith("dg_row_evidence_")]
@@ -533,7 +539,7 @@ def test_association_evidence_flow(tmp_path, monkeypatch) -> None:
     assert any("선택 조합은 최소" in info.value for info in app.info)
     app.radio(key=f"dg_{ANALYSIS}_medium").set_value("live").run()
     apply(app)
-    assert "해당 캐릭터 전체 일치 0명" in [c.value for c in app.caption]
+    assert_matches(app, 0)
     app.radio(key=f"dg_{ANALYSIS}_medium").set_value("animated").run()
     apply(app)
     assert chosen() is None
@@ -636,18 +642,17 @@ def test_expansion_candidates_across_reruns(tmp_path, monkeypatch):
     ] == ["☐  D"]
 
     app.checkbox(key="evidence_open").check().run()
-    captions = {caption.value for caption in app.caption}
-    assert {"확장 조합 일치 캐릭터 1명", "해당 캐릭터 전체 일치 1명"} <= captions
+    assert_matches(app, 1)
     app.checkbox(key="evidence_open").uncheck().run()
     app.multiselect(key=f"dg_{ANALYSIS}_works").set_value(
         [dataset.resolve_work("Two")]
     ).run()
     apply(app)
     assert app.multiselect(key="evidence_extra").value == [trope_id(app, "C")]
-    assert "확장 조합 일치 캐릭터 0명" in {c.value for c in app.caption}
+    assert_matches(app, 0)
     app.multiselect(key="evidence_extra").set_value([]).run()
     apply(app)
-    assert "확장 조합 일치 캐릭터 1명" in {c.value for c in app.caption}
+    assert_matches(app, 1)
 
     app.multiselect(key=f"dg_{ANALYSIS}_works").set_value([]).run()
     apply(app)
@@ -713,7 +718,7 @@ def test_multisource_trope_ids_end_to_end(tmp_path, monkeypatch):
     apply(app)
     app.checkbox(key="evidence_open").check().run()
     assert association_metrics(app)["동시 등장 수"] == "1"
-    assert "해당 캐릭터 전체 일치 1명" in [caption.value for caption in app.caption]
+    assert_matches(app, 1)
     assert any(
         "Mira" in b.label and (b.key or "").startswith("dg_row_evidence_")
         for b in app.button

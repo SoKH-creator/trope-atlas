@@ -708,10 +708,12 @@ def _render_manual(
 ) -> None:
     validate = analysis.validate if analysis else dataset.require_current_permission
     validate_panel(validate)
-    st.subheader("트로프 관계망")
+    summary = st.container()
+    evidence = st.container()
     if not selected:
         st.info("트로프를 선택하고 분석 실행을 누르세요.")
         return
+    st.subheader("두 트로프씩 비교한 관계망")
     name = "manual_relationship"
     context = (workspace.fingerprint, filters, selected)
     cache = st.session_state.get("dg_manual_network")
@@ -742,9 +744,7 @@ def _render_manual(
     _, graph, pairs = cache
     selection = _relationship_state(name, context)
     if pairs:
-        st.caption(
-            "각 관계의 지표는 두 트로프의 통계입니다. 전체 수동 조합에 해당하는 캐릭터와 작품은 아래에 표시됩니다."
-        )
+        st.caption("각 연결선은 해당 두 트로프만 기준으로 계산합니다.")
         active = _render_relationship_rows(
             dataset,
             pairs,
@@ -780,15 +780,18 @@ def _render_manual(
         candidate_limit=15,
         draft_widget="dg_manual_tropes",
         draft_limit=10,
+        summary=summary,
     )
-    render_evidence(
-        dataset,
-        selected,
-        filters,
-        scope,
-        name="manual_evidence",
-        open_character=open_character,
-    )
+    with evidence:
+        render_evidence(
+            dataset,
+            selected,
+            filters,
+            scope,
+            name="manual_evidence",
+            open_character=open_character,
+            validate=validate,
+        )
     if st.button("분포도로 조건 전달", key="d5_manual_transfer"):
         workspace.transfer = Conditions(filters, selected)
         workspace.transfer_target = MAP

@@ -69,7 +69,7 @@ def test_applied_transfer_preserves_entire_and_and_defers_discovery():
     app.multiselect(key="evidence_extra").set_value([c, d]).run()
     apply(app)
     app.checkbox(key="evidence_open").check().run()
-    assert "해당 캐릭터 전체 일치 107명" in [item.value for item in app.caption]
+    assert app.session_state["evidence_results"]["evidence"][2].total == 107
     app.multiselect(key="evidence_extra").set_value([]).run()
     transfer = next(b for b in app.button if b.label == "유형 발견으로 조건 전달")
     transfer.click().run()
@@ -89,6 +89,53 @@ def test_applied_transfer_preserves_entire_and_and_defers_discovery():
     assert app.session_state["dg_workspace"].applied[DISCOVERY].tropes == (a, b, c, d)
     assert app.get("plotly_chart")
     assert not app.exception
+
+
+def test_applied_counts_and_evidence_change_together_on_both_pages():
+    app = AppTest.from_file("../app.py", default_timeout=20).run()
+    load(app)
+    nav(app, ANALYSIS)
+    a, b, c = (
+        trope_id(app, name)
+        for name in ("Justice Driven", "Strict Enforcement", "Law Enforcer")
+    )
+
+    def check(total, *, manual=False):
+        assert not app.exception
+        headings = [s.value for s in app.subheader]
+        summary = f"적용한 조건에 맞는 캐릭터 {total:,}명"
+        detail = "두 트로프씩 비교한 관계망" if manual else "두 트로프의 연관성"
+        assert headings.index(summary) < headings.index(detail)
+        key = "manual_evidence" if manual else "evidence"
+        matches = app.session_state["evidence_results"][key][2]
+        assert matches.total == total
+        if total == 150:
+            assert len({row.work_key for row in matches.items}) == 81
+
+    app.selectbox(key="trope_a").set_value(a)
+    app.selectbox(key="trope_b").set_value(b).run()
+    apply(app)
+    app.checkbox(key="evidence_open").check().run()
+    check(226)
+    app.multiselect(key="evidence_extra").set_value([c]).run()
+    check(226)
+    app.button(key=f"dg_{ANALYSIS}_discard").click().run()
+    assert app.multiselect(key="evidence_extra").value == []
+    check(226)
+    app.multiselect(key="evidence_extra").set_value([c]).run()
+    apply(app)
+    check(150)
+    assert next(m.value for m in app.metric if m.label == "동시 등장 수") == "226"
+    next(b for b in app.button if b.label == "유형 발견으로 조건 전달").click().run()
+    app.button(key="dg_transfer_confirm").click().run()
+    assert app.multiselect(key="dg_manual_tropes").value == [a, b, c]
+    apply(app, DISCOVERY)
+    app.checkbox(key="dg_manual_evidence_open").check().run()
+    check(150, manual=True)
+    app.multiselect(key="dg_manual_tropes").set_value([a, b]).run()
+    check(150, manual=True)
+    apply(app, DISCOVERY)
+    check(226, manual=True)
 
 
 def test_light_controls_reuse_association_and_expansion(monkeypatch):
@@ -123,9 +170,10 @@ def test_light_controls_reuse_association_and_expansion(monkeypatch):
         for button in app.button
         if (button.key or "").startswith("candidate_evidence_extra_")
     )
+    before = app.session_state["evidence_results"]["evidence"][2]
     candidate.click().run()
     assert app.button(key=candidate.key).label.startswith("☑")
-    assert any("미리보기입니다." in item.value for item in app.caption)
+    assert app.session_state["evidence_results"]["evidence"][2] is before
     app.text_input(key="dg_list_search_evidence").set_value("no-match-d7").run()
     assert any(
         "검색 조건에 맞는 항목이 없습니다." in item.value for item in app.caption

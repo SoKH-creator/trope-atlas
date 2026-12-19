@@ -1,0 +1,28 @@
+name: 개선 제안
+description: 사용하면서 불편했던 점이나 더 알고 싶은 내용을 알려 주세요.
+title: "[제안] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이 글은 공개됩니다. 실제 데이터와 분석 결과, 로그 원문, 개인 정보가 담긴 화면은 올리지 마세요.
+        개발을 쉬고 있어 검토와 답변이 늦어질 수 있습니다.
+  - type: textarea
+    id: goal
+    attributes:
+      label: 어떤 작업을 하려고 했나요?
+      description: 어느 화면에서 무엇을 알아보려 했는지 알려 주세요.
+      placeholder: 예) 연관성 분석에서 두 조건에 모두 해당하는 캐릭터를 보고 싶었습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: 어떤 점이 불편하거나 어려웠나요?
+      description: 개선 방법이 떠오르지 않아도 괜찮습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 어떻게 바뀌면 좋을까요? (선택)
